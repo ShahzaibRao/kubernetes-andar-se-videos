@@ -1,0 +1,171 @@
+<template>
+  <style>
+    /* Scene 08 — sudoedit (62.8667s = 1886 frames).
+       Port of Remotion SceneSudoedit (scenes.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f);
+       header 0.5s (15f). Terminal cmd lines type 2 frames/char via
+       --hf-type-progress. Cmd divs are ONE line (no whitespace text nodes
+       inside) — see hyperframes-ch2 TRANSLATION_NOTES "Assembly fixes". */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue { border-color: #7c8cff; }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.out { color: #86efac; font-weight: 500; }
+    .tline.err { color: #fca5a5; font-weight: 500; }
+    .tline.dim { color: #8b98a5; font-weight: 500; }
+    .tline.note { color: #e5e5f0; font-weight: 500; }
+    .ttype {
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      word-break: break-word;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--hf-type-max, 100%));
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+    }
+  </style>
+  <div id="root" data-composition-id="scene08" data-width="1920" data-height="1080">
+    <div id="scene08-head" class="clip head" data-start="0" data-duration="62.8667" data-track-index="1">
+      <div id="scene08-head-in">
+        <div class="kicker">LESSON 02 — TIPS &amp; TRICKS  •  1/3</div>
+        <div class="title">sudoedit — config files edit karna</div>
+      </div>
+    </div>
+
+    <div id="scene08-term" class="clip term" data-start="2" data-duration="60.8667" data-track-index="2" style="position:absolute; left:96px; right:96px; top:280px;">
+      <div id="scene08-term-in">
+<div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@ubuntu: ~</span></div>      <div class="term-body" style="font-size:30px;">
+      <div id="scene08-tl1" class="clip tline cmd" data-start="30.4667" data-duration="32.4" data-track-index="3"><span id="scene08-tl1-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:28ch">$ sudoedit /tmp/k8s-test.txt</span><span id="scene08-tl1-c" class="caret">▌</span></div>
+      <div id="scene08-tl2" class="clip tline err" data-start="32.5" data-duration="30.3667" data-track-index="3">sudoedit: /tmp/k8s-test.txt: editing files in a writable directory is not permitted</div>
+      <div id="scene08-tl3" class="clip tline dim" data-start="34.4" data-duration="28.4667" data-track-index="3">  # /tmp writable hai — is liye /etc mein karo:</div>
+      <div id="scene08-tl4" class="clip tline cmd" data-start="36.6667" data-duration="26.2" data-track-index="3"><span id="scene08-tl4-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:28ch">$ sudoedit /etc/k8s-test.txt</span><span id="scene08-tl4-c" class="caret">▌</span></div>
+      <div id="scene08-tl5" class="clip tline cmd" data-start="41.6333" data-duration="21.2334" data-track-index="3"><span id="scene08-tl5-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:23ch">$ cat /etc/k8s-test.txt</span><span id="scene08-tl5-c" class="caret">▌</span></div>
+      <div id="scene08-tl6" class="clip tline out" data-start="44.6667" data-duration="18.2" data-track-index="3">test</div>
+      </div>
+      </div>
+    </div>
+
+    <div style="position:absolute; left:96px; right:96px; top:700px; display:flex; gap:24px;">
+      <div style="flex:1;">
+        <div id="scene08-card1" class="clip card" data-start="12.7667" data-duration="50.1" data-track-index="2">
+          <div id="scene08-card1-in"><div style="color:#e5e5f0; font-size:30px; font-weight:700; line-height:1.4;">Seedha <span class="mono">nano /etc/containerd/config.toml</span> likho ge to permission error aaye ga — config files root ki hoti hain.</div></div>
+        </div>
+      </div>
+      <div style="flex:1;">
+        <div id="scene08-card2" class="clip card" data-start="46.4667" data-duration="16.4" data-track-index="2">
+          <div id="scene08-card2-in"><div style="color:#e5e5f0; font-size:30px; font-weight:700; line-height:1.4;"><span class="mono">sudo su</span> se poora shell root ban jata hai — har command mein <span class="mono">sudo</span> lagana behtar aadat hai. Root shell khula mat chhoro.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#scene08-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#scene08-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Terminal container FadeIn 60f (2s)
+    tl.fromTo("#scene08-term", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 2);
+    tl.fromTo("#scene08-term-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 2);
+    // cmd 914f (30.4667s), 28 chars, types 1.8667s
+    tl.fromTo("#scene08-tl1", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 30.4667);
+    tl.fromTo("#scene08-tl1-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.8667, ease: "steps(28)" }, 30.4667);
+    tl.fromTo("#scene08-tl1-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 32.3334);
+    // err 975f (32.5s), fade 0.267s
+    tl.fromTo("#scene08-tl2", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 32.5);
+    // dim 1032f (34.4s), fade 0.267s
+    tl.fromTo("#scene08-tl3", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 34.4);
+    // cmd 1100f (36.6667s), 28 chars, types 1.8667s
+    tl.fromTo("#scene08-tl4", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 36.6667);
+    tl.fromTo("#scene08-tl4-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.8667, ease: "steps(28)" }, 36.6667);
+    tl.fromTo("#scene08-tl4-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 38.5334);
+    // cmd 1249f (41.6333s), 23 chars, types 1.5333s
+    tl.fromTo("#scene08-tl5", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 41.6333);
+    tl.fromTo("#scene08-tl5-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.5333, ease: "steps(23)" }, 41.6333);
+    tl.fromTo("#scene08-tl5-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 43.1666);
+    // out 1340f (44.6667s), fade 0.267s
+    tl.fromTo("#scene08-tl6", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 44.6667);
+    // Card 1 FadeIn 383f (12.7667s)
+    tl.fromTo("#scene08-card1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 12.7667);
+    tl.fromTo("#scene08-card1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 12.7667);
+    // Card 2 FadeIn 1394f (46.4667s)
+    tl.fromTo("#scene08-card2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 46.4667);
+    tl.fromTo("#scene08-card2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 46.4667);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene08"] = tl;
+  </script>
+</template>
