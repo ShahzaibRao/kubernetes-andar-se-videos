@@ -1,0 +1,7 @@
+# PODINFO_IP=$(kubectl get pod podinfo-worker-2 -o jsonpath='{.status.podIP}')
+# echo "PODINFO_IP=$PODINFO_IP"
+# kubectl exec client-worker-1 -- curl -fsS "http://${PODINFO_IP}:9898/version"
+PODINFO_IP=10.244.1.2
+curl: (28) Failed to connect to 10.244.1.2:9898 after 132973 ms: Could not connect to server
+command terminated with exit code 28
+# exit code: 28
