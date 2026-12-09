@@ -1,0 +1,11 @@
+# (
+# cd /etc/kubernetes/pki
+# sudo openssl genrsa -out coredns.key 2048
+# sudo openssl req -new -key coredns.key -out coredns.csr -subj "/CN=system:coredns"
+# sudo openssl x509 -req -in coredns.csr -out coredns.crt \
+#   -CA ca.crt -CAkey ca.key \
+#   -days 365
+# )
+Certificate request self-signature ok
+subject=CN = system:coredns
+# exit code: 0
