@@ -1,0 +1,465 @@
+<template>
+  <style>
+    /* Scene 06 — Mazdoor aa gaya, ab chalega (131.4333s = 3943f @30fps).
+       Port of Remotion Scene06RuncFix (Chapter02.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e, red #ef4444.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Timed windows are hard clip windows (no tween) per translation rules.
+       Terminal cmd lines type via --hf-type-progress, steps(N), N/15 s
+       (2 frames/char); out lines fade 0.267s (8f).
+       Deviations from Remotion source (see report):
+       - mono/modular row: source flex-basis 560px x4 overflows the 1728px
+         row by 584px; translated to 4 equal-width cards (414px each).
+       - chips row: source basis totals 1756px vs 1728px available; flex
+         items allowed to shrink the 28px overflow. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .theory {
+      position: absolute;
+      inset: 0;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.b-green {
+      border-color: #22c55e;
+    }
+    .card.b-red {
+      border-color: #ef4444;
+    }
+    .card.b-blue {
+      border-color: #7c8cff;
+    }
+    .card .t1 {
+      color: #e5e5f0;
+      font-size: 34px;
+      font-weight: 800;
+    }
+    .card .s1 {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .card .t2 {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .card .s2 {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .card .t3 {
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .card .s3 {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .card .t4 {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .card .t-green {
+      color: #86efac;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .oci-card {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 260px;
+    }
+    .chips-row {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 440px;
+      display: flex;
+      gap: 20px;
+    }
+    .chips-row .clip {
+      flex: 0 1 400px;
+      text-align: center;
+    }
+    .chips-row .clip.wide {
+      flex-basis: 496px;
+    }
+    .mono-row {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 590px;
+      display: flex;
+      gap: 24px;
+    }
+    .mono-row .clip {
+      flex: 1 1 0;
+    }
+    .runtime-row {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 790px;
+      display: flex;
+      gap: 24px;
+    }
+    .runtime-row .clip {
+      flex: 0 0 560px;
+    }
+    .install-line {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 920px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 34px;
+      font-weight: 800;
+    }
+    .term {
+      position: absolute;
+      left: 96px;
+      width: 1150px;
+      top: 270px;
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .dot.r {
+      background: #ef4444;
+    }
+    .term-head .dot.o {
+      background: #f59e0b;
+    }
+    .term-head .dot.g {
+      background: #22c55e;
+    }
+    .term-head .term-title {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body {
+      padding: 22px 28px;
+    }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd {
+      color: #a5b4fc;
+      font-weight: 700;
+      max-width: calc(var(--hf-type-progress, 1) * 100%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .tline.out {
+      color: #86efac;
+      font-weight: 500;
+    }
+    .tw-caret {
+      color: #a5b4fc;
+    }
+    .side-card {
+      position: absolute;
+      right: 96px;
+      width: 560px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #22c55e;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="seg06" data-width="1920" data-height="1080">
+    <div id="seg06-head" class="clip head" data-start="0" data-duration="131.4333" data-track-index="1">
+      <div id="seg06-head-in">
+        <div class="kicker">LESSON 03 · RUNC</div>
+        <div class="title">Mazdoor aa gaya, ab chalega</div>
+      </div>
+    </div>
+
+    <!-- Theory phase: Timed 60-1420f = 2-47.3333s -->
+    <div id="seg06-theory" class="clip theory" data-start="2" data-duration="45.3333" data-track-index="2">
+      <div id="seg06-oci" class="clip card oci-card" data-start="3.3667" data-duration="128.0666" data-track-index="2">
+        <div id="seg06-oci-in">
+          <div class="t1">OCI spec — container banta, start hota hai, manage hota hai</div>
+          <div class="s1">Open Container Initiative — har runtime isi spec ko follow karta hai</div>
+        </div>
+      </div>
+
+      <div class="chips-row">
+        <div id="seg06-chip-banta" class="clip card" data-start="8.0333" data-duration="39.3" data-track-index="2">
+          <div id="seg06-chip-banta-in"><span class="t3">banta hai</span></div>
+        </div>
+        <div id="seg06-chip-start" class="clip card" data-start="9.9667" data-duration="37.3666" data-track-index="2">
+          <div id="seg06-chip-start-in"><span class="t3">start hota hai</span></div>
+        </div>
+        <div id="seg06-chip-manage" class="clip card" data-start="11.4" data-duration="35.9333" data-track-index="2">
+          <div id="seg06-chip-manage-in"><span class="t3">manage hota hai</span></div>
+        </div>
+        <div id="seg06-chip-oci" class="clip card b-green wide" data-start="14.5667" data-duration="32.7666" data-track-index="2">
+          <div id="seg06-chip-oci-in"><span class="t-green">OCI-compliant ✓</span></div>
+        </div>
+      </div>
+
+      <div class="mono-row">
+        <div id="seg06-mono" class="clip card b-red" data-start="19.5667" data-duration="3.7333" data-track-index="3">
+          <div class="t2">Docker monolithic — sab kuch ek hi jagah</div>
+          <div class="s2">ek hi process mein daemon, image, runtime — sab</div>
+        </div>
+        <div id="seg06-modular" class="clip card b-green" data-start="23.3" data-duration="24.0333" data-track-index="3">
+          <div id="seg06-modular-in">
+            <div class="t2">Modular — containerd + runc alag alag</div>
+            <div class="s2">high-level manager, low-level runtime — har ek apna kaam</div>
+          </div>
+        </div>
+        <div id="seg06-high" class="clip card" data-start="25.5667" data-duration="21.7666" data-track-index="3">
+          <div id="seg06-high-in">
+            <div class="t2">High-level — containerd</div>
+            <div class="s2">manager — KYA karna hai</div>
+          </div>
+        </div>
+        <div id="seg06-low" class="clip card" data-start="27.9" data-duration="19.4333" data-track-index="3">
+          <div id="seg06-low-in">
+            <div class="t2">Low-level — runc</div>
+            <div class="s2">mazdoor — KAISE karna hai</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="runtime-row">
+        <div id="seg06-crun" class="clip card" data-start="33.7333" data-duration="13.6" data-track-index="3">
+          <div id="seg06-crun-in"><span class="t4">crun — fast C runtime</span></div>
+        </div>
+        <div id="seg06-gvisor" class="clip card" data-start="34.7333" data-duration="12.6" data-track-index="3">
+          <div id="seg06-gvisor-in"><span class="t4">gVisor — sandbox runtime</span></div>
+        </div>
+        <div id="seg06-runc-ref" class="clip card b-green" data-start="37.8333" data-duration="9.5" data-track-index="3">
+          <div id="seg06-runc-ref-in"><span class="t4">runc — reference implementation ✓</span></div>
+        </div>
+      </div>
+
+      <div id="seg06-install-line" class="clip install-line" data-start="42.3" data-duration="5.0333" data-track-index="3">
+        <div id="seg06-install-line-in">Ab runc install karte hain — v1.4.0</div>
+      </div>
+    </div>
+
+    <!-- Terminal A: Timed 1420-2638f = 47.3333-87.9333s (install + config) -->
+    <div id="seg06-terma" class="clip term" data-start="47.3333" data-duration="40.6" data-track-index="4">
+      <div class="term-head">
+        <span class="dot r"></span><span class="dot o"></span><span class="dot g"></span>
+        <span class="term-title">rao@ubuntu: ~</span>
+      </div>
+      <div class="term-body">
+        <div id="seg06-ta-l1" class="clip tline cmd" data-start="48" data-duration="39.9333" data-track-index="5">$ curl -fsSLO "https://github.com/opencontainers/runc/releases/download/v${RUNC_VERSION}/runc.amd64"<span class="tw-caret">▌</span></div>
+        <div id="seg06-ta-l2" class="clip tline cmd" data-start="49.6667" data-duration="38.2666" data-track-index="5">$ sudo install -m 755 runc.amd64 /usr/local/sbin/runc<span class="tw-caret">▌</span></div>
+        <div id="seg06-ta-l3" class="clip tline cmd" data-start="51.3333" data-duration="36.6" data-track-index="5">$ runc --version<span class="tw-caret">▌</span></div>
+        <div id="seg06-ta-l4" class="clip tline out" data-start="52" data-duration="35.9333" data-track-index="5">runc version 1.4.0</div>
+        <div id="seg06-ta-l5" class="clip tline out" data-start="52.6667" data-duration="35.2666" data-track-index="5">commit: v1.4.0-0-g8bd78a99</div>
+        <div id="seg06-ta-l6" class="clip tline out" data-start="53.3333" data-duration="34.6" data-track-index="5">spec: 1.3.0</div>
+        <div id="seg06-ta-l7" class="clip tline out" data-start="54" data-duration="33.9333" data-track-index="5">go: go1.24.10</div>
+        <div id="seg06-ta-l8" class="clip tline out" data-start="54.6667" data-duration="33.2666" data-track-index="5">libseccomp: 2.5.6</div>
+        <div id="seg06-ta-l9" class="clip tline cmd" data-start="58.3" data-duration="29.6333" data-track-index="5"># /etc/containerd/config.toml — version = 3, [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]<span class="tw-caret">▌</span></div>
+        <div id="seg06-ta-l10" class="clip tline out" data-start="63.0333" data-duration="24.9" data-track-index="5">SystemdCgroup = true</div>
+      </div>
+    </div>
+
+    <!-- Terminal B: FadeIn 2638f = 87.9333s (verify + run) -->
+    <div id="seg06-termb" class="clip term" data-start="87.9333" data-duration="43.5" data-track-index="4">
+      <div id="seg06-termb-in">
+        <div class="term-head">
+          <span class="dot r"></span><span class="dot o"></span><span class="dot g"></span>
+          <span class="term-title">rao@ubuntu: ~</span>
+        </div>
+        <div class="term-body">
+          <div id="seg06-tb-l1" class="clip tline cmd" data-start="87.9333" data-duration="43.5" data-track-index="5">$ sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml<span class="tw-caret">▌</span></div>
+          <div id="seg06-tb-l2" class="clip tline cmd" data-start="91.4" data-duration="40.0333" data-track-index="5">$ grep SystemdCgroup /etc/containerd/config.toml<span class="tw-caret">▌</span></div>
+          <div id="seg06-tb-l3" class="clip tline out" data-start="92.7667" data-duration="38.6666" data-track-index="5">SystemdCgroup = true</div>
+          <div id="seg06-tb-l4" class="clip tline cmd" data-start="107.3" data-duration="24.1333" data-track-index="5">$ sudo systemctl restart containerd<span class="tw-caret">▌</span></div>
+          <div id="seg06-tb-l5" class="clip tline out" data-start="109.6667" data-duration="21.7666" data-track-index="5">active</div>
+          <div id="seg06-tb-l6" class="clip tline cmd" data-start="114.6333" data-duration="16.8" data-track-index="5">$ sudo ctr run --rm ghcr.io/sagikazarmark/docker-hello-world:latest hello<span class="tw-caret">▌</span></div>
+          <div id="seg06-tb-l7" class="clip tline out" data-start="118.6667" data-duration="12.7666" data-track-index="5">Hello from Docker!</div>
+          <div id="seg06-tb-l8" class="clip tline out" data-start="120" data-duration="11.4333" data-track-index="5">This message shows that your installation appears to be working correctly.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG card: FadeIn 1749f = 58.3s -->
+    <div id="seg06-config" class="clip card b-blue side-card" style="top: 270px;" data-start="58.3" data-duration="73.1333" data-track-index="6">
+      <div id="seg06-config-in">
+        <div class="t2">CONFIG</div>
+        <div class="s2">SystemdCgroup = true — cgroup driver systemd</div>
+      </div>
+    </div>
+
+    <!-- grep card: Timed 2742-2875f = 91.4-95.8333s -->
+    <div id="seg06-grep" class="clip card side-card" style="top: 490px;" data-start="91.4" data-duration="4.4333" data-track-index="6">
+      <div class="t3">grep — verify</div>
+      <div class="s3">config mein value badli ya nahi — check karo</div>
+    </div>
+
+    <!-- Warning card: FadeIn 2875f = 95.8333s -->
+    <div id="seg06-warning" class="clip card b-red side-card" style="top: 490px;" data-start="95.8333" data-duration="35.6" data-track-index="6">
+      <div id="seg06-warning-in">
+        <div class="t3">⚠ Warning</div>
+        <div class="s3">sirf restart se kaam nahi — config pehle badlo, phir restart</div>
+      </div>
+    </div>
+
+    <!-- RUNNING card: FadeIn 3685f = 122.8333s -->
+    <div id="seg06-running" class="clip card b-green side-card" style="top: 700px;" data-start="122.8333" data-duration="8.6" data-track-index="6">
+      <div id="seg06-running-in">
+        <div class="t3">Container — RUNNING ✓</div>
+        <div style="margin-top: 12px;"><span class="pill"><span class="dot"></span>● RUNNING</span></div>
+        <div class="s3" style="margin-top: 12px;">Hello from Docker! — mazdoor aa gaya</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    const OUT_FADE = 0.267; // 8 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg06-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg06-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Theory cards (frames 101/241/299/342/437/699/767/837/1012/1042/1135/1269)
+    tl.fromTo("#seg06-oci", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 3.3667);
+    tl.fromTo("#seg06-oci-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 3.3667);
+    tl.fromTo("#seg06-chip-banta", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 8.0333);
+    tl.fromTo("#seg06-chip-banta-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 8.0333);
+    tl.fromTo("#seg06-chip-start", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 9.9667);
+    tl.fromTo("#seg06-chip-start-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 9.9667);
+    tl.fromTo("#seg06-chip-manage", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 11.4);
+    tl.fromTo("#seg06-chip-manage-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 11.4);
+    tl.fromTo("#seg06-chip-oci", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 14.5667);
+    tl.fromTo("#seg06-chip-oci-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 14.5667);
+    // Monolithic card is Timed (19.5667-23.3): no tween
+    tl.fromTo("#seg06-modular", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 23.3);
+    tl.fromTo("#seg06-modular-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 23.3);
+    tl.fromTo("#seg06-high", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 25.5667);
+    tl.fromTo("#seg06-high-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 25.5667);
+    tl.fromTo("#seg06-low", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 27.9);
+    tl.fromTo("#seg06-low-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 27.9);
+    tl.fromTo("#seg06-crun", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 33.7333);
+    tl.fromTo("#seg06-crun-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 33.7333);
+    tl.fromTo("#seg06-gvisor", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 34.7333);
+    tl.fromTo("#seg06-gvisor-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 34.7333);
+    tl.fromTo("#seg06-runc-ref", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 37.8333);
+    tl.fromTo("#seg06-runc-ref-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 37.8333);
+    tl.fromTo("#seg06-install-line", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 42.3);
+    tl.fromTo("#seg06-install-line-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 42.3);
+    // Terminal A: cmd lines type (N chars, N/15 s, steps(N)); out lines fade 0.267s
+    tl.fromTo("#seg06-ta-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 6.6667, ease: "steps(100)" }, 48);
+    tl.fromTo("#seg06-ta-l1 .tw-caret", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 54.6667);
+    tl.fromTo("#seg06-ta-l2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.5333, ease: "steps(53)" }, 49.6667);
+    tl.fromTo("#seg06-ta-l2 .tw-caret", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 53.2);
+    tl.fromTo("#seg06-ta-l3", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.0667, ease: "steps(16)" }, 51.3333);
+    tl.fromTo("#seg06-ta-l3 .tw-caret", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 52.4);
+    tl.fromTo("#seg06-ta-l4", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 52);
+    tl.fromTo("#seg06-ta-l5", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 52.6667);
+    tl.fromTo("#seg06-ta-l6", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 53.3333);
+    tl.fromTo("#seg06-ta-l7", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 54);
+    tl.fromTo("#seg06-ta-l8", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 54.6667);
+    tl.fromTo("#seg06-ta-l9", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 7.6667, ease: "steps(115)" }, 58.3);
+    tl.fromTo("#seg06-ta-l9 .tw-caret", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 65.9667);
+    tl.fromTo("#seg06-ta-l10", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 63.0333);
+    // Terminal B window fades in at 2638f
+    tl.fromTo("#seg06-termb", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 87.9333);
+    tl.fromTo("#seg06-termb-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 87.9333);
+    tl.fromTo("#seg06-tb-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 5.9333, ease: "steps(89)" }, 87.9333);
+    tl.fromTo("#seg06-tb-l1 .tw-caret", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 93.8667);
+    tl.fromTo("#seg06-tb-l2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.2, ease: "steps(48)" }, 91.4);
+    tl.fromTo("#seg06-tb-l2 .tw-caret", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 94.6);
+    tl.fromTo("#seg06-tb-l3", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 92.7667);
+    tl.fromTo("#seg06-tb-l4", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.3333, ease: "steps(35)" }, 107.3);
+    tl.fromTo("#seg06-tb-l4 .tw-caret", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 109.6333);
+    tl.fromTo("#seg06-tb-l5", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 109.6667);
+    tl.fromTo("#seg06-tb-l6", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.8667, ease: "steps(73)" }, 114.6333);
+    tl.fromTo("#seg06-tb-l6 .tw-caret", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 119.5);
+    tl.fromTo("#seg06-tb-l7", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 118.6667);
+    tl.fromTo("#seg06-tb-l8", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 120);
+    // Side cards (frames 1749/2875/3685; grep card is Timed: no tween)
+    tl.fromTo("#seg06-config", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 58.3);
+    tl.fromTo("#seg06-config-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 58.3);
+    tl.fromTo("#seg06-warning", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 95.8333);
+    tl.fromTo("#seg06-warning-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 95.8333);
+    tl.fromTo("#seg06-running", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 122.8333);
+    tl.fromTo("#seg06-running-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 122.8333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg06"] = tl;
+  </script>
+</template>
