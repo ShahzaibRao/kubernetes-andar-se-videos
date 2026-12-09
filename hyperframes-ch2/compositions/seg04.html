@@ -1,0 +1,394 @@
+<template>
+  <style>
+    /* Scene 04 — Pehli ghalti jo sab karte hain (93.1s = 2793f @30fps).
+       Port of Remotion Scene04Install (Chapter02.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e, red #ef4444.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Terminal cmd lines type 2 frames/char (N/15 s, steps(N)) via
+       --hf-type-progress on a ch-width-clipped span; the caret hides
+       when typing ends. out/err lines fade in over 8 frames (0.267s). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .cardsrow {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 250px;
+      display: flex;
+      gap: 24px;
+    }
+    .card {
+      flex: 0 0 560px;
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card.red {
+      border-color: #ef4444;
+    }
+    .card.green {
+      border-color: #22c55e;
+    }
+    .card.errbg {
+      background: #3a0d0d;
+    }
+    .ct {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .ct28 {
+      font-size: 28px;
+    }
+    .cd {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .cd22 {
+      font-size: 22px;
+    }
+    .colcard {
+      position: absolute;
+      right: 96px;
+      width: 560px;
+    }
+    .errmono {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #8b98a5;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8b98a5;
+      display: inline-block;
+    }
+    .pill.green {
+      border-color: #22c55e;
+    }
+    .pill.green .dot {
+      background: #22c55e;
+    }
+    .term {
+      position: absolute;
+      left: 96px;
+      width: 1150px;
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .tdot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .tdot.r {
+      background: #ef4444;
+    }
+    .tdot.o {
+      background: #f59e0b;
+    }
+    .tdot.g {
+      background: #22c55e;
+    }
+    .term-title {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body {
+      padding: 22px 28px;
+    }
+    .tbody20 {
+      font-size: 20px;
+    }
+    .tbody18 {
+      font-size: 18px;
+    }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd {
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .tline.out {
+      color: #86efac;
+      font-weight: 500;
+    }
+    .tline.err {
+      color: #fca5a5;
+      font-weight: 500;
+    }
+    .tline.note {
+      color: #e5e5f0;
+      font-weight: 500;
+    }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      color: #a5b4fc;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="seg04" data-width="1920" data-height="1080">
+    <div id="seg04-head" class="clip head" data-start="0" data-duration="93.1" data-track-index="1">
+      <div id="seg04-head-in">
+        <div class="kicker">LESSON 03 · INSTALL</div>
+        <div class="title">Pehli ghalti jo sab karte hain</div>
+      </div>
+    </div>
+
+    <div class="cardsrow">
+      <div id="seg04-card-host" class="clip card" data-start="3.1333" data-duration="89.9667" data-track-index="2">
+        <div id="seg04-card-host-in">
+          <div class="ct">Host tools — pehle</div>
+          <div class="cd">iptables · jq — bina inke containerd network nahi bana sakta</div>
+        </div>
+      </div>
+      <div id="seg04-card-bridge" class="clip card" data-start="5.9667" data-duration="87.1333" data-track-index="2">
+        <div id="seg04-card-bridge-in">
+          <div class="ct">Bridge — network ka raasta</div>
+          <div class="cd">container ko IP dene ke liye bridge chahiye</div>
+        </div>
+      </div>
+      <div id="seg04-card-version" class="clip card blue" data-start="12.5667" data-duration="80.5333" data-track-index="2">
+        <div id="seg04-card-version-in">
+          <div class="ct">Version lock — 2.2.1</div>
+          <div class="cd">containerd v2.2.1 — variable mein lock, har command mein wahi</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: trap (595-880), apt error (780-1652), config bridge (1444-1652) -->
+    <div id="seg04-trap" class="clip card red colcard" style="top: 440px" data-start="19.8333" data-duration="9.5" data-track-index="3">
+      <div class="ct ct28">⚠ Trap</div>
+      <div class="cd cd22">Fresh VM par apt cache khaali hoti hai — update se pehle install karo to error</div>
+    </div>
+    <div id="seg04-errcard" class="clip card red errbg colcard" style="top: 620px" data-start="26" data-duration="29.0667" data-track-index="3">
+      <div class="errmono">E: Package 'iptables' has no installation candidate</div>
+    </div>
+    <div id="seg04-config" class="clip card blue colcard" style="top: 440px" data-start="48.1333" data-duration="6.9333" data-track-index="3">
+      <div class="ct ct28">Ab config</div>
+      <div class="cd">/etc/containerd/config.toml — default config generate karo</div>
+    </div>
+
+    <!-- Service state flip, same spot (top 440): STARTING (2211-2300) -> ACTIVE (2295+) -->
+    <div id="seg04-service-starting" class="clip card colcard" style="top: 440px" data-start="73.7" data-duration="2.9667" data-track-index="3">
+      <div class="ct ct28">containerd service</div>
+      <div style="margin-top: 12px"><span class="pill"><span class="dot"></span>STARTING…</span></div>
+    </div>
+    <div id="seg04-service-active" class="clip card green colcard" style="top: 440px" data-start="76.5" data-duration="16.6" data-track-index="3">
+      <div id="seg04-service-active-in">
+        <div class="ct ct28">containerd service</div>
+        <div style="margin-top: 12px"><span class="pill green"><span class="dot"></span>● ACTIVE (running)</span></div>
+      </div>
+    </div>
+
+    <!-- Terminal A: install + download (360-1652) -->
+    <div id="seg04-term-a" class="clip term" style="top: 430px" data-start="12" data-duration="43.0667" data-track-index="4">
+      <div class="term-head">
+        <div class="tdot r"></div><div class="tdot o"></div><div class="tdot g"></div>
+        <div class="term-title">rao@ubuntu: ~</div>
+      </div>
+      <div class="term-body tbody20">
+        <div id="seg04-ta-l1" class="clip tline cmd" data-start="12.5667" data-duration="42.5" data-track-index="5"><span class="tw" id="seg04-ta-l1-t" style="--nch:24">CONTAINERD_VERSION=2.2.1</span><span class="caret" id="seg04-ta-l1-c">▌</span></div>
+        <div id="seg04-ta-l2" class="clip tline cmd" data-start="14.8333" data-duration="40.2334" data-track-index="5"><span class="tw" id="seg04-ta-l2-t" style="--nch:17">$ sudo apt update</span><span class="caret" id="seg04-ta-l2-c">▌</span></div>
+        <div id="seg04-ta-l3" class="clip tline out" data-start="16.3333" data-duration="38.7334" data-track-index="5">All packages are up to date.</div>
+        <div id="seg04-ta-l4" class="clip tline cmd" data-start="16.9667" data-duration="38.1" data-track-index="5"><span class="tw" id="seg04-ta-l4-t" style="--nch:33">$ sudo apt install -y iptables jq</span><span class="caret" id="seg04-ta-l4-c">▌</span></div>
+        <div id="seg04-ta-l5" class="clip tline out" data-start="19.3333" data-duration="35.7334" data-track-index="5">Setting up jq (1.6-2.1ubuntu3.3) ...</div>
+        <div id="seg04-ta-l6" class="clip tline err" data-start="26" data-duration="29.0667" data-track-index="5">E: Package 'iptables' has no installation candidate</div>
+        <div id="seg04-ta-l7" class="clip tline cmd" data-start="33.1667" data-duration="21.9" data-track-index="5"><span class="tw" id="seg04-ta-l7a" style="--nch:74">$ curl -fsSLO "https://github.com/containerd/containerd/releases/download/</span><span class="tw" id="seg04-ta-l7b" style="--nch:75">v${CONTAINERD_VERSION}/containerd-${CONTAINERD_VERSION}-linux-amd64.tar.gz"</span><span class="caret" id="seg04-ta-l7-c">▌</span></div>
+        <div id="seg04-ta-l8" class="clip tline cmd" data-start="34.5667" data-duration="20.5" data-track-index="5"><span class="tw" id="seg04-ta-l8-t" style="--nch:81">$ sudo tar xzvfC "containerd-${CONTAINERD_VERSION}-linux-amd64.tar.gz" /usr/local</span><span class="caret" id="seg04-ta-l8-c">▌</span></div>
+        <div id="seg04-ta-l9" class="clip tline out" data-start="36.6667" data-duration="18.4" data-track-index="5">containerd-2.2.1-linux-amd64.tar.gz — 34M</div>
+        <div id="seg04-ta-l10" class="clip tline out" data-start="38" data-duration="17.0667" data-track-index="5">bin/containerd</div>
+        <div id="seg04-ta-l11" class="clip tline out" data-start="38.5" data-duration="16.5667" data-track-index="5">bin/ctr</div>
+        <div id="seg04-ta-l12" class="clip tline out" data-start="39" data-duration="16.0667" data-track-index="5">bin/containerd-shim-runc-v2</div>
+        <div id="seg04-ta-l13" class="clip tline cmd" data-start="40.9333" data-duration="14.1334" data-track-index="5"><span class="tw" id="seg04-ta-l13a" style="--nch:89">$ sudo wget -O /etc/systemd/system/containerd.service "https://raw.githubusercontent.com/</span><span class="tw" id="seg04-ta-l13b" style="--nch:64">containerd/containerd/v${CONTAINERD_VERSION}/containerd.service"</span><span class="caret" id="seg04-ta-l13-c">▌</span></div>
+        <div id="seg04-ta-l14" class="clip tline out" data-start="43.3333" data-duration="11.7334" data-track-index="5">200 OK · Length: 1248 (1.2K)</div>
+        <div id="seg04-ta-l15" class="clip tline out" data-start="44" data-duration="11.0667" data-track-index="5">saved [1248/1248]</div>
+      </div>
+    </div>
+
+    <!-- Terminal B: config + service (1652+) -->
+    <div id="seg04-term-b" class="clip term" style="top: 430px" data-start="55.0667" data-duration="38.0333" data-track-index="4">
+      <div id="seg04-term-b-in">
+        <div class="term-head">
+          <div class="tdot r"></div><div class="tdot o"></div><div class="tdot g"></div>
+          <div class="term-title">rao@ubuntu: ~</div>
+        </div>
+        <div class="term-body tbody18">
+          <div id="seg04-tb-l1" class="clip tline cmd" data-start="55.0667" data-duration="38.0333" data-track-index="5"><span class="tw" id="seg04-tb-l1-t" style="--nch:31">$ sudo mkdir -p /etc/containerd</span><span class="caret" id="seg04-tb-l1-c">▌</span></div>
+          <div id="seg04-tb-l2" class="clip tline cmd" data-start="59" data-duration="34.1" data-track-index="5"><span class="tw" id="seg04-tb-l2-t" style="--nch:78">$ containerd config default | sudo tee /etc/containerd/config.toml &gt; /dev/null</span><span class="caret" id="seg04-tb-l2-c">▌</span></div>
+          <div id="seg04-tb-l3" class="clip tline cmd" data-start="67" data-duration="26.1" data-track-index="5"><span class="tw" id="seg04-tb-l3-t" style="--nch:35">$ wc -l /etc/containerd/config.toml</span><span class="caret" id="seg04-tb-l3-c">▌</span></div>
+          <div id="seg04-tb-l4" class="clip tline out" data-start="68.3333" data-duration="24.7667" data-track-index="5">273 /etc/containerd/config.toml</div>
+          <div id="seg04-tb-l5" class="clip tline cmd" data-start="71.0667" data-duration="22.0333" data-track-index="5"><span class="tw" id="seg04-tb-l5-t" style="--nch:30">$ sudo systemctl daemon-reload</span><span class="caret" id="seg04-tb-l5-c">▌</span></div>
+          <div id="seg04-tb-l6" class="clip tline cmd" data-start="73.7" data-duration="19.4" data-track-index="5"><span class="tw" id="seg04-tb-l6-t" style="--nch:40">$ sudo systemctl enable --now containerd</span><span class="caret" id="seg04-tb-l6-c">▌</span></div>
+          <div id="seg04-tb-l7" class="clip tline out" data-start="76" data-duration="17.1" data-track-index="5">Created symlink /etc/systemd/system/multi-user.target.wants/containerd.service → /etc/systemd/system/containerd.service.</div>
+          <div id="seg04-tb-l8" class="clip tline out" data-start="76.5" data-duration="16.6" data-track-index="5">active</div>
+          <div id="seg04-tb-l9" class="clip tline cmd" data-start="76.9333" data-duration="16.1667" data-track-index="5"><span class="tw" id="seg04-tb-l9-t" style="--nch:34">$ sudo systemctl status containerd</span><span class="caret" id="seg04-tb-l9-c">▌</span></div>
+          <div id="seg04-tb-l10" class="clip tline out" data-start="78.6667" data-duration="14.4333" data-track-index="5">Active: active (running) since Fri 2026-12-04 16:32:10 UTC</div>
+          <div id="seg04-tb-l11" class="clip tline out" data-start="79.3333" data-duration="13.7667" data-track-index="5">Main PID: 2535 (containerd)</div>
+          <div id="seg04-tb-l12" class="clip tline out" data-start="80" data-duration="13.1" data-track-index="5">Memory: 14.4M</div>
+          <div id="seg04-tb-l13" class="clip tline cmd" data-start="80.7" data-duration="12.4" data-track-index="5"><span class="tw" id="seg04-tb-l13-t" style="--nch:39">$ sudo journalctl -u containerd.service</span><span class="caret" id="seg04-tb-l13-c">▌</span></div>
+          <div id="seg04-tb-l14" class="clip tline out" data-start="82.3333" data-duration="10.7667" data-track-index="5">containerd successfully booted in 0.062518s</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="seg04-note" class="clip note" data-start="85.1" data-duration="8" data-track-index="6">
+      <div id="seg04-note-in">✓ Mubarak — containerd ACTIVE hai · lekin OCI runtime (runc) abhi bhi nahi hai</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    const LINE_FADE = 0.267; // 8 frames @30fps (Remotion TermLineFlatView)
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg04-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg04-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // FadeIn helper: clip opacity + child rise
+    function fadeIn(clip, inner, at) {
+      tl.fromTo(clip, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    // Cards row: host tools 94, bridge 179, version lock 377 (frames)
+    fadeIn("#seg04-card-host", "#seg04-card-host-in", 3.1333);
+    fadeIn("#seg04-card-bridge", "#seg04-card-bridge-in", 5.9667);
+    fadeIn("#seg04-card-version", "#seg04-card-version-in", 12.5667);
+    // ACTIVE service card fades in at 2295 over STARTING (Timed, no tween)
+    fadeIn("#seg04-service-active", "#seg04-service-active-in", 76.5);
+    // Terminal B swaps in at 1652 (FadeIn); Terminal A is Timed, no tween
+    fadeIn("#seg04-term-b", "#seg04-term-b-in", 55.0667);
+    // Note strip at 2553
+    fadeIn("#seg04-note", "#seg04-note-in", 85.1);
+    // Terminal lines: 8-frame opacity fade at `at`
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    // Cmd line: type --hf-type-progress 0->1, steps(N), N/15 s; caret hides at end
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    // Terminal A
+    lineFade("#seg04-ta-l1", 12.5667); typeLine("#seg04-ta-l1-t", "#seg04-ta-l1-c", 24, 12.5667);
+    lineFade("#seg04-ta-l2", 14.8333); typeLine("#seg04-ta-l2-t", "#seg04-ta-l2-c", 17, 14.8333);
+    lineFade("#seg04-ta-l3", 16.3333);
+    lineFade("#seg04-ta-l4", 16.9667); typeLine("#seg04-ta-l4-t", "#seg04-ta-l4-c", 33, 16.9667);
+    lineFade("#seg04-ta-l5", 19.3333);
+    lineFade("#seg04-ta-l6", 26);
+    lineFade("#seg04-ta-l7", 33.1667);
+    tl.fromTo("#seg04-ta-l7a", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.9333, ease: "steps(74)" }, 33.1667);
+    tl.fromTo("#seg04-ta-l7b", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 5, ease: "steps(75)" }, 38.1);
+    tl.to("#seg04-ta-l7-c", { opacity: 0, duration: 0.01 }, 43.1);
+    lineFade("#seg04-ta-l8", 34.5667); typeLine("#seg04-ta-l8-t", "#seg04-ta-l8-c", 81, 34.5667);
+    lineFade("#seg04-ta-l9", 36.6667);
+    lineFade("#seg04-ta-l10", 38);
+    lineFade("#seg04-ta-l11", 38.5);
+    lineFade("#seg04-ta-l12", 39);
+    lineFade("#seg04-ta-l13", 40.9333);
+    tl.fromTo("#seg04-ta-l13a", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 5.9333, ease: "steps(89)" }, 40.9333);
+    tl.fromTo("#seg04-ta-l13b", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.2667, ease: "steps(64)" }, 46.8666);
+    tl.to("#seg04-ta-l13-c", { opacity: 0, duration: 0.01 }, 51.1333);
+    lineFade("#seg04-ta-l14", 43.3333);
+    lineFade("#seg04-ta-l15", 44);
+    // Terminal B
+    lineFade("#seg04-tb-l1", 55.0667); typeLine("#seg04-tb-l1-t", "#seg04-tb-l1-c", 31, 55.0667);
+    lineFade("#seg04-tb-l2", 59); typeLine("#seg04-tb-l2-t", "#seg04-tb-l2-c", 78, 59);
+    lineFade("#seg04-tb-l3", 67); typeLine("#seg04-tb-l3-t", "#seg04-tb-l3-c", 35, 67);
+    lineFade("#seg04-tb-l4", 68.3333);
+    lineFade("#seg04-tb-l5", 71.0667); typeLine("#seg04-tb-l5-t", "#seg04-tb-l5-c", 30, 71.0667);
+    lineFade("#seg04-tb-l6", 73.7); typeLine("#seg04-tb-l6-t", "#seg04-tb-l6-c", 40, 73.7);
+    lineFade("#seg04-tb-l7", 76);
+    lineFade("#seg04-tb-l8", 76.5);
+    lineFade("#seg04-tb-l9", 76.9333); typeLine("#seg04-tb-l9-t", "#seg04-tb-l9-c", 34, 76.9333);
+    lineFade("#seg04-tb-l10", 78.6667);
+    lineFade("#seg04-tb-l11", 79.3333);
+    lineFade("#seg04-tb-l12", 80);
+    lineFade("#seg04-tb-l13", 80.7); typeLine("#seg04-tb-l13-t", "#seg04-tb-l13-c", 39, 80.7);
+    lineFade("#seg04-tb-l14", 82.3333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg04"] = tl;
+  </script>
+</template>
