@@ -1,0 +1,7 @@
+# sudo systemctl daemon-reload
+sudo systemctl enable --now kube-apiserver
+sleep 3
+sudo systemctl is-active kube-apiserver
+Created symlink /etc/systemd/system/multi-user.target.wants/kube-apiserver.service → /etc/systemd/system/kube-apiserver.service.
+active
+# exit code: 0
