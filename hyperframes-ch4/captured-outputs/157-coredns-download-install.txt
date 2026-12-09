@@ -1,0 +1,6 @@
+# COREDNS_VERSION=1.12.2
+# cd ~
+# curl -fsSLO "https://github.com/coredns/coredns/releases/download/v${COREDNS_VERSION}/coredns_${COREDNS_VERSION}_linux_amd64.tgz"
+# tar xzf coredns_${COREDNS_VERSION}_linux_amd64.tgz
+# sudo install -m 755 coredns /usr/local/bin
+# exit code: 0
