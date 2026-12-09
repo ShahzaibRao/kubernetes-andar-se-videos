@@ -1,0 +1,4 @@
+# kubectl get endpointslices -l kubernetes.io/service-name=podinfo
+NAME            ADDRESSTYPE   PORTS   ENDPOINTS                          AGE
+podinfo-8wlcq   IPv4          9898    10.244.0.7,10.244.1.8,10.244.1.7   13h
+# exit code: 0
