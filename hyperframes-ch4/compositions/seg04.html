@@ -1,0 +1,426 @@
+<template>
+  <style>
+    /* Chapter 4 Segment 04 — "Worker tayyar: sirf CA copy karo" (323.6333s = 9709 frames @30fps; voice 323.112s).
+       Word-sync: word-times/seg04.json primary. Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running/ADDED only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px rise.
+       NO artificial audio cuts (PAUSE RULE 2026-12-07): typing rides Rao's
+       natural pauses; word-times unshifted. Every reveal gets a ding (36). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel.orange { border-color: #f59e0b; }
+    .panel.green { border-color: #22c55e; }
+    .panel.red { border-color: #ef4444; }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.red { border-color: #ef4444; color: #ef4444; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .codeline.added { color: #22c55e; font-weight: 800; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.green { color: #22c55e; font-weight: 800; }
+    .tline.out.hl { color: #f59e0b; font-weight: 800; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .hl.green {
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: inset 4px 0 0 #22c55e;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .big {
+      color: #e5e5f0;
+      font-size: 60px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .big small {
+      display: block;
+      font-size: 28px;
+      font-weight: 600;
+      color: #8b98a5;
+      margin-top: 14px;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 64px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+  </style>
+  <div id="root" data-composition-id="seg04" data-width="1920" data-height="1080">
+    <div id="s04-header-1" class="clip header" data-start="1.74" data-duration="27.14" data-track-index="1" style=""><div id="s04-header-1-in"><div class="kicker">CHAPTER 4 • CLUSTER</div><div class="title">Worker tayyar: sirf CA copy karo</div></div></div>
+    <div id="s04-panel-2" class="clip panel" data-start="6.6" data-duration="22.28" data-track-index="2" style="left:80px; top:180px; width:1760px; height:260px;"></div>
+    <div id="s04-txt-3" class="clip ylabel" data-start="6.6" data-duration="22.28" data-track-index="3" style="left:110px; top:210px; width:1700px;"><div id="s04-txt-3-in">WORKER KO JOIN KARNE KE LIYE TEEN KAAM</div></div>
+    <div id="s04-txt-4" class="clip line" data-start="6.6" data-duration="22.28" data-track-index="3" style="left:110px; top:270px; width:1700px; font-size:30px;"><div id="s04-txt-4-in">1 &nbsp; purana <b>fake node</b> hatana</div></div>
+    <div id="s04-txt-5" class="clip line" data-start="10.36" data-duration="18.52" data-track-index="3" style="left:110px; top:330px; width:1700px; font-size:30px;"><div id="s04-txt-5-in">2 &nbsp; <b>kubectl</b> aur naam ka bandobast</div></div>
+    <div id="s04-txt-6" class="clip line" data-start="14.52" data-duration="14.36" data-track-index="3" style="left:110px; top:390px; width:1700px; font-size:30px;"><div id="s04-txt-6-in">3 &nbsp; sirf <b>CA copy</b> karna</div></div>
+    <div id="s04-txt-7" class="clip line muted" data-start="17.3" data-duration="11.58" data-track-index="3" style="left:80px; top:480px; width:1760px; font-size:26px;"><div id="s04-txt-7-in">Chapter 3 wala fake node — asal machine nahi thi, sirf ek <b>record</b> tha, scheduler test ke liye</div></div>
+    <div id="s04-term-8" class="clip term" data-start="28.88" data-duration="31.12" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="s04-ln-10" class="clip tline cmd" data-start="28.88" data-duration="31.12" data-track-index="4"><span id="s04-ln-10-t" class="tw" style="--nch:31">$ kubectl delete node worker-01</span><span id="s04-ln-10-c" class="caret">&#9612;</span></div><div id="s04-ln-11" class="clip tline out green" data-start="35.12" data-duration="24.88" data-track-index="4">node "worker-01" deleted</div></div></div>
+    <div id="s04-txt-12" class="clip line" data-start="36.98" data-duration="23.02" data-track-index="3" style="left:80px; top:560px; width:1760px; font-size:28px;"><div id="s04-txt-12-in">Kyun? Fake node ne controller-manager se Pod CIDR <b>10.244.0.0/24</b> pehle hi le liya hai</div></div>
+    <div id="s04-txt-13" class="clip line" data-start="44.88" data-duration="15.12" data-track-index="3" style="left:80px; top:620px; width:1760px; font-size:28px;"><div id="s04-txt-13-in">Delete karne se worker-1 ko <b>10.244.0.0/24</b> aur worker-2 ko <b>10.244.1.0/24</b> milta hai</div></div>
+    <div id="s04-term-14" class="clip term" data-start="60" data-duration="27.58" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s04-ln-16" class="clip tline cmd" data-start="60" data-duration="27.58" data-track-index="4"><span id="s04-ln-16-t" class="tw" style="--nch:22">$ KUBE_VERSION=v1.34.0</span><span id="s04-ln-16-c" class="caret">&#9612;</span></div><div id="s04-ln-18" class="clip tline cmd" data-start="69.26" data-duration="18.32" data-track-index="4"><span id="s04-ln-18-t" class="tw" style="--nch:6">$ cd ~</span><span id="s04-ln-18-c" class="caret">&#9612;</span></div><div id="s04-ln-20" class="clip tline cmd" data-start="79.26" data-duration="8.32" data-track-index="4"><span id="s04-ln-20-t" class="tw" style="--nch:73">$ curl -fsSLO "https://dl.k8s.io/${KUBE_VERSION}/bin/linux/amd64/kubectl"</span><span id="s04-ln-20-c" class="caret">&#9612;</span></div><div id="s04-ln-22" class="clip tline cmd" data-start="84.18" data-duration="3.4" data-track-index="4"><span id="s04-ln-22-t" class="tw" style="--nch:44">$ sudo install -m 755 kubectl /usr/local/bin</span><span id="s04-ln-22-c" class="caret">&#9612;</span></div></div></div>
+    <div id="s04-txt-23" class="clip line muted" data-start="70.08" data-duration="17.5" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:26px;"><div id="s04-txt-23-in">Kubectl abhi sirf control plane par hai — worker par bhi chahiye, taake wahan se <b>check</b> kar sakein</div></div>
+    <div id="s04-term-24" class="clip term" data-start="87.58" data-duration="38.34" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s04-ln-26" class="clip tline cmd" data-start="87.58" data-duration="38.34" data-track-index="4"><span id="s04-ln-26-t" class="tw" style="--nch:98">$ grep -q 'control-plane' /etc/hosts || echo "172.31.39.12 control-plane" | sudo tee -a /etc/hosts</span><span id="s04-ln-26-c" class="caret">&#9612;</span></div><div id="s04-ln-28" class="clip tline cmd" data-start="104.64" data-duration="21.28" data-track-index="4"><span id="s04-ln-28-t" class="tw" style="--nch:35">$ sudo mkdir -p /etc/kubernetes/pki</span><span id="s04-ln-28-c" class="caret">&#9612;</span></div><div id="s04-ln-29" class="clip tline cmd" data-start="108.06" data-duration="17.86" data-track-index="4">$ cat /etc/hosts</div><div id="s04-ln-30" class="clip tline out hl" data-start="108.06" data-duration="17.86" data-track-index="4">172.31.39.12 control-plane</div><div id="s04-ln-31" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4">127.0.0.1 localhost</div><div id="s04-ln-32" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4"></div><div id="s04-ln-33" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4"># The following lines are desirable for IPv6 capable hosts</div><div id="s04-ln-34" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4">::1 ip6-localhost ip6-loopback</div><div id="s04-ln-35" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4">fe00::0 ip6-localnet</div><div id="s04-ln-36" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4">ff00::0 ip6-mcastprefix</div><div id="s04-ln-37" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4">ff02::1 ip6-allnodes</div><div id="s04-ln-38" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4">ff02::2 ip6-allrouters</div><div id="s04-ln-39" class="clip tline out" data-start="108.06" data-duration="17.86" data-track-index="4">ff02::3 ip6-allhosts</div><div id="s04-ln-40" class="clip tline out hl" data-start="108.06" data-duration="17.86" data-track-index="4">172.31.39.12 control-plane</div></div></div>
+    <div id="s04-txt-41" class="clip line muted" data-start="91.44" data-duration="34.48" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:26px;"><div id="s04-txt-41-in">Worker ko <b>control-plane</b> naam se dhoondna hai — abhi us naam ka koi DNS nahi hai</div></div>
+    <div id="s04-txt-42" class="clip line" data-start="110.2" data-duration="15.72" data-track-index="3" style="left:80px; top:990px; width:1760px; font-size:26px;"><div id="s04-txt-42-in">IP <b>172.31.39.12</b> hai — control plane par <b>hostname -I</b> se liya gaya (chapter ka 172.31.44.204 is lab ka nahi hai)</div></div>
+    <div id="s04-panel-43" class="clip panel orange" data-start="125.92" data-duration="14.94" data-track-index="2" style="left:80px; top:170px; width:1760px; height:140px;"></div>
+    <div id="s04-txt-44" class="clip ylabel" data-start="125.92" data-duration="14.94" data-track-index="3" style="left:110px; top:185px; width:1700px;"><div id="s04-txt-44-in">CA COPY — RELAY</div></div>
+    <div id="s04-txt-45" class="clip line" data-start="125.92" data-duration="14.94" data-track-index="3" style="left:110px; top:225px; width:1700px; font-size:28px;"><div id="s04-txt-45-in">Worker ko sirf cluster <b>CA</b> chahiye — yehi akela PKI material hai jo haath se copy karna hai</div></div>
+    <div id="s04-txt-46" class="clip line muted" data-start="130.02" data-duration="10.84" data-track-index="3" style="left:110px; top:260px; width:1700px; font-size:26px;"><div id="s04-txt-46-in">Workers ke paas <b>private key nahi</b> hai — is liye ca.crt capture machine se relay hua (chapter wala scp aise nahi chal sakta)</div></div>
+    <div id="s04-term-47" class="clip term" data-start="130.02" data-duration="10.84" data-track-index="2" style="left:80px; top:340px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">capture machine (relay): ~</span></div><div class="term-body" style="font-size:16px;"><div id="s04-ln-48" class="clip tline cmd" data-start="130.02" data-duration="10.84" data-track-index="4">$ scp ubuntu@13.51.207.252:/etc/kubernetes/pki/ca.crt /tmp/ch4-ca.crt   # control plane -&gt; capture machine</div><div id="s04-ln-49" class="clip tline cmd" data-start="134.02" data-duration="6.84" data-track-index="4">$ scp /tmp/ch4-ca.crt ubuntu@16.171.144.30:/tmp/ca.crt   # capture machine -&gt; worker-1</div><div id="s04-ln-50" class="clip tline cmd" data-start="136.74" data-duration="4.12" data-track-index="4">$ ssh ubuntu@16.171.144.30 'sudo install -m 644 /tmp/ca.crt /etc/kubernetes/pki/ca.crt &amp;&amp; rm -f /tmp/ca.crt'</div><div id="s04-ln-51" class="clip tline cmd" data-start="138.38" data-duration="2.48" data-track-index="4">$ rm -f /tmp/ch4-ca.crt</div></div></div>
+    <div id="s04-term-52" class="clip term" data-start="140.86" data-duration="23.96" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s04-ln-53" class="clip tline cmd" data-start="140.86" data-duration="23.96" data-track-index="4">$ ls -l /etc/kubernetes/pki/ca.crt</div><div id="s04-ln-54" class="clip tline cmd" data-start="140.86" data-duration="23.96" data-track-index="4">$ sudo openssl x509 -in /etc/kubernetes/pki/ca.crt -noout -subject -dates</div><div id="s04-ln-55" class="clip tline out" data-start="140.86" data-duration="23.96" data-track-index="4">-rw-r--r-- 1 root root 1115 Dec  7 16:32 /etc/kubernetes/pki/ca.crt</div><div id="s04-ln-56" class="clip tline out green" data-start="140.86" data-duration="23.96" data-track-index="4">subject=CN = kubernetes</div><div id="s04-ln-57" class="clip tline out" data-start="140.86" data-duration="23.96" data-track-index="4">notBefore=Dec  6 10:30:31 2026 GMT</div><div id="s04-ln-58" class="clip tline out" data-start="140.86" data-duration="23.96" data-track-index="4">notAfter=Dec  3 10:30:31 2036 GMT</div></div></div>
+    <div id="s04-txt-59" class="clip line" data-start="140.86" data-duration="23.96" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s04-txt-59-in">Baaki sab <b>bootstrap</b> se automatically milta hai — sirf CA haath se copy hua</div></div>
+    <div id="s04-pathbar-60" class="clip pathbar" data-start="164.82" data-duration="22.42" data-track-index="2" style="left:80px; top:16px; width:1760px; height:56px;"><div id="s04-pathbar-60-in">/var/lib/kubelet/config.d/70-authnz.conf</div></div>
+    <div id="s04-codeblock-61" class="clip codeblock" data-start="164.82" data-duration="22.42" data-track-index="2" style="left:80px; top:150px; width:1760px; height:409px;"></div>
+    <div id="s04-cl-62" class="clip codeline sect" data-start="164.82" data-duration="22.42" data-track-index="3" style="left:140px; top:166px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-62-in">apiVersion: kubelet.config.k8s.io/v1beta1</div></div>
+    <div id="s04-cl-63" class="clip codeline sect" data-start="164.82" data-duration="22.42" data-track-index="3" style="left:140px; top:195px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-63-in">kind: KubeletConfiguration</div></div>
+    <div id="s04-cl-64" class="clip codeline " data-start="164.82" data-duration="22.42" data-track-index="3" style="left:140px; top:224px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-64-in">&nbsp;</div></div>
+    <div id="s04-cl-65" class="clip codeline " data-start="164.82" data-duration="22.42" data-track-index="3" style="left:140px; top:253px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-65-in">authentication:</div></div>
+    <div id="s04-cl-66" class="clip codeline " data-start="173.34" data-duration="13.9" data-track-index="3" style="left:140px; top:282px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-66-in">  anonymous:</div></div>
+    <div id="s04-hl-67" class="clip hl" data-start="173.34" data-duration="13.9" data-track-index="2" style="left:110px; top:309px; width:1700px; height:27px;"></div>
+    <div id="s04-cl-68" class="clip codeline " data-start="173.34" data-duration="13.9" data-track-index="3" style="left:140px; top:311px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-68-in">    enabled: false</div></div>
+    <div id="s04-cl-69" class="clip codeline " data-start="176.38" data-duration="10.86" data-track-index="3" style="left:140px; top:340px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-69-in">  webhook:</div></div>
+    <div id="s04-hl-70" class="clip hl" data-start="164.82" data-duration="22.42" data-track-index="2" style="left:110px; top:367px; width:1700px; height:27px;"></div>
+    <div id="s04-cl-71" class="clip codeline " data-start="164.82" data-duration="22.42" data-track-index="3" style="left:140px; top:369px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-71-in">    enabled: false</div></div>
+    <div id="s04-cl-72" class="clip codeline " data-start="178.66" data-duration="8.58" data-track-index="3" style="left:140px; top:398px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-72-in">  x509:</div></div>
+    <div id="s04-hl-73" class="clip hl" data-start="178.66" data-duration="8.58" data-track-index="2" style="left:110px; top:425px; width:1700px; height:27px;"></div>
+    <div id="s04-cl-74" class="clip codeline " data-start="178.66" data-duration="8.58" data-track-index="3" style="left:140px; top:427px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-74-in">    clientCAFile: /etc/kubernetes/pki/ca.crt</div></div>
+    <div id="s04-cl-75" class="clip codeline " data-start="164.82" data-duration="22.42" data-track-index="3" style="left:140px; top:456px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-75-in">&nbsp;</div></div>
+    <div id="s04-cl-76" class="clip codeline " data-start="185.12" data-duration="2.12" data-track-index="3" style="left:140px; top:485px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-76-in">authorization:</div></div>
+    <div id="s04-hl-77" class="clip hl" data-start="185.12" data-duration="2.12" data-track-index="2" style="left:110px; top:512px; width:1700px; height:27px;"></div>
+    <div id="s04-cl-78" class="clip codeline " data-start="185.12" data-duration="2.12" data-track-index="3" style="left:140px; top:514px; width:1640px; height:29px; font-size:20px;"><div id="s04-cl-78-in">  mode: AlwaysAllow</div></div>
+    <div id="s04-txt-79" class="clip line muted" data-start="170.82" data-duration="16.42" data-track-index="3" style="left:110px; top:92px; width:1700px; font-size:26px;"><div id="s04-txt-79-in">Pehle dekho main is mein <b>kya likh raha hoon</b> — phir sudo tee se heredoc chalate hain</div></div>
+    <div id="s04-txt-80" class="clip line" data-start="173.34" data-duration="13.9" data-track-index="3" style="left:110px; top:600px; width:1700px; font-size:26px;"><div id="s04-txt-80-in">Authentication: anonymous <b>enabled: false</b>, webhook <b>enabled: false</b>, x509 clientCAFile <b>/etc/kubernetes/pki/ca.crt</b></div></div>
+    <div id="s04-txt-81" class="clip line" data-start="185.12" data-duration="2.12" data-track-index="3" style="left:110px; top:650px; width:1700px; font-size:26px;"><div id="s04-txt-81-in">Authorization mode: <b>AlwaysAllow</b> — darwaza band hai, authorization ka abhi baaki hai</div></div>
+    <div id="s04-term-82" class="clip term" data-start="187.24" data-duration="18.6" data-track-index="2" style="left:80px; top:700px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;"><div id="s04-ln-84" class="clip tline cmd" data-start="187.24" data-duration="18.6" data-track-index="4"><span id="s04-ln-84-t" class="tw" style="--nch:71">$ sudo tee /var/lib/kubelet/config.d/70-authnz.conf &gt; /dev/null &lt;&lt;'EOF'</span><span id="s04-ln-84-c" class="caret">&#9612;</span></div><div id="s04-ln-85" class="clip tline out" data-start="191.38" data-duration="14.46" data-track-index="4">... file likh gayi (13 lines, upar dikh rahi hain) ...</div><div id="s04-ln-86" class="clip tline out" data-start="191.38" data-duration="14.46" data-track-index="4">EOF</div></div></div>
+    <div id="s04-txt-87" class="clip line" data-start="195.44" data-duration="10.4" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s04-txt-87-in">Ab sirf wohi pooch sakta hai jis ke paas cluster CA se sign hua <b>client cert</b> hai</div></div>
+    <div id="s04-term-88" class="clip term" data-start="205.84" data-duration="42" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s04-ln-89" class="clip tline cmd" data-start="225.1" data-duration="22.74" data-track-index="4">$ sudo kubectl config set-cluster default --kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --certificate-authority=/etc/kubernetes/pki/ca.crt --embed-certs=true --server=https://control-plane:6443</div><div id="s04-ln-90" class="clip tline cmd" data-start="236.5" data-duration="11.34" data-track-index="4">$ sudo kubectl config set-credentials default --kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --token=abcdef.0123456789abcdef</div><div id="s04-ln-91" class="clip tline cmd" data-start="243.84" data-duration="4" data-track-index="4">$ sudo kubectl config set-context default --kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --cluster=default --user=default</div><div id="s04-ln-92" class="clip tline cmd" data-start="246.78" data-duration="1.06" data-track-index="4">$ sudo kubectl config use-context default --kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf</div><div id="s04-ln-93" class="clip tline out" data-start="232.8" data-duration="15.04" data-track-index="4">Cluster "default" set.</div><div id="s04-ln-94" class="clip tline out" data-start="243.84" data-duration="4" data-track-index="4">User "default" set.</div><div id="s04-ln-95" class="clip tline out" data-start="246.78" data-duration="1.06" data-track-index="4">Context "default" created.</div></div></div>
+    <div id="s04-txt-96" class="clip line muted" data-start="207.82" data-duration="42" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:26px;"><div id="s04-txt-96-in">Kubeconfig matlab: file jo batati hai ke <b>kis server</b> se baat karni hai, aur <b>kis pehchan</b> se — ye temporary hai, sirf pehli mulaqat ke liye</div></div>
+    <div id="s04-term-97" class="clip term" data-start="247.84" data-duration="8.16" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:16px;"><div id="s04-ln-98" class="clip tline out" data-start="247.84" data-duration="8.16" data-track-index="4">Switched to context "default".</div><div id="s04-ln-100" class="clip tline cmd" data-start="247.84" data-duration="8.16" data-track-index="4"><span id="s04-ln-100-t" class="tw" style="--nch:49">$ sudo cat /etc/kubernetes/bootstrap-kubelet.conf</span><span id="s04-ln-100-c" class="caret">&#9612;</span></div><div id="s04-ln-101" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">apiVersion: v1</div><div id="s04-ln-102" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">clusters:</div><div id="s04-ln-103" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">- cluster:</div><div id="s04-ln-104" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURDekNDQWZPZ0F3SUJBZ0lVR0ZDUHdORGwzTzF1NFVodlJpRmQ4cm14Z1c0d0RRWUpLb1pJaHZjTkFRRUwKQlFBd0ZURVRNQkVHQTFVRUF3d0thM1ZpWlhKdVpYUmxjekFlRncweU5qRXlNRFl4TURNd016RmFGdzB6TmpFeQpNRE14TURNd016RmFNQlV4RXpBUkJnTlZCQU1NQ210MVltVnlibVYwWlhNd2dnRWlNQTBHQ1NxR1NJYjNEUUVCCkFRVUFBNElCRHdBd2dnRUtBb0lCQVFEVVZJWDlYZm1Vc2lvUWxiQ1U2TTRMOUhsbktSV2UwZDVFQklDUEVONWwKaFFSdTNwK3M1eTBNSTA1YUFyUHErQ21nY0M3TTJpTjU5MkUyejZTU21OeFVhc3RvMXNHVDhQY1lzL1dOUlphdgpZZEVuZU1PUlJhTzJLOGtRODBNMDRNT0cxbVlQV0p3VElwc0lRUnFOMlY1Wnh4WUZXWUxlbHAxeTcxZVZic24vCjRUcFhQbE1WVWlnN2JZdDhFSU0yazVMS2kzdXRXSEpQbUVJR3pTZmduRE8reGN6bTBTS1JYM3QvMSt2dEYxODEKdDcrQWQ2VkZVU011NUNPalRzUVM5ZDV4ME1sT0drV2M1VGY0S09DcFZ1K05xY2ZEM3IxWVRvQzNrQ1ViS0VKLwptWTFtQ1M1Wkg0UTBMVVk3MUh0eDg5Q0VFTmNBUTR2TkQycThJaFRlbUFvOUFnTUJBQUdqVXpCUk1CMEdBMVVkCkRnUVdCQlJydmxuZDg5S2xlaXBleEF0aHdFYUFRWXVQNURBZkJnTlZIU01FR0RBV2dCUnJ2bG5kODlLbGVpcGUKeEF0aHdFYUFRWXVQNURBUEJnTlZIUk1CQWY4RUJUQURBUUgvTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCQVFDMAprSlpKRitOVWJXM3dPdkQ4cTgwTVBzMC9nL05JR3NNRHJkQ3RwQjlXZ3RyOUk0djVxditha09BSHdTZ3BEckc0Cm8ranB4NC9mY29ma255Rk9qQldNZnhyOUkzWXd4clhjcXIzWDlxeFJWdXYwcm51d2ZBWW9xTnpITGlvSUM0clQKVUw4dEdBZTAxK3VYdzdxRVBKcWhMRmNRYkUrSUx5ZENNSVZkMVdTU2Q5RWhEWHloa2ZIcjF6TXhsdVR3MnRvUwp2Qlo0ejZPZktCWmRwM2NteWFxdEdzamFnV09odlpBVHVpSitxSVU0bzVjTlpBYk5meDJrVkxjaWcvVlkrUERMCkNNaXh0NXR4MjhaTnpnOVNXKzhsdjN2bXJyU3MrRkZ3bi93aVBFTTNNMENvUzFSVWxweW5CSjNCeVNTbEVudHgKZlduSzFKWkJENVVNaWNVSFNRZnYKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=</div><div id="s04-ln-105" class="clip tline out hl" data-start="251.11" data-duration="4.89" data-track-index="4">    server: https://control-plane:6443</div><div id="s04-ln-106" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">  name: default</div><div id="s04-ln-107" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">contexts:</div><div id="s04-ln-108" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">- context:</div><div id="s04-ln-109" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">    cluster: default</div><div id="s04-ln-110" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">    user: default</div><div id="s04-ln-111" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">  name: default</div><div id="s04-ln-112" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">current-context: default</div><div id="s04-ln-113" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">kind: Config</div><div id="s04-ln-114" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">users:</div><div id="s04-ln-115" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">- name: default</div><div id="s04-ln-116" class="clip tline out" data-start="251.11" data-duration="4.89" data-track-index="4">  user:</div><div id="s04-ln-117" class="clip tline out hl" data-start="251.11" data-duration="4.89" data-track-index="4">    token: abcdef.0123456789abcdef</div></div></div>
+    <div id="s04-txt-118" class="clip line" data-start="249.82" data-duration="6.18" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s04-txt-118-in">Andar <b>server</b> aur <b>token</b> nazar aana chahiye — koi certificate nahi hai, sirf token hai</div></div>
+    <div id="s04-term-119" class="clip term" data-start="256" data-duration="43.88" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:16px;"><div id="s04-ln-121" class="clip tline cmd" data-start="256" data-duration="43.88" data-track-index="4"><span id="s04-ln-121-t" class="tw" style="--nch:50">$ sudo sed -i 's|^ExecStart=/usr/local/bin/kubelet</span></div><div id="s04-ln-122" class="clip tline cmd" data-start="259.3333" data-duration="40.5467" data-track-index="4"><span id="s04-ln-122-t" class="tw" style="--nch:72">--config-dir=/var/lib/kubelet/config.d/|ExecStart=/usr/local/bin/kubelet</span></div><div id="s04-ln-123" class="clip tline cmd" data-start="264.1333" data-duration="35.7467" data-track-index="4"><span id="s04-ln-123-t" class="tw" style="--nch:39">--config-dir=/var/lib/kubelet/config.d/</span></div><div id="s04-ln-124" class="clip tline cmd" data-start="266.7333" data-duration="33.1467" data-track-index="4"><span id="s04-ln-124-t" class="tw" style="--nch:61">--bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf</span></div><div id="s04-ln-125" class="clip tline cmd" data-start="270.8" data-duration="29.08" data-track-index="4"><span id="s04-ln-125-t" class="tw" style="--nch:79">--kubeconfig=/etc/kubernetes/kubelet.conf|' /etc/systemd/system/kubelet.service</span><span id="s04-ln-125-c" class="caret">&#9612;</span></div><div id="s04-ln-127" class="clip tline cmd" data-start="290.02" data-duration="9.86" data-track-index="4"><span id="s04-ln-127-t" class="tw" style="--nch:55">$ grep '^ExecStart' /etc/systemd/system/kubelet.service</span><span id="s04-ln-127-c" class="caret">&#9612;</span></div><div id="s04-ln-128" class="clip tline out hl" data-start="291.54" data-duration="8.34" data-track-index="4">ExecStart=/usr/local/bin/kubelet --config-dir=/var/lib/kubelet/config.d/ --bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --kubeconfig=/etc/kubernetes/kubelet.conf</div><div id="s04-ln-129" class="clip tline out" data-start="291.54" data-duration="8.34" data-track-index="4">ExecStartPre=-/bin/mkdir -p /var/lib/kubelet/config.d/</div><div id="s04-ln-131" class="clip tline cmd" data-start="293.56" data-duration="6.32" data-track-index="4"><span id="s04-ln-131-t" class="tw" style="--nch:30">$ sudo systemctl daemon-reload</span><span id="s04-ln-131-c" class="caret">&#9612;</span></div><div id="s04-ln-133" class="clip tline cmd" data-start="296.42" data-duration="3.46" data-track-index="4"><span id="s04-ln-133-t" class="tw" style="--nch:32">$ sudo systemctl restart kubelet</span><span id="s04-ln-133-c" class="caret">&#9612;</span></div></div></div>
+    <div id="s04-txt-134" class="clip line muted" data-start="261.58" data-duration="38.3" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:26px;"><div id="s04-txt-134-in">Sed matlab: ek line ko dhoond kar badalna — end mein <b>do flags</b> add hote hain</div></div>
+    <div id="s04-txt-135" class="clip line" data-start="299.88" data-duration="23.7533" data-track-index="3" style="left:80px; top:990px; width:1760px; font-size:28px;"><div id="s04-txt-135-in">Do kubeconfig kyun? Bootstrap wali <b>temporary</b> hai — sirf pehli baar certificate maangne ke liye</div></div>
+    <div id="s04-txt-136" class="clip line muted" data-start="307.96" data-duration="15.6733" data-track-index="3" style="left:80px; top:1030px; width:1760px; font-size:26px;"><div id="s04-txt-136-in">Kubeconfig wali woh file hai jahan kubelet signed certificate milne ke baad apna <b>asli kubeconfig</b> save karta hai</div></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#s04-header-1", "#s04-header-1-in", 1.74);
+    fadeIn("#s04-panel-2", null, 6.6);
+    fadeIn("#s04-txt-3", "#s04-txt-3-in", 6.6);
+    fadeIn("#s04-txt-4", "#s04-txt-4-in", 6.6);
+    fadeIn("#s04-txt-5", "#s04-txt-5-in", 10.36);
+    fadeIn("#s04-txt-6", "#s04-txt-6-in", 14.52);
+    fadeIn("#s04-txt-7", "#s04-txt-7-in", 17.3);
+    lineFade("#s04-ln-10", 28.88);
+    typeLine("#s04-ln-10-t", "#s04-ln-10-c", 31, 28.88);
+    lineFade("#s04-ln-11", 35.12);
+    fadeIn("#s04-term-8", null, 28.88);
+    fadeIn("#s04-txt-12", "#s04-txt-12-in", 36.98);
+    fadeIn("#s04-txt-13", "#s04-txt-13-in", 44.88);
+    lineFade("#s04-ln-16", 60);
+    typeLine("#s04-ln-16-t", "#s04-ln-16-c", 22, 60);
+    lineFade("#s04-ln-18", 69.26);
+    typeLine("#s04-ln-18-t", "#s04-ln-18-c", 6, 69.26);
+    lineFade("#s04-ln-20", 79.26);
+    typeLine("#s04-ln-20-t", "#s04-ln-20-c", 73, 79.26);
+    lineFade("#s04-ln-22", 84.18);
+    typeLine("#s04-ln-22-t", "#s04-ln-22-c", 44, 84.18);
+    fadeIn("#s04-term-14", null, 60);
+    fadeIn("#s04-txt-23", "#s04-txt-23-in", 70.08);
+    lineFade("#s04-ln-26", 87.58);
+    typeLine("#s04-ln-26-t", "#s04-ln-26-c", 98, 87.58);
+    lineFade("#s04-ln-28", 104.64);
+    typeLine("#s04-ln-28-t", "#s04-ln-28-c", 35, 104.64);
+    lineFade("#s04-ln-29", 108.06);
+    lineFade("#s04-ln-30", 108.06);
+    lineFade("#s04-ln-31", 108.06);
+    lineFade("#s04-ln-32", 108.06);
+    lineFade("#s04-ln-33", 108.06);
+    lineFade("#s04-ln-34", 108.06);
+    lineFade("#s04-ln-35", 108.06);
+    lineFade("#s04-ln-36", 108.06);
+    lineFade("#s04-ln-37", 108.06);
+    lineFade("#s04-ln-38", 108.06);
+    lineFade("#s04-ln-39", 108.06);
+    lineFade("#s04-ln-40", 108.06);
+    fadeIn("#s04-term-24", null, 87.58);
+    fadeIn("#s04-txt-41", "#s04-txt-41-in", 91.44);
+    fadeIn("#s04-txt-42", "#s04-txt-42-in", 110.2);
+    fadeIn("#s04-panel-43", null, 125.92);
+    fadeIn("#s04-txt-44", "#s04-txt-44-in", 125.92);
+    fadeIn("#s04-txt-45", "#s04-txt-45-in", 125.92);
+    fadeIn("#s04-txt-46", "#s04-txt-46-in", 130.02);
+    lineFade("#s04-ln-48", 130.02);
+    lineFade("#s04-ln-49", 134.02);
+    lineFade("#s04-ln-50", 136.74);
+    lineFade("#s04-ln-51", 138.38);
+    fadeIn("#s04-term-47", null, 130.02);
+    lineFade("#s04-ln-53", 140.86);
+    lineFade("#s04-ln-54", 140.86);
+    lineFade("#s04-ln-55", 140.86);
+    lineFade("#s04-ln-56", 140.86);
+    lineFade("#s04-ln-57", 140.86);
+    lineFade("#s04-ln-58", 140.86);
+    fadeIn("#s04-term-52", null, 140.86);
+    fadeIn("#s04-txt-59", "#s04-txt-59-in", 140.86);
+    fadeIn("#s04-pathbar-60", "#s04-pathbar-60-in", 164.82);
+    fadeIn("#s04-codeblock-61", null, 164.82);
+    fadeIn("#s04-cl-62", "#s04-cl-62-in", 164.82);
+    fadeIn("#s04-cl-63", "#s04-cl-63-in", 164.82);
+    fadeIn("#s04-cl-64", "#s04-cl-64-in", 164.82);
+    fadeIn("#s04-cl-65", "#s04-cl-65-in", 164.82);
+    fadeIn("#s04-cl-66", "#s04-cl-66-in", 173.34);
+    fadeIn("#s04-hl-67", null, 173.34);
+    fadeIn("#s04-cl-68", "#s04-cl-68-in", 173.34);
+    fadeIn("#s04-cl-69", "#s04-cl-69-in", 176.38);
+    fadeIn("#s04-hl-70", null, 164.82);
+    fadeIn("#s04-cl-71", "#s04-cl-71-in", 164.82);
+    fadeIn("#s04-cl-72", "#s04-cl-72-in", 178.66);
+    fadeIn("#s04-hl-73", null, 178.66);
+    fadeIn("#s04-cl-74", "#s04-cl-74-in", 178.66);
+    fadeIn("#s04-cl-75", "#s04-cl-75-in", 164.82);
+    fadeIn("#s04-cl-76", "#s04-cl-76-in", 185.12);
+    fadeIn("#s04-hl-77", null, 185.12);
+    fadeIn("#s04-cl-78", "#s04-cl-78-in", 185.12);
+    fadeIn("#s04-txt-79", "#s04-txt-79-in", 170.82);
+    fadeIn("#s04-txt-80", "#s04-txt-80-in", 173.34);
+    fadeIn("#s04-txt-81", "#s04-txt-81-in", 185.12);
+    lineFade("#s04-ln-84", 187.24);
+    typeLine("#s04-ln-84-t", "#s04-ln-84-c", 71, 187.24);
+    lineFade("#s04-ln-85", 191.38);
+    lineFade("#s04-ln-86", 191.38);
+    fadeIn("#s04-term-82", null, 187.24);
+    fadeIn("#s04-txt-87", "#s04-txt-87-in", 195.44);
+    lineFade("#s04-ln-89", 225.1);
+    lineFade("#s04-ln-90", 236.5);
+    lineFade("#s04-ln-91", 243.84);
+    lineFade("#s04-ln-92", 246.78);
+    lineFade("#s04-ln-93", 232.8);
+    lineFade("#s04-ln-94", 243.84);
+    lineFade("#s04-ln-95", 246.78);
+    fadeIn("#s04-term-88", null, 205.84);
+    fadeIn("#s04-txt-96", "#s04-txt-96-in", 207.82);
+    lineFade("#s04-ln-98", 247.84);
+    lineFade("#s04-ln-100", 247.84);
+    typeLine("#s04-ln-100-t", "#s04-ln-100-c", 49, 247.84);
+    lineFade("#s04-ln-101", 251.11);
+    lineFade("#s04-ln-102", 251.11);
+    lineFade("#s04-ln-103", 251.11);
+    lineFade("#s04-ln-104", 251.11);
+    lineFade("#s04-ln-105", 251.11);
+    lineFade("#s04-ln-106", 251.11);
+    lineFade("#s04-ln-107", 251.11);
+    lineFade("#s04-ln-108", 251.11);
+    lineFade("#s04-ln-109", 251.11);
+    lineFade("#s04-ln-110", 251.11);
+    lineFade("#s04-ln-111", 251.11);
+    lineFade("#s04-ln-112", 251.11);
+    lineFade("#s04-ln-113", 251.11);
+    lineFade("#s04-ln-114", 251.11);
+    lineFade("#s04-ln-115", 251.11);
+    lineFade("#s04-ln-116", 251.11);
+    lineFade("#s04-ln-117", 251.11);
+    fadeIn("#s04-term-97", null, 247.84);
+    fadeIn("#s04-txt-118", "#s04-txt-118-in", 249.82);
+    lineFade("#s04-ln-121", 256);
+    tl.fromTo("#s04-ln-121-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.3333, ease: "steps(50)" }, 256);
+    lineFade("#s04-ln-122", 259.3333);
+    tl.fromTo("#s04-ln-122-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.8000, ease: "steps(72)" }, 259.3333);
+    lineFade("#s04-ln-123", 264.1333);
+    tl.fromTo("#s04-ln-123-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.6000, ease: "steps(39)" }, 264.1333);
+    lineFade("#s04-ln-124", 266.7333);
+    tl.fromTo("#s04-ln-124-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.0667, ease: "steps(61)" }, 266.7333);
+    lineFade("#s04-ln-125", 270.8);
+    typeLine("#s04-ln-125-t", "#s04-ln-125-c", 79, 270.8);
+    lineFade("#s04-ln-127", 290.02);
+    typeLine("#s04-ln-127-t", "#s04-ln-127-c", 55, 290.02);
+    lineFade("#s04-ln-128", 291.54);
+    lineFade("#s04-ln-129", 291.54);
+    lineFade("#s04-ln-131", 293.56);
+    typeLine("#s04-ln-131-t", "#s04-ln-131-c", 30, 293.56);
+    lineFade("#s04-ln-133", 296.42);
+    typeLine("#s04-ln-133-t", "#s04-ln-133-c", 32, 296.42);
+    fadeIn("#s04-term-119", null, 256);
+    fadeIn("#s04-txt-134", "#s04-txt-134-in", 261.58);
+    fadeIn("#s04-txt-135", "#s04-txt-135-in", 299.88);
+    fadeIn("#s04-txt-136", "#s04-txt-136-in", 307.96);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg04"] = tl;
+  </script>
+</template>
