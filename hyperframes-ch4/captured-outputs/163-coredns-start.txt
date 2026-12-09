@@ -1,0 +1,4 @@
+# sudo systemctl daemon-reload
+# sudo systemctl enable --now coredns
+Created symlink /etc/systemd/system/multi-user.target.wants/coredns.service → /etc/systemd/system/coredns.service.
+# exit code: 0
