@@ -1,0 +1,5 @@
+# sleep 3
+kubectl get pod podinfo-scheduler -o jsonpath='{.spec.nodeName}'
+echo
+worker-01
+# exit code: 0
