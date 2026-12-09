@@ -1,0 +1,324 @@
+<template>
+  <style>
+    /* Scene 07 — kubectl run flow (59.7667s = 1793 frames).
+       Port of Remotion FlowFlatDiagram (FlowFlat.tsx) + SceneFlow learnings
+       overlay (Chapter01.tsx). Flat palette: bg #0b0e13, panels #1c2530,
+       borders #33414f, blue #7c8cff, blueSoft #a5b4fc, muted #8b98a5,
+       green #22c55e, greenSoft #86efac, orange #f59e0b.
+       Entrances: 12f = 0.4s ease-in-out fade + 8px rise (Remotion useFlatFade /
+       fadeIn); caption switch fade 8f = 0.2667s, opacity only; chrome fade-out
+       and dim overlay 30f = 1s. Times in seconds = frame / 30.
+       STEP_STARTS (frames): [298, 390, 432, 476, 587, 659, 775, 930].
+       LEARN_AT (frames): [1101, 1239, 1390, 1563]. Chrome/dim at 1020f. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 56px;
+      font-weight: 700;
+    }
+    .cmdwrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 148px;
+      display: flex;
+      justify-content: center;
+    }
+    .cmdpill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 10px;
+      padding: 12px 26px;
+      color: #a5b4fc;
+      font-size: 28px;
+      font-weight: 600;
+      font-family: "JetBrains Mono", monospace;
+      white-space: nowrap;
+    }
+    .panel {
+      position: absolute;
+      width: 380px;
+      height: 150px;
+      background: #1c2530;
+      border: 2px solid #7c8cff;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .panel .name {
+      color: #e5e5f0;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .panel .sub {
+      color: #8b98a5;
+      font-size: 22px;
+      font-weight: 500;
+      margin-top: 8px;
+      white-space: nowrap;
+    }
+    .panel.done { border-color: #22c55e; }
+    .panel.done .name { color: #22c55e; }
+    .panel.done .sub { color: #86efac; }
+    .dot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .finalewrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 792px;
+      display: flex;
+      justify-content: center;
+    }
+    .finalepill {
+      background: #16a34a;
+      border-radius: 999px;
+      padding: 12px 34px;
+      color: #ffffff;
+      font-size: 34px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 880px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .dim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      background: #0b0e13;
+    }
+    .learnhead {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 120px;
+      color: #e5e5f0;
+      font-size: 58px;
+      font-weight: 800;
+    }
+    .learncol {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      top: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+    .learncard {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .learncard.green { border-color: #22c55e; }
+    .learncard span {
+      color: #e5e5f0;
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+  </style>
+  <div id="root" data-composition-id="scene07" data-width="1920" data-height="1080">
+    <!-- Title at 45f (1.5s), fades out [1020, 1050] -->
+    <div id="scene07-title" class="clip title" data-start="1.5" data-duration="33.5" data-track-index="1">
+      <div id="scene07-title-in">What happens when you run kubectl run?</div>
+    </div>
+
+    <!-- Command pill at 175f (5.8333s), fades out [1020, 1050] -->
+    <div id="scene07-cmd" class="clip cmdwrap" data-start="5.8333" data-duration="29.1667" data-track-index="2">
+      <div id="scene07-cmd-in" class="cmdpill">$ kubectl run nginx</div>
+    </div>
+
+    <!-- Connector skeleton: polyline through the 8 centres + arrowheads at
+         segment midpoints, rotated to the segment angle (as FlowFlat.tsx). -->
+    <svg class="clip" data-start="0" data-duration="59.7667" data-track-index="3" width="1920" height="1080" style="position:absolute; left:0; top:0;">
+      <polyline points="240,320 720,320 1200,320 1680,320 1680,680 1200,680 720,680 240,680" fill="none" stroke="#33414f" stroke-width="2" />
+      <g transform="translate(480,320) rotate(0)"><path d="M-7,-5 L7,0 L-7,5 Z" fill="#33414f" /></g>
+      <g transform="translate(960,320) rotate(0)"><path d="M-7,-5 L7,0 L-7,5 Z" fill="#33414f" /></g>
+      <g transform="translate(1440,320) rotate(0)"><path d="M-7,-5 L7,0 L-7,5 Z" fill="#33414f" /></g>
+      <g transform="translate(1680,500) rotate(90)"><path d="M-7,-5 L7,0 L-7,5 Z" fill="#33414f" /></g>
+      <g transform="translate(1440,680) rotate(180)"><path d="M-7,-5 L7,0 L-7,5 Z" fill="#33414f" /></g>
+      <g transform="translate(960,680) rotate(180)"><path d="M-7,-5 L7,0 L-7,5 Z" fill="#33414f" /></g>
+      <g transform="translate(480,680) rotate(180)"><path d="M-7,-5 L7,0 L-7,5 Z" fill="#33414f" /></g>
+    </svg>
+
+    <!-- Flow panels, snake order. Each fades in at its STEP_STARTS; the
+         active panel carries the blue border, earlier panels return to the
+         default border at the next step start (GSAP set in the timeline). -->
+    <div id="scene07-panel-0" class="clip panel" data-start="9.9333" data-duration="49.8334" data-track-index="4" style="left:50px; top:245px;">
+      <div id="scene07-panel-0-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="name">kubectl</div>
+        <div class="sub">CLI sends the request</div>
+      </div>
+    </div>
+    <div id="scene07-panel-1" class="clip panel" data-start="13" data-duration="46.7667" data-track-index="5" style="left:530px; top:245px;">
+      <div id="scene07-panel-1-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="name">API server</div>
+        <div class="sub">validates + stores</div>
+      </div>
+    </div>
+    <div id="scene07-panel-2" class="clip panel" data-start="14.4" data-duration="45.3667" data-track-index="6" style="left:1010px; top:245px;">
+      <div id="scene07-panel-2-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="name">etcd</div>
+        <div class="sub">saves desired state</div>
+      </div>
+    </div>
+    <div id="scene07-panel-3" class="clip panel" data-start="15.8667" data-duration="43.9" data-track-index="7" style="left:1490px; top:245px;">
+      <div id="scene07-panel-3-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="name">scheduler</div>
+        <div class="sub">picks a node</div>
+      </div>
+    </div>
+    <div id="scene07-panel-4" class="clip panel" data-start="19.5667" data-duration="40.2" data-track-index="8" style="left:1490px; top:605px;">
+      <div id="scene07-panel-4-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="name">kubelet</div>
+        <div class="sub">node agent, watches</div>
+      </div>
+    </div>
+    <div id="scene07-panel-5" class="clip panel" data-start="21.9667" data-duration="37.8" data-track-index="9" style="left:1010px; top:605px;">
+      <div id="scene07-panel-5-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="name">containerd</div>
+        <div class="sub">pulls image, manages</div>
+      </div>
+    </div>
+    <div id="scene07-panel-6" class="clip panel" data-start="25.8333" data-duration="33.9334" data-track-index="10" style="left:530px; top:605px;">
+      <div id="scene07-panel-6-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="name">runc</div>
+        <div class="sub">creates the container</div>
+      </div>
+    </div>
+    <div id="scene07-panel-7" class="clip panel done" data-start="31" data-duration="28.7667" data-track-index="11" style="left:50px; top:605px;">
+      <div id="scene07-panel-7-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="name">Pod Running</div>
+        <div class="sub">your app is live</div>
+      </div>
+    </div>
+
+    <!-- Packet dot: 10px orange circle gliding the snake path. Positioned by
+         the GSAP timeline (x/y = centre - 5), one tween per path segment. -->
+    <div id="scene07-dot" class="clip dot" data-start="9.9333" data-duration="21.4667" data-track-index="12"></div>
+
+    <!-- Finale pill at 930f (31s) -->
+    <div id="scene07-finale" class="clip finalewrap" data-start="31" data-duration="28.7667" data-track-index="13">
+      <div class="finalepill">✓ Pod Running</div>
+    </div>
+
+    <!-- Bottom captions, one per step, switching at STEP_STARTS; the last
+         runs to 34s, when the learnings dim overlay covers it. -->
+    <div id="scene07-cap-0" class="clip caption" data-start="9.9333" data-duration="3.0667" data-track-index="14">kubectl sends the request to the API server</div>
+    <div id="scene07-cap-1" class="clip caption" data-start="13" data-duration="1.4" data-track-index="15">API server validates it and writes to etcd</div>
+    <div id="scene07-cap-2" class="clip caption" data-start="14.4" data-duration="1.4667" data-track-index="16">etcd stores the desired state of the Pod</div>
+    <div id="scene07-cap-3" class="clip caption" data-start="15.8667" data-duration="3.7" data-track-index="17">scheduler picks a node for the Pod</div>
+    <div id="scene07-cap-4" class="clip caption" data-start="19.5667" data-duration="2.4" data-track-index="18">kubelet on the node watches the API server</div>
+    <div id="scene07-cap-5" class="clip caption" data-start="21.9667" data-duration="3.8667" data-track-index="19">containerd pulls the image and manages the container</div>
+    <div id="scene07-cap-6" class="clip caption" data-start="25.8333" data-duration="5.1667" data-track-index="20">runc creates the container process</div>
+    <div id="scene07-cap-7" class="clip caption" data-start="31" data-duration="3" data-track-index="21">Pod is Running — your app is live</div>
+
+    <!-- Learnings overlay (SceneFlow): dim + heading fade in [1020, 1050],
+         cards FadeIn 12f at LEARN_AT. Diagram stays visible behind it. -->
+    <div id="scene07-dim" class="clip dim" data-start="34" data-duration="25.7667" data-track-index="22"></div>
+    <div id="scene07-learnhead" class="clip learnhead" data-start="34" data-duration="25.7667" data-track-index="23">Course khatam karne ke baad aap ko ye aana chahiye</div>
+    <div id="scene07-learncol" class="clip learncol" data-start="36.7" data-duration="23.0667" data-track-index="24">
+      <div id="scene07-learn-0" class="clip learncard" data-start="36.7" data-duration="23.0667" data-track-index="25">
+        <div id="scene07-learn-0-in"><span>kubectl run nginx ke peeche kya hota hai — step by step</span></div>
+      </div>
+      <div id="scene07-learn-1" class="clip learncard" data-start="41.3" data-duration="18.4667" data-track-index="26">
+        <div id="scene07-learn-1-in"><span>Har component kahan rehta hai, kis port par bolta hai, kis se baat karta hai</span></div>
+      </div>
+      <div id="scene07-learn-2" class="clip learncard" data-start="46.3333" data-duration="13.4334" data-track-index="27">
+        <div id="scene07-learn-2-in"><span>Ek component band ho jaye to symptom kya aaye ga, aur log kahan dekhen ge</span></div>
+      </div>
+      <div id="scene07-learn-3" class="clip learncard green" data-start="52.1" data-duration="7.6667" data-track-index="28">
+        <div id="scene07-learn-3-in"><span>Interview mein farq: Pod kya hai ka jawab nahi — Pod banta kaise hai ka jawab</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    // Title at 45f (1.5s), fade 12f = 0.4s
+    tl.fromTo("#scene07-title", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 1.5);
+    tl.fromTo("#scene07-title-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, 1.5);
+    // Command pill at 175f (5.8333s), fade 12f = 0.4s
+    tl.fromTo("#scene07-cmd", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 5.8333);
+    tl.fromTo("#scene07-cmd-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, 5.8333);
+    // Chrome fade-out [1020, 1050] = [34, 35]s
+    tl.to("#scene07-title", { opacity: 0, duration: 1, ease: EASE }, 34);
+    tl.to("#scene07-cmd", { opacity: 0, duration: 1, ease: EASE }, 34);
+    // Panels: fade 12f + rise at each STEP_STARTS; border returns to default
+    // when the next step becomes active (Remotion: only the latest step is blue).
+    const PANEL_STARTS = [9.9333, 13, 14.4, 15.8667, 19.5667, 21.9667, 25.8333, 31];
+    for (let i = 0; i < 8; i++) {
+      tl.fromTo("#scene07-panel-" + i, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, PANEL_STARTS[i]);
+      tl.fromTo("#scene07-panel-" + i + "-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, PANEL_STARTS[i]);
+      if (i < 7) {
+        tl.set("#scene07-panel-" + i, { borderColor: "#33414f" }, PANEL_STARTS[i + 1]);
+      }
+    }
+    // Packet dot: appears at 298f, glides centre-to-centre across
+    // [STEP_STARTS[i], STEP_STARTS[i+1]] with ease-in-out, fades out [930, 942].
+    // Dot div is 10px at left/top 0, so x/y = centre - 5.
+    tl.set("#scene07-dot", { x: 235, y: 315 }, 9.9333);
+    tl.fromTo("#scene07-dot", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 9.9333);
+    tl.to("#scene07-dot", { x: 715, y: 315, duration: 3.0667, ease: EASE }, 9.9333);
+    tl.to("#scene07-dot", { x: 1195, y: 315, duration: 1.4, ease: EASE }, 13);
+    tl.to("#scene07-dot", { x: 1675, y: 315, duration: 1.4667, ease: EASE }, 14.4);
+    tl.to("#scene07-dot", { x: 1675, y: 675, duration: 3.7, ease: EASE }, 15.8667);
+    tl.to("#scene07-dot", { x: 1195, y: 675, duration: 2.4, ease: EASE }, 19.5667);
+    tl.to("#scene07-dot", { x: 715, y: 675, duration: 3.8667, ease: EASE }, 21.9667);
+    tl.to("#scene07-dot", { x: 235, y: 675, duration: 5.1667, ease: EASE }, 25.8333);
+    tl.to("#scene07-dot", { opacity: 0, duration: 0.4, ease: EASE }, 31);
+    // Finale pill at 930f (31s), fade 12f = 0.4s, opacity only (no rise)
+    tl.fromTo("#scene07-finale", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 31);
+    // Captions: fade 8f = 0.2667s at each STEP_STARTS, opacity only
+    const CAP_STARTS = [9.9333, 13, 14.4, 15.8667, 19.5667, 21.9667, 25.8333, 31];
+    for (let i = 0; i < 8; i++) {
+      tl.fromTo("#scene07-cap-" + i, { opacity: 0 }, { opacity: 1, duration: 0.2667, ease: EASE }, CAP_STARTS[i]);
+    }
+    // Learnings overlay: dim 0 -> 0.78 and heading 0 -> 1 over [34, 35]s
+    tl.fromTo("#scene07-dim", { opacity: 0 }, { opacity: 0.78, duration: 1, ease: EASE }, 34);
+    tl.fromTo("#scene07-learnhead", { opacity: 0 }, { opacity: 1, duration: 1, ease: EASE }, 34);
+    // Learning cards: FadeIn 12f = 0.4s at LEARN_AT
+    const LEARN_AT = [36.7, 41.3, 46.3333, 52.1];
+    for (let i = 0; i < 4; i++) {
+      tl.fromTo("#scene07-learn-" + i, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, LEARN_AT[i]);
+      tl.fromTo("#scene07-learn-" + i + "-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, LEARN_AT[i]);
+    }
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene07"] = tl;
+  </script>
+</template>
