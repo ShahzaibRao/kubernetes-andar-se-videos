@@ -1,0 +1,3 @@
+# kubectl rollout restart deployment/podinfo
+deployment.apps/podinfo restarted
+# exit code: 0
