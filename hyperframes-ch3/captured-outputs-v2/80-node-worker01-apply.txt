@@ -1,0 +1,20 @@
+# kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Node
+metadata:
+  name: worker-01
+status:
+  capacity:
+    cpu: "4"
+    memory: 8Gi
+    pods: "110"
+  allocatable:
+    cpu: "4"
+    memory: 8Gi
+    pods: "110"
+  conditions:
+    - type: Ready
+      status: "True"
+EOF
+node/worker-01 created
+# exit code: 0
