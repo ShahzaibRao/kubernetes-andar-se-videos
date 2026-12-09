@@ -1,0 +1,43 @@
+# kubectl apply -f - <<EOF
+# apiVersion: rbac.authorization.k8s.io/v1
+# kind: ClusterRole
+# metadata:
+#   name: system:flannel
+# rules:
+#   - apiGroups:
+#       - ""
+#     resources:
+#       - pods
+#     verbs:
+#       - get
+#   - apiGroups:
+#       - ""
+#     resources:
+#       - nodes
+#     verbs:
+#       - get
+#       - list
+#       - watch
+#   - apiGroups:
+#       - ""
+#     resources:
+#       - nodes/status
+#     verbs:
+#       - patch
+# ---
+# apiVersion: rbac.authorization.k8s.io/v1
+# kind: ClusterRoleBinding
+# metadata:
+#   name: system:flannel
+# roleRef:
+#   apiGroup: rbac.authorization.k8s.io
+#   kind: ClusterRole
+#   name: system:flannel
+# subjects:
+#   - apiGroup: rbac.authorization.k8s.io
+#     kind: User
+#     name: system:flannel
+# EOF
+clusterrole.rbac.authorization.k8s.io/system:flannel created
+clusterrolebinding.rbac.authorization.k8s.io/system:flannel created
+# exit code: 0
