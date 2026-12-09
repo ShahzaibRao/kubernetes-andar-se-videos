@@ -1,0 +1,5 @@
+# sudo tee /etc/crictl.yaml > /dev/null <<'EOF'
+# runtime-endpoint: unix:///var/run/containerd/containerd.sock
+# image-endpoint: unix:///var/run/containerd/containerd.sock
+# EOF
+# exit code: 0
