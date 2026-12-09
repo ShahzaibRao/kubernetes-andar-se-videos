@@ -1,0 +1,563 @@
+{
+ "file": "seg13.wav[35-85]",
+ "duration": 50.01,
+ "language": "en",
+ "text": "Let's first look at what I am writing in this file.  Exit start, user local, bin cube proxy.  I have to have a config cube, etc.  Kubernetes, config, config.eml.  This is the only flag.  The path of the config file is not in the unit file.  It comes from the config.eml, so it creates a file.  Let's create it.  Cube proxy also needs its own identity.  Let's make it on the certificate and the config control plane.  Now let's make it on the certificate and the config control plane.  Cert CN system.  Cube proxy.  Let's make a key from openSSL.  Let's make a CSR.  Let's sign with the CSR.",
+ "words": [
+  {
+   "w": "Let's",
+   "start": 35.76,
+   "end": 36.44
+  },
+  {
+   "w": "first",
+   "start": 36.44,
+   "end": 36.92
+  },
+  {
+   "w": "look",
+   "start": 36.92,
+   "end": 37.84
+  },
+  {
+   "w": "at",
+   "start": 37.84,
+   "end": 38.0
+  },
+  {
+   "w": "what",
+   "start": 38.0,
+   "end": 38.16
+  },
+  {
+   "w": "I",
+   "start": 38.16,
+   "end": 38.34
+  },
+  {
+   "w": "am",
+   "start": 38.34,
+   "end": 38.62
+  },
+  {
+   "w": "writing",
+   "start": 38.62,
+   "end": 38.8
+  },
+  {
+   "w": "in",
+   "start": 38.8,
+   "end": 39.18
+  },
+  {
+   "w": "this",
+   "start": 39.18,
+   "end": 39.18
+  },
+  {
+   "w": "file.",
+   "start": 39.18,
+   "end": 39.18
+  },
+  {
+   "w": "Exit",
+   "start": 39.7,
+   "end": 40.04
+  },
+  {
+   "w": "start,",
+   "start": 40.04,
+   "end": 40.28
+  },
+  {
+   "w": "user",
+   "start": 40.7,
+   "end": 41.28
+  },
+  {
+   "w": "local,",
+   "start": 41.28,
+   "end": 42.0
+  },
+  {
+   "w": "bin",
+   "start": 42.7,
+   "end": 43.12
+  },
+  {
+   "w": "cube",
+   "start": 43.12,
+   "end": 43.32
+  },
+  {
+   "w": "proxy.",
+   "start": 43.32,
+   "end": 43.68
+  },
+  {
+   "w": "I",
+   "start": 44.58,
+   "end": 44.72
+  },
+  {
+   "w": "have",
+   "start": 44.72,
+   "end": 44.8
+  },
+  {
+   "w": "to",
+   "start": 44.8,
+   "end": 44.84
+  },
+  {
+   "w": "have",
+   "start": 44.84,
+   "end": 44.94
+  },
+  {
+   "w": "a",
+   "start": 44.94,
+   "end": 45.0
+  },
+  {
+   "w": "config",
+   "start": 45.0,
+   "end": 45.24
+  },
+  {
+   "w": "cube,",
+   "start": 45.24,
+   "end": 45.64
+  },
+  {
+   "w": "etc.",
+   "start": 46.46,
+   "end": 46.74
+  },
+  {
+   "w": "Kubernetes,",
+   "start": 47.0,
+   "end": 47.26
+  },
+  {
+   "w": "config,",
+   "start": 47.5,
+   "end": 48.04
+  },
+  {
+   "w": "config",
+   "start": 48.5,
+   "end": 48.84
+  },
+  {
+   "w": ".eml.",
+   "start": 48.84,
+   "end": 49.36
+  },
+  {
+   "w": "This",
+   "start": 49.74,
+   "end": 50.18
+  },
+  {
+   "w": "is",
+   "start": 50.18,
+   "end": 50.24
+  },
+  {
+   "w": "the",
+   "start": 50.24,
+   "end": 50.24
+  },
+  {
+   "w": "only",
+   "start": 50.24,
+   "end": 50.5
+  },
+  {
+   "w": "flag.",
+   "start": 50.5,
+   "end": 50.88
+  },
+  {
+   "w": "The",
+   "start": 51.36,
+   "end": 51.86
+  },
+  {
+   "w": "path",
+   "start": 51.86,
+   "end": 51.86
+  },
+  {
+   "w": "of",
+   "start": 51.86,
+   "end": 51.86
+  },
+  {
+   "w": "the",
+   "start": 51.86,
+   "end": 51.86
+  },
+  {
+   "w": "config",
+   "start": 51.86,
+   "end": 52.08
+  },
+  {
+   "w": "file",
+   "start": 52.08,
+   "end": 52.5
+  },
+  {
+   "w": "is",
+   "start": 52.5,
+   "end": 52.88
+  },
+  {
+   "w": "not",
+   "start": 52.88,
+   "end": 52.88
+  },
+  {
+   "w": "in",
+   "start": 52.88,
+   "end": 52.88
+  },
+  {
+   "w": "the",
+   "start": 52.88,
+   "end": 52.94
+  },
+  {
+   "w": "unit",
+   "start": 52.94,
+   "end": 52.98
+  },
+  {
+   "w": "file.",
+   "start": 52.98,
+   "end": 53.26
+  },
+  {
+   "w": "It",
+   "start": 54.28,
+   "end": 54.96
+  },
+  {
+   "w": "comes",
+   "start": 54.96,
+   "end": 55.04
+  },
+  {
+   "w": "from",
+   "start": 55.04,
+   "end": 55.04
+  },
+  {
+   "w": "the",
+   "start": 55.04,
+   "end": 55.2
+  },
+  {
+   "w": "config",
+   "start": 55.2,
+   "end": 55.36
+  },
+  {
+   "w": ".eml,",
+   "start": 55.36,
+   "end": 55.92
+  },
+  {
+   "w": "so",
+   "start": 56.28,
+   "end": 57.34
+  },
+  {
+   "w": "it",
+   "start": 57.34,
+   "end": 57.48
+  },
+  {
+   "w": "creates",
+   "start": 57.48,
+   "end": 57.56
+  },
+  {
+   "w": "a",
+   "start": 57.56,
+   "end": 57.88
+  },
+  {
+   "w": "file.",
+   "start": 57.88,
+   "end": 57.96
+  },
+  {
+   "w": "Let's",
+   "start": 57.96,
+   "end": 58.04
+  },
+  {
+   "w": "create",
+   "start": 58.04,
+   "end": 58.78
+  },
+  {
+   "w": "it.",
+   "start": 58.78,
+   "end": 59.0
+  },
+  {
+   "w": "Cube",
+   "start": 60.98,
+   "end": 61.94
+  },
+  {
+   "w": "proxy",
+   "start": 61.94,
+   "end": 62.26
+  },
+  {
+   "w": "also",
+   "start": 62.26,
+   "end": 62.68
+  },
+  {
+   "w": "needs",
+   "start": 62.68,
+   "end": 63.18
+  },
+  {
+   "w": "its",
+   "start": 63.18,
+   "end": 63.38
+  },
+  {
+   "w": "own",
+   "start": 63.38,
+   "end": 63.44
+  },
+  {
+   "w": "identity.",
+   "start": 63.44,
+   "end": 63.92
+  },
+  {
+   "w": "Let's",
+   "start": 64.24,
+   "end": 64.6
+  },
+  {
+   "w": "make",
+   "start": 64.6,
+   "end": 64.6
+  },
+  {
+   "w": "it",
+   "start": 64.6,
+   "end": 64.6
+  },
+  {
+   "w": "on",
+   "start": 64.6,
+   "end": 64.6
+  },
+  {
+   "w": "the",
+   "start": 64.6,
+   "end": 64.6
+  },
+  {
+   "w": "certificate",
+   "start": 64.6,
+   "end": 64.64
+  },
+  {
+   "w": "and",
+   "start": 64.64,
+   "end": 64.98
+  },
+  {
+   "w": "the",
+   "start": 64.98,
+   "end": 65.46
+  },
+  {
+   "w": "config",
+   "start": 65.46,
+   "end": 65.94
+  },
+  {
+   "w": "control",
+   "start": 65.94,
+   "end": 66.4
+  },
+  {
+   "w": "plane.",
+   "start": 66.4,
+   "end": 66.82
+  },
+  {
+   "w": "Now",
+   "start": 67.94,
+   "end": 68.66
+  },
+  {
+   "w": "let's",
+   "start": 68.66,
+   "end": 69.0
+  },
+  {
+   "w": "make",
+   "start": 69.0,
+   "end": 69.0
+  },
+  {
+   "w": "it",
+   "start": 69.0,
+   "end": 69.0
+  },
+  {
+   "w": "on",
+   "start": 69.0,
+   "end": 69.0
+  },
+  {
+   "w": "the",
+   "start": 69.0,
+   "end": 69.0
+  },
+  {
+   "w": "certificate",
+   "start": 69.0,
+   "end": 69.0
+  },
+  {
+   "w": "and",
+   "start": 69.0,
+   "end": 69.42
+  },
+  {
+   "w": "the",
+   "start": 69.42,
+   "end": 69.82
+  },
+  {
+   "w": "config",
+   "start": 69.82,
+   "end": 70.24
+  },
+  {
+   "w": "control",
+   "start": 70.24,
+   "end": 71.02
+  },
+  {
+   "w": "plane.",
+   "start": 71.02,
+   "end": 71.42
+  },
+  {
+   "w": "Cert",
+   "start": 71.98,
+   "end": 72.8
+  },
+  {
+   "w": "CN",
+   "start": 72.8,
+   "end": 73.02
+  },
+  {
+   "w": "system.",
+   "start": 73.02,
+   "end": 73.42
+  },
+  {
+   "w": "Cube",
+   "start": 74.48,
+   "end": 74.96
+  },
+  {
+   "w": "proxy.",
+   "start": 74.96,
+   "end": 75.6
+  },
+  {
+   "w": "Let's",
+   "start": 76.8,
+   "end": 76.8
+  },
+  {
+   "w": "make",
+   "start": 76.8,
+   "end": 76.8
+  },
+  {
+   "w": "a",
+   "start": 76.8,
+   "end": 76.8
+  },
+  {
+   "w": "key",
+   "start": 76.8,
+   "end": 76.8
+  },
+  {
+   "w": "from",
+   "start": 76.8,
+   "end": 76.8
+  },
+  {
+   "w": "openSSL.",
+   "start": 76.8,
+   "end": 77.48
+  },
+  {
+   "w": "Let's",
+   "start": 79.02,
+   "end": 79.98
+  },
+  {
+   "w": "make",
+   "start": 79.98,
+   "end": 79.98
+  },
+  {
+   "w": "a",
+   "start": 79.98,
+   "end": 80.04
+  },
+  {
+   "w": "CSR.",
+   "start": 80.04,
+   "end": 80.54
+  },
+  {
+   "w": "Let's",
+   "start": 82.76,
+   "end": 83.72
+  },
+  {
+   "w": "sign",
+   "start": 83.72,
+   "end": 83.72
+  },
+  {
+   "w": "with",
+   "start": 83.72,
+   "end": 83.72
+  },
+  {
+   "w": "the",
+   "start": 83.72,
+   "end": 83.76
+  },
+  {
+   "w": "CSR.",
+   "start": 83.76,
+   "end": 84.68
+  }
+ ]
+}
