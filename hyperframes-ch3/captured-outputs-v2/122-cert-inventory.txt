@@ -1,0 +1,42 @@
+# for f in /etc/etcd/pki/ca.crt /etc/etcd/pki/server.crt /etc/etcd/pki/client.crt /etc/kubernetes/pki/ca.crt /etc/kubernetes/pki/apiserver.crt /etc/kubernetes/pki/admin.crt /etc/kubernetes/pki/scheduler.crt /etc/kubernetes/pki/controller-manager.crt; do echo "== $f"; sudo openssl x509 -in $f -noout -subject -issuer -dates 2>/dev/null || openssl x509 -in $f -noout -subject -issuer -dates; done
+== /etc/etcd/pki/ca.crt
+subject=CN = etcd
+issuer=CN = etcd
+notBefore=Dec  6 10:27:08 2026 GMT
+notAfter=Dec  3 10:27:08 2036 GMT
+== /etc/etcd/pki/server.crt
+subject=CN = server
+issuer=CN = etcd
+notBefore=Dec  6 10:27:20 2026 GMT
+notAfter=Dec  6 10:27:20 2027 GMT
+== /etc/etcd/pki/client.crt
+subject=CN = client
+issuer=CN = etcd
+notBefore=Dec  6 10:27:27 2026 GMT
+notAfter=Dec  6 10:27:27 2027 GMT
+== /etc/kubernetes/pki/ca.crt
+subject=CN = kubernetes
+issuer=CN = kubernetes
+notBefore=Dec  6 10:30:31 2026 GMT
+notAfter=Dec  3 10:30:31 2036 GMT
+== /etc/kubernetes/pki/apiserver.crt
+subject=CN = kube-apiserver
+issuer=CN = kubernetes
+notBefore=Dec  6 10:30:42 2026 GMT
+notAfter=Dec  6 10:30:42 2027 GMT
+== /etc/kubernetes/pki/admin.crt
+subject=CN = admin, O = system:masters
+issuer=CN = kubernetes
+notBefore=Dec  6 10:30:47 2026 GMT
+notAfter=Dec  6 10:30:47 2027 GMT
+== /etc/kubernetes/pki/scheduler.crt
+subject=CN = system:kube-scheduler
+issuer=CN = kubernetes
+notBefore=Dec  6 10:32:59 2026 GMT
+notAfter=Dec  6 10:32:59 2027 GMT
+== /etc/kubernetes/pki/controller-manager.crt
+subject=CN = system:kube-controller-manager
+issuer=CN = kubernetes
+notBefore=Dec  6 10:34:06 2026 GMT
+notAfter=Dec  6 10:34:06 2027 GMT
+# exit code: 0
