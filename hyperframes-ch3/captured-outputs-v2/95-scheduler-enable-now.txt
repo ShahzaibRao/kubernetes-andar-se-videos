@@ -1,0 +1,7 @@
+# sudo systemctl daemon-reload
+sudo systemctl enable --now kube-scheduler
+sleep 3
+sudo systemctl is-active kube-scheduler
+Created symlink /etc/systemd/system/multi-user.target.wants/kube-scheduler.service → /etc/systemd/system/kube-scheduler.service.
+active
+# exit code: 0
