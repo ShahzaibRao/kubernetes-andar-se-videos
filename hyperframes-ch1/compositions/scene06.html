@@ -1,0 +1,154 @@
+<template>
+  <style>
+    /* Scene 06 — Lab + prerequisites (52.3333s = 1570 frames).
+       Port of Remotion SceneLab (scenes.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f);
+       header 0.5s (15f).
+       Reveal frames: LAB card 35, PREREQS card 576, note 964. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .toprow {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 290px;
+      display: flex;
+      gap: 28px;
+    }
+    .card {
+      flex: 1;
+      height: 420px;
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card .label {
+      color: #7c8cff;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .card .body {
+      color: #e5e5f0;
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-top: 16px;
+    }
+    .card .sub {
+      color: #a5b4fc;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-top: 20px;
+    }
+    .card .items {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card .item {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .card .item .tick {
+      color: #22c55e;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="scene06" data-width="1920" data-height="1080">
+    <div id="scene06-head" class="clip head" data-start="0" data-duration="52.3333" data-track-index="1">
+      <div id="scene06-head-in">
+        <div class="kicker">LAB + PREREQUISITES</div>
+        <div class="title">Ek Linux VM — bas yehi chahiye</div>
+      </div>
+    </div>
+
+    <div class="toprow">
+      <div id="scene06-lab" class="clip card blue" data-start="1.1667" data-duration="51.1666" data-track-index="2">
+        <div id="scene06-lab-in">
+          <div class="label">LAB</div>
+          <div class="body">Ek dedicated Linux VM — Ubuntu.<br />Meri Proxmox par hai. Aap ke liye WSL ya kisi bhi OS par ek Linux VM kaafi hai.</div>
+          <div class="sub">Control plane systemd services ki tarah chalega — Pod ki tarah nahi, taake har component alag dikhe.</div>
+        </div>
+      </div>
+      <div id="scene06-prereqs" class="clip card" data-start="19.2" data-duration="33.1333" data-track-index="3">
+        <div id="scene06-prereqs-in">
+          <div class="label">PEHLE SE AANA CHAHIYE</div>
+          <div class="items">
+            <div class="item"><span class="tick">✓ </span>Linux basics — ls, cat, mkdir, curl, tar</div>
+            <div class="item"><span class="tick">✓ </span>sudo use karna aata ho</div>
+            <div class="item"><span class="tick">✓ </span>Container ka basic idea</div>
+            <div class="item"><span class="tick">✓ </span>kubectl ka basic use</div>
+            <div class="item"><span class="tick">✓ </span>Ek Linux VM + internet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="scene06-note" class="clip note" data-start="32.1333" data-duration="20.2" data-track-index="4">
+      <div id="scene06-note-in">Koi cloud account zaroori nahi • koi kubeadm / EKS zaroori nahi — aur ye course un ke liye nahi jo sirf kubectl apply karke cluster chalana chahte hain.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#scene06-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#scene06-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // LAB card at frame 35 (1.1667s)
+    tl.fromTo("#scene06-lab", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 1.1667);
+    tl.fromTo("#scene06-lab-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 1.1667);
+    // PREREQS card at frame 576 (19.2s)
+    tl.fromTo("#scene06-prereqs", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 19.2);
+    tl.fromTo("#scene06-prereqs-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 19.2);
+    // Note strip at frame 964 (32.1333s)
+    tl.fromTo("#scene06-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 32.1333);
+    tl.fromTo("#scene06-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 32.1333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene06"] = tl;
+  </script>
+</template>
