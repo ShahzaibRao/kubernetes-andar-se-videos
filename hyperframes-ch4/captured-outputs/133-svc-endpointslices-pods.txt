@@ -1,0 +1,12 @@
+# kubectl get svc podinfo
+# kubectl get endpointslices -l kubernetes.io/service-name=podinfo
+# kubectl get pods -l app=podinfo -o wide
+NAME      TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+podinfo   ClusterIP   10.96.238.75   <none>        80/TCP    3s
+NAME            ADDRESSTYPE   PORTS   ENDPOINTS                          AGE
+podinfo-8wlcq   IPv4          9898    10.244.1.4,10.244.1.3,10.244.0.4   3s
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+podinfo-c4d7d59d-9ntqp   1/1     Running   0          3s    10.244.1.4   ip-172-31-34-27    <none>           <none>
+podinfo-c4d7d59d-ws59f   1/1     Running   0          3s    10.244.0.4   ip-172-31-39-226   <none>           <none>
+podinfo-c4d7d59d-xk6m6   1/1     Running   0          3s    10.244.1.3   ip-172-31-34-27    <none>           <none>
+# exit code: 0
