@@ -1,0 +1,374 @@
+{
+ "file": "seg06-mid.wav",
+ "offset": 80.0,
+ "language": "en",
+ "duration": 125.0,
+ "text": "Ports did not have free ports for requested port, so we removed the port info that we had run in the adc cutery manifest.  Now let's make a replica set.  First let's see what I have written in this file.  AP version, AP-1, Kind replica set, name port info, replica one, selector app port info,  template, host network true, container port info, latest.  Container port 9898.  Now let's run the qctl apply.",
+ "words": [
+  {
+   "w": "Ports",
+   "start": 80.0,
+   "end": 80.1
+  },
+  {
+   "w": "did",
+   "start": 80.1,
+   "end": 80.96
+  },
+  {
+   "w": "not",
+   "start": 80.96,
+   "end": 81.2
+  },
+  {
+   "w": "have",
+   "start": 81.2,
+   "end": 81.48
+  },
+  {
+   "w": "free",
+   "start": 81.48,
+   "end": 81.72
+  },
+  {
+   "w": "ports",
+   "start": 81.72,
+   "end": 82.1
+  },
+  {
+   "w": "for",
+   "start": 82.1,
+   "end": 82.76
+  },
+  {
+   "w": "requested",
+   "start": 82.76,
+   "end": 83.52
+  },
+  {
+   "w": "port,",
+   "start": 83.52,
+   "end": 83.9
+  },
+  {
+   "w": "so",
+   "start": 84.14,
+   "end": 85.2
+  },
+  {
+   "w": "we",
+   "start": 85.2,
+   "end": 86.58
+  },
+  {
+   "w": "removed",
+   "start": 86.58,
+   "end": 89.76
+  },
+  {
+   "w": "the",
+   "start": 89.76,
+   "end": 89.76
+  },
+  {
+   "w": "port",
+   "start": 89.76,
+   "end": 90.08
+  },
+  {
+   "w": "info",
+   "start": 90.08,
+   "end": 90.32
+  },
+  {
+   "w": "that",
+   "start": 90.32,
+   "end": 90.56
+  },
+  {
+   "w": "we",
+   "start": 90.56,
+   "end": 91.84
+  },
+  {
+   "w": "had",
+   "start": 91.84,
+   "end": 92.02
+  },
+  {
+   "w": "run",
+   "start": 92.02,
+   "end": 92.24
+  },
+  {
+   "w": "in",
+   "start": 92.24,
+   "end": 94.3
+  },
+  {
+   "w": "the",
+   "start": 94.3,
+   "end": 94.3
+  },
+  {
+   "w": "adc",
+   "start": 94.3,
+   "end": 94.3
+  },
+  {
+   "w": "cutery",
+   "start": 94.3,
+   "end": 94.3
+  },
+  {
+   "w": "manifest.",
+   "start": 94.3,
+   "end": 94.3
+  },
+  {
+   "w": "Now",
+   "start": 96.5,
+   "end": 97.22
+  },
+  {
+   "w": "let's",
+   "start": 97.22,
+   "end": 97.58
+  },
+  {
+   "w": "make",
+   "start": 97.58,
+   "end": 97.58
+  },
+  {
+   "w": "a",
+   "start": 97.58,
+   "end": 97.62
+  },
+  {
+   "w": "replica",
+   "start": 97.62,
+   "end": 97.84
+  },
+  {
+   "w": "set.",
+   "start": 97.84,
+   "end": 98.04
+  },
+  {
+   "w": "First",
+   "start": 101.76,
+   "end": 102.5
+  },
+  {
+   "w": "let's",
+   "start": 102.5,
+   "end": 103.24
+  },
+  {
+   "w": "see",
+   "start": 103.24,
+   "end": 103.24
+  },
+  {
+   "w": "what",
+   "start": 103.24,
+   "end": 103.4
+  },
+  {
+   "w": "I",
+   "start": 103.4,
+   "end": 103.52
+  },
+  {
+   "w": "have",
+   "start": 103.52,
+   "end": 103.52
+  },
+  {
+   "w": "written",
+   "start": 103.52,
+   "end": 103.52
+  },
+  {
+   "w": "in",
+   "start": 103.52,
+   "end": 103.52
+  },
+  {
+   "w": "this",
+   "start": 103.52,
+   "end": 103.64
+  },
+  {
+   "w": "file.",
+   "start": 103.64,
+   "end": 104.08
+  },
+  {
+   "w": "AP",
+   "start": 104.44,
+   "end": 104.88
+  },
+  {
+   "w": "version,",
+   "start": 104.88,
+   "end": 105.22
+  },
+  {
+   "w": "AP",
+   "start": 105.52,
+   "end": 105.78
+  },
+  {
+   "w": "-1,",
+   "start": 105.78,
+   "end": 106.06
+  },
+  {
+   "w": "Kind",
+   "start": 106.48,
+   "end": 106.8
+  },
+  {
+   "w": "replica",
+   "start": 106.8,
+   "end": 107.08
+  },
+  {
+   "w": "set,",
+   "start": 107.08,
+   "end": 107.44
+  },
+  {
+   "w": "name",
+   "start": 107.98,
+   "end": 108.3
+  },
+  {
+   "w": "port",
+   "start": 108.3,
+   "end": 108.52
+  },
+  {
+   "w": "info,",
+   "start": 108.52,
+   "end": 108.8
+  },
+  {
+   "w": "replica",
+   "start": 109.64,
+   "end": 110.06
+  },
+  {
+   "w": "one,",
+   "start": 110.06,
+   "end": 110.42
+  },
+  {
+   "w": "selector",
+   "start": 110.94,
+   "end": 111.32
+  },
+  {
+   "w": "app",
+   "start": 111.32,
+   "end": 111.62
+  },
+  {
+   "w": "port",
+   "start": 111.62,
+   "end": 111.8
+  },
+  {
+   "w": "info,",
+   "start": 111.8,
+   "end": 112.1
+  },
+  {
+   "w": "template,",
+   "start": 113.06,
+   "end": 113.46
+  },
+  {
+   "w": "host",
+   "start": 113.88,
+   "end": 114.34
+  },
+  {
+   "w": "network",
+   "start": 114.34,
+   "end": 114.64
+  },
+  {
+   "w": "true,",
+   "start": 114.64,
+   "end": 114.96
+  },
+  {
+   "w": "container",
+   "start": 115.64,
+   "end": 116.0
+  },
+  {
+   "w": "port",
+   "start": 116.0,
+   "end": 116.88
+  },
+  {
+   "w": "info,",
+   "start": 116.88,
+   "end": 117.14
+  },
+  {
+   "w": "latest.",
+   "start": 118.32,
+   "end": 118.82
+  },
+  {
+   "w": "Container",
+   "start": 119.8,
+   "end": 120.54
+  },
+  {
+   "w": "port",
+   "start": 120.54,
+   "end": 120.68
+  },
+  {
+   "w": "9898.",
+   "start": 120.68,
+   "end": 121.6
+  },
+  {
+   "w": "Now",
+   "start": 122.66,
+   "end": 123.14
+  },
+  {
+   "w": "let's",
+   "start": 123.14,
+   "end": 123.2
+  },
+  {
+   "w": "run",
+   "start": 123.2,
+   "end": 123.2
+  },
+  {
+   "w": "the",
+   "start": 123.2,
+   "end": 123.2
+  },
+  {
+   "w": "qctl",
+   "start": 123.2,
+   "end": 123.78
+  },
+  {
+   "w": "apply.",
+   "start": 123.78,
+   "end": 124.0
+  }
+ ]
+}
