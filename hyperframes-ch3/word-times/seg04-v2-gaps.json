@@ -1,0 +1,198 @@
+{
+ "base_audio": "assets/seg04.wav",
+ "base_duration": 324.43733333333336,
+ "new_duration": 405.7707,
+ "total_gap_s": 81.3333,
+ "method": "silence of length n/15 inserted at each typed command (15 c/s typewriter rate); 2 read holds for dense ls outputs; word timings shifted by insertion points <= word start; visuals shifted by visual anchors (own typing gap excluded at its start, hold gaps included at their start).",
+ "gaps": [
+  {
+   "anchor_original": 20.6,
+   "insertion_point": 20.6,
+   "duration_s": 1.9333,
+   "kind": "typing",
+   "label": "mkdir /etc/etcd/pki"
+  },
+  {
+   "anchor_original": 24.0,
+   "insertion_point": 24.0,
+   "duration_s": 1.2,
+   "kind": "typing",
+   "label": "cd /etc/etcd/pki"
+  },
+  {
+   "anchor_original": 25.26,
+   "insertion_point": 25.26,
+   "duration_s": 0.3333,
+   "kind": "typing",
+   "label": "pwd (capture 13)"
+  },
+  {
+   "anchor_original": 27.46,
+   "insertion_point": 27.46,
+   "duration_s": 2.5333,
+   "kind": "typing",
+   "label": "openssl genrsa ca.key"
+  },
+  {
+   "anchor_original": 33.3,
+   "insertion_point": 33.3,
+   "duration_s": 6.4,
+   "kind": "typing",
+   "label": "openssl req ca.crt (wrapped)"
+  },
+  {
+   "anchor_original": 62.3,
+   "insertion_point": 62.3,
+   "duration_s": 2.2,
+   "kind": "typing",
+   "label": "tee server.cnf"
+  },
+  {
+   "anchor_original": 98.04,
+   "insertion_point": 98.04,
+   "duration_s": 2.8,
+   "kind": "typing",
+   "label": "openssl genrsa server.key"
+  },
+  {
+   "anchor_original": 103.26,
+   "insertion_point": 103.26,
+   "duration_s": 4.9333,
+   "kind": "typing",
+   "label": "openssl req server.csr"
+  },
+  {
+   "anchor_original": 110.32,
+   "insertion_point": 110.32,
+   "duration_s": 8.6667,
+   "kind": "typing",
+   "label": "openssl x509 server.crt"
+  },
+  {
+   "anchor_original": 123.34,
+   "insertion_point": 123.34,
+   "duration_s": 1.2,
+   "kind": "typing",
+   "label": "ls -l server.crt"
+  },
+  {
+   "anchor_original": 136.96,
+   "insertion_point": 136.96,
+   "duration_s": 1.8,
+   "kind": "typing",
+   "label": "chown -R etcd:etcd ."
+  },
+  {
+   "anchor_original": 139.4,
+   "insertion_point": 139.4,
+   "duration_s": 0.4667,
+   "kind": "typing",
+   "label": "ls -l (chown verify, capture 19)"
+  },
+  {
+   "anchor_original": 140.06,
+   "insertion_point": 140.06,
+   "duration_s": 4.0,
+   "kind": "hold",
+   "label": "read ls -l after chown (7 lines)"
+  },
+  {
+   "anchor_original": 145.66,
+   "insertion_point": 145.66,
+   "duration_s": 2.8,
+   "kind": "typing",
+   "label": "openssl genrsa client.key"
+  },
+  {
+   "anchor_original": 151.4,
+   "insertion_point": 151.4,
+   "duration_s": 4.9333,
+   "kind": "typing",
+   "label": "openssl req client.csr"
+  },
+  {
+   "anchor_original": 156.02,
+   "insertion_point": 156.02,
+   "duration_s": 6.0,
+   "kind": "typing",
+   "label": "openssl x509 client.crt"
+  },
+  {
+   "anchor_original": 171.22,
+   "insertion_point": 171.22,
+   "duration_s": 1.8,
+   "kind": "typing",
+   "label": "chmod 644 client.key"
+  },
+  {
+   "anchor_original": 173.48,
+   "insertion_point": 173.48,
+   "duration_s": 2.0,
+   "kind": "typing",
+   "label": "ls -l client.key client.crt (capture 21)"
+  },
+  {
+   "anchor_original": 175.16,
+   "insertion_point": 175.16,
+   "duration_s": 3.0,
+   "kind": "hold",
+   "label": "read ls -l client.key client.crt"
+  },
+  {
+   "anchor_original": 180.0,
+   "insertion_point": 180.0,
+   "duration_s": 2.8667,
+   "kind": "typing",
+   "label": "tee -a /etc/default/etcd"
+  },
+  {
+   "anchor_original": 218.8,
+   "insertion_point": 218.8,
+   "duration_s": 1.9333,
+   "kind": "typing",
+   "label": "systemctl restart etcd"
+  },
+  {
+   "anchor_original": 221.14,
+   "insertion_point": 221.14,
+   "duration_s": 2.0667,
+   "kind": "typing",
+   "label": "systemctl is-active etcd (capture 24)"
+  },
+  {
+   "anchor_original": 232.0,
+   "insertion_point": 232.0,
+   "duration_s": 4.1333,
+   "kind": "typing",
+   "label": "grep -i environmentfile (capture 25)"
+  },
+  {
+   "anchor_original": 250.5,
+   "insertion_point": 251.78,
+   "duration_s": 3.2667,
+   "kind": "typing",
+   "label": "tee -a .bashrc .profile"
+  },
+  {
+   "anchor_original": 276.17,
+   "insertion_point": 276.17,
+   "duration_s": 2.8667,
+   "kind": "typing",
+   "label": "bash --login health"
+  },
+  {
+   "anchor_original": 290.46,
+   "insertion_point": 290.46,
+   "duration_s": 2.4,
+   "kind": "typing",
+   "label": "curl https://127.0.0.1:2379/health"
+  },
+  {
+   "anchor_original": 297.0,
+   "insertion_point": 297.0,
+   "duration_s": 2.8,
+   "kind": "typing",
+   "label": "curl -k https://127.0.0.1:2379/health (capture 28b)"
+  }
+ ]
+}
