@@ -1,0 +1,18 @@
+# kubectl delete pod client-worker-1
+# kubectl apply -f - <<EOF
+# apiVersion: v1
+# kind: Pod
+# metadata:
+#   name: client-worker-1
+# spec:
+#   nodeName: ip-172-31-39-226
+#   containers:
+#     - name: curl
+#       image: ghcr.io/stefanprodan/podinfo:latest
+#       command: ["sh", "-c", "sleep infinity"]
+# EOF
+# kubectl wait --for=condition=Ready pod client-worker-1 --timeout=300s
+pod "client-worker-1" deleted from default namespace
+pod/client-worker-1 created
+pod/client-worker-1 condition met
+# exit code: 0
