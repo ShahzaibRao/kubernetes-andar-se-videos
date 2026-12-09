@@ -1,0 +1,82 @@
+# kubectl describe node ip-172-31-39-226
+Name:               ip-172-31-39-226
+Roles:              <none>
+Labels:             beta.kubernetes.io/arch=amd64
+                    beta.kubernetes.io/os=linux
+                    kubernetes.io/arch=amd64
+                    kubernetes.io/hostname=ip-172-31-39-226
+                    kubernetes.io/os=linux
+Annotations:        flannel.alpha.coreos.com/backend-data: {"VNI":1,"VtepMAC":"4e:8d:9a:9e:a2:f3"}
+                    flannel.alpha.coreos.com/backend-type: vxlan
+                    flannel.alpha.coreos.com/kube-subnet-manager: true
+                    flannel.alpha.coreos.com/public-ip: 172.31.39.226
+                    node.alpha.kubernetes.io/ttl: 0
+                    volumes.kubernetes.io/controller-managed-attach-detach: true
+CreationTimestamp:  Mon, 07 Dec 2026 16:33:01 +0000
+Taints:             node.kubernetes.io/unreachable:NoExecute
+                    node.kubernetes.io/unreachable:NoSchedule
+Unschedulable:      false
+Lease:
+  HolderIdentity:  ip-172-31-39-226
+  AcquireTime:     <unset>
+  RenewTime:       Tue, 08 Dec 2026 06:16:30 +0000
+Conditions:
+  Type                 Status    LastHeartbeatTime                 LastTransitionTime                Reason              Message
+  ----                 ------    -----------------                 ------------------                ------              -------
+  NetworkUnavailable   False     Mon, 07 Dec 2026 16:40:36 +0000   Mon, 07 Dec 2026 16:40:36 +0000   FlannelIsUp         Flannel is running on this node
+  MemoryPressure       Unknown   Tue, 08 Dec 2026 06:14:32 +0000   Tue, 08 Dec 2026 06:17:23 +0000   NodeStatusUnknown   Kubelet stopped posting node status.
+  DiskPressure         Unknown   Tue, 08 Dec 2026 06:14:32 +0000   Tue, 08 Dec 2026 06:17:23 +0000   NodeStatusUnknown   Kubelet stopped posting node status.
+  PIDPressure          Unknown   Tue, 08 Dec 2026 06:14:32 +0000   Tue, 08 Dec 2026 06:17:23 +0000   NodeStatusUnknown   Kubelet stopped posting node status.
+  Ready                Unknown   Tue, 08 Dec 2026 06:14:32 +0000   Tue, 08 Dec 2026 06:17:23 +0000   NodeStatusUnknown   Kubelet stopped posting node status.
+Addresses:
+  InternalIP:  172.31.39.226
+  Hostname:    ip-172-31-39-226
+Capacity:
+  cpu:                2
+  ephemeral-storage:  7941576Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             935908Ki
+  pods:               110
+Allocatable:
+  cpu:                2
+  ephemeral-storage:  7941576Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             935908Ki
+  pods:               110
+System Info:
+  Machine ID:                 ec2d14bade6851c09108da873295efab
+  System UUID:                ec2d14ba-de68-51c0-9108-da873295efab
+  Boot ID:                    b878b781-2273-4ff4-a1a1-ab75c9fcd7a2
+  Kernel Version:             6.8.0-1070-aws
+  OS Image:                   Ubuntu 22.04.5 LTS
+  Operating System:           linux
+  Architecture:               amd64
+  Container Runtime Version:  containerd://2.2.1
+  Kubelet Version:            v1.34.0
+  Kube-Proxy Version:         
+PodCIDR:                      10.244.0.0/24
+PodCIDRs:                     10.244.0.0/24
+Non-terminated Pods:          (5 in total)
+  Namespace                   Name                       CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                   ----                       ------------  ----------  ---------------  -------------  ---
+  default                     client-worker-1            0 (0%)        0 (0%)      0 (0%)           0 (0%)         13h
+  default                     nginx-86b74b6649-lmd9n     0 (0%)        0 (0%)      0 (0%)           0 (0%)         43h
+  default                     nginx-86b74b6649-pjpqt     0 (0%)        0 (0%)      0 (0%)           0 (0%)         43h
+  default                     podinfo-6b7f4657d-srpxp    0 (0%)        0 (0%)      0 (0%)           0 (0%)         2m8s
+  default                     podinfo-worker-1           0 (0%)        0 (0%)      0 (0%)           0 (0%)         13h
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests  Limits
+  --------           --------  ------
+  cpu                0 (0%)    0 (0%)
+  memory             0 (0%)    0 (0%)
+  ephemeral-storage  0 (0%)    0 (0%)
+  hugepages-1Gi      0 (0%)    0 (0%)
+  hugepages-2Mi      0 (0%)    0 (0%)
+Events:
+  Type    Reason        Age   From             Message
+  ----    ------        ----  ----             -------
+  Normal  NodeNotReady  21s   node-controller  Node ip-172-31-39-226 status is now: NodeNotReady
+# exit code: 0
