@@ -1,0 +1,5 @@
+# kubectl get pods -o wide
+NAME                  READY   STATUS    RESTARTS   AGE   IP       NODE        NOMINATED NODE   READINESS GATES
+podinfo-node-name     0/1     Pending   0          9s    <none>   worker-01   <none>           <none>
+podinfo-unscheduled   0/1     Pending   0          29s   <none>   worker-01   <none>           <none>
+# exit code: 0
