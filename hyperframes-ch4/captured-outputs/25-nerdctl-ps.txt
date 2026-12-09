@@ -1,0 +1,4 @@
+# sudo nerdctl ps
+CONTAINER ID    IMAGE                                  COMMAND        CREATED          STATUS    PORTS                     NAMES
+4ef5a65969e1    ghcr.io/stefanprodan/podinfo:latest    "./podinfo"    3 seconds ago    Up        0.0.0.0:9898->9898/tcp    podinfo
+# exit code: 0
