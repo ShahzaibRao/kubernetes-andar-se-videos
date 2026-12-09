@@ -1,0 +1,9 @@
+# kubectl exec deploy/podinfo -- nslookup podinfo.default.svc.cluster.local
+Server:		172.31.39.12
+Address:	172.31.39.12:53
+
+
+Name:	podinfo.default.svc.cluster.local
+Address: 10.96.238.75
+
+# exit code: 0
