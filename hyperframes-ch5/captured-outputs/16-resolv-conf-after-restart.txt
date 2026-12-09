@@ -1,0 +1,5 @@
+# kubectl exec deploy/podinfo -- cat /etc/resolv.conf
+search default.svc.cluster.local svc.cluster.local cluster.local eu-north-1.compute.internal
+nameserver 172.31.39.12
+options ndots:5
+# exit code: 0
