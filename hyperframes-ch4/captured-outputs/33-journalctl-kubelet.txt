@@ -1,0 +1,52 @@
+# sudo journalctl -u kubelet.service -n 50 --no-pager
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.398507   12436 container_manager_linux.go:270] "Container manager verified user specified cgroup-root exists" cgroupRoot=[]
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.398539   12436 container_manager_linux.go:275] "Creating Container Manager object based on Node Config" nodeConfig={"NodeName":"ip-172-31-34-27","RuntimeCgroupsName":"","SystemCgroupsName":"","KubeletCgroupsName":"","KubeletOOMScoreAdj":-999,"ContainerRuntime":"","CgroupsPerQOS":true,"CgroupRoot":"/","CgroupDriver":"systemd","KubeletRootDir":"/var/lib/kubelet","ProtectKernelDefaults":false,"KubeReservedCgroupName":"","SystemReservedCgroupName":"","ReservedSystemCPUs":{},"EnforceNodeAllocatable":{"pods":{}},"KubeReserved":null,"SystemReserved":null,"HardEvictionThresholds":[],"QOSReserved":{},"CPUManagerPolicy":"none","CPUManagerPolicyOptions":null,"TopologyManagerScope":"container","CPUManagerReconcilePeriod":10000000000,"MemoryManagerPolicy":"None","MemoryManagerReservedMemory":null,"PodPidsLimit":-1,"EnforceCPULimits":true,"CPUCFSQuotaPeriod":100000000,"TopologyManagerPolicy":"none","TopologyManagerPolicyOptions":null,"CgroupVersion":2}
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.398768   12436 topology_manager.go:138] "Creating topology manager with none policy"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.398783   12436 container_manager_linux.go:306] "Creating device plugin manager"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.398885   12436 container_manager_linux.go:315] "Creating Dynamic Resource Allocation (DRA) manager"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.402981   12436 state_mem.go:36] "Initialized new in-memory state store"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.403114   12436 kubelet.go:481] "Kubelet is running in standalone mode, will skip API server sync"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.403737   12436 kuberuntime_manager.go:291] "Container runtime initialized" containerRuntime="containerd" version="v2.2.1" apiVersion="v1"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.404363   12436 kubelet.go:940] "Not starting ClusterTrustBundle informer because we are in static kubelet mode or the ClusterTrustBundleProjection featuregate is disabled"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.404469   12436 kubelet.go:964] "Not starting PodCertificateRequest manager because we are in static kubelet mode or the PodCertificateProjection feature gate is disabled"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.404479   12436 volume_host.go:76] "KubeClient is nil. Skip initialization of CSIDriverLister"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: W1207 16:29:42.404929   12436 probe.go:272] Flexvolume plugin directory at /usr/libexec/kubernetes/kubelet-plugins/volume/exec/ does not exist. Recreating.
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: W1207 16:29:42.405195   12436 csi_plugin.go:286] kubernetes.io/csi: kubeclient not set, assuming standalone kubelet
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: W1207 16:29:42.405207   12436 csi_plugin.go:370] Skipping CSINode initialization, kubelet running in standalone mode
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.406316   12436 server.go:1262] "Started kubelet"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.406664   12436 kubelet.go:1770] "No API server defined - no node status update will be sent"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.406687   12436 server.go:217] "Starting to listen read-only" address="0.0.0.0" port=10255
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.408090   12436 server.go:180] "Starting to listen" address="0.0.0.0" port=10250
+Dec 07 16:29:42 ip-172-31-34-27 systemd[1]: Started Kubernetes Kubelet.
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.409809   12436 fs_resource_analyzer.go:67] "Starting FS ResourceAnalyzer"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.411512   12436 server.go:310] "Adding debug handlers to kubelet server"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.414585   12436 ratelimit.go:56] "Setting rate limiting for endpoint" service="podresources" qps=100 burstTokens=10
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.414632   12436 server_v1.go:49] "podresources" method="list" useActivePods=true
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.414764   12436 server.go:249] "Starting to serve the podresources API" endpoint="unix:/var/lib/kubelet/pod-resources/kubelet.sock"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.415102   12436 dynamic_serving_content.go:135] "Starting controller" name="kubelet-server-cert-files::/var/lib/kubelet/pki/kubelet.crt::/var/lib/kubelet/pki/kubelet.key"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.416568   12436 volume_manager.go:313] "Starting Kubelet Volume Manager"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.416660   12436 desired_state_of_world_populator.go:146] "Desired state populator starts to run"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.416701   12436 reconciler.go:29] "Reconciler: start to sync state"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: E1207 16:29:42.416891   12436 kubelet.go:1615] "Image garbage collection failed once. Stats initialization may not have completed yet" err="invalid capacity 0 on image filesystem"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.417984   12436 factory.go:223] Registration of the systemd container factory successfully
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.418122   12436 factory.go:221] Registration of the crio container factory failed: Get "http://%2Fvar%2Frun%2Fcrio%2Fcrio.sock/info": dial unix /var/run/crio/crio.sock: connect: no such file or directory
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.420303   12436 factory.go:223] Registration of the containerd container factory successfully
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.433037   12436 kubelet_network_linux.go:54] "Initialized iptables rules." protocol="IPv4"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.434166   12436 kubelet_network_linux.go:54] "Initialized iptables rules." protocol="IPv6"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.434186   12436 status_manager.go:240] "Kubernetes client is nil, not starting status manager"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.434213   12436 kubelet.go:2427] "Starting kubelet main sync loop"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: E1207 16:29:42.434265   12436 kubelet.go:2451] "Skipping pod synchronization" err="[container runtime status check may not have completed yet, PLEG is not healthy: pleg has yet to be successful]"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.457201   12436 cpu_manager.go:221] "Starting CPU manager" policy="none"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.457221   12436 cpu_manager.go:222] "Reconciling" reconcilePeriod="10s"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.457243   12436 state_mem.go:36] "Initialized new in-memory state store"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.460806   12436 policy_none.go:49] "None policy: Start"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.460840   12436 memory_manager.go:187] "Starting memorymanager" policy="None"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.460854   12436 state_mem.go:36] "Initializing new in-memory state store" logger="Memory Manager state checkpoint"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.463849   12436 policy_none.go:47] "Start"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: E1207 16:29:42.480821   12436 manager.go:513] "Failed to read data from checkpoint" err="checkpoint is not found" checkpoint="kubelet_internal_checkpoint"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.480968   12436 eviction_manager.go:189] "Eviction manager: starting control loop"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.480988   12436 container_log_manager.go:146] "Initializing container log rotate workers" workers=1 monitorPeriod="10s"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.481118   12436 plugin_manager.go:118] "Starting Kubelet Plugin Manager"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: E1207 16:29:42.482901   12436 eviction_manager.go:267] "eviction manager: failed to check if we have separate container filesystem. Ignoring." err="no imagefs label for configured runtime"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.517491   12436 desired_state_of_world_populator.go:154] "Finished populating initial desired state of world"
+# exit code: 0
