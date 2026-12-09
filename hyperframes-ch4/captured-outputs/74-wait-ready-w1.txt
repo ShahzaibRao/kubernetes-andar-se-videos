@@ -1,0 +1,6 @@
+# kubectl wait --for=condition=Ready node ip-172-31-39-226 --timeout=180s
+# kubectl get nodes
+node/ip-172-31-39-226 condition met
+NAME               STATUS   ROLES    AGE   VERSION
+ip-172-31-39-226   Ready    <none>   19s   v1.34.0
+# exit code: 0
