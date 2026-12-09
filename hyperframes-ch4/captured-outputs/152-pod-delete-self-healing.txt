@@ -1,0 +1,27 @@
+# kubectl delete pod -l app=podinfo --field-selector=status.phase=Running --grace-period=0 --force 2>/dev/null || kubectl delete pod $(kubectl get pods -l app=podinfo -o jsonpath='{.items[0].metadata.name}')
+# kubectl wait --for=condition=Ready pod -l app=podinfo --timeout=300s
+# kubectl get endpointslices -l kubernetes.io/service-name=podinfo
+# CLUSTER_IP=$(kubectl get svc podinfo -o jsonpath='{.spec.clusterIP}')
+# kubectl exec deploy/podinfo -- curl -fsS "http://${CLUSTER_IP}:80" | head -c 600; echo
+pod "podinfo-c4d7d59d-9ntqp" force deleted from default namespace
+pod "podinfo-c4d7d59d-ws59f" force deleted from default namespace
+pod "podinfo-c4d7d59d-xk6m6" force deleted from default namespace
+pod/podinfo-c4d7d59d-2cz2p condition met
+pod/podinfo-c4d7d59d-d7btl condition met
+pod/podinfo-c4d7d59d-sndvz condition met
+NAME            ADDRESSTYPE   PORTS   ENDPOINTS                          AGE
+podinfo-8wlcq   IPv4          9898    10.244.1.6,10.244.1.5,10.244.0.5   97s
+{
+  "hostname": "podinfo-c4d7d59d-2cz2p",
+  "version": "7.0.0",
+  "revision": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",
+  "color": "#1f4e8c",
+  "logo": "/ui/cuddle_clap.gif",
+  "message": "greetings from podinfo",
+  "goos": "linux",
+  "goarch": "amd64",
+  "runtime": "go1.27.4",
+  "num_goroutine": "6",
+  "num_cpu": "2"
+}
+# exit code: 0
