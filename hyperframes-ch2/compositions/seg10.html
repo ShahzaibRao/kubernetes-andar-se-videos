@@ -1,0 +1,367 @@
+<template>
+  <style>
+    /* Scene 10 — kubelet install (98.4333s).
+       Port of Remotion Scene10KubeletInstall (Chapter02Part2.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Terminal cmd lines type 2 frames/char via --hf-type-progress. */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue { border-color: #7c8cff; }
+    .card.red { border-color: #ef4444; }
+    .card .ct {
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .card .cs {
+      color: #8b98a5;
+      font-size: 22px;
+      font-weight: 600;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      padding: 10px 18px;
+      white-space: nowrap;
+    }
+    .chip.green { color: #86efac; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #8b98a5;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8b98a5;
+      display: inline-block;
+    }
+    .pill.green { border-color: #22c55e; }
+    .pill.green .dot { background: #22c55e; }
+    .pill.red { border-color: #ef4444; }
+    .pill.red .dot { background: #ef4444; }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.out { color: #86efac; font-weight: 500; }
+    .tline.err { color: #fca5a5; font-weight: 500; }
+    .tline.dim { color: #8b98a5; font-weight: 500; }
+    .tline.note { color: #e5e5f0; font-weight: 500; }
+    .ttype {
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      word-break: break-word;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--hf-type-max, 100%));
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hl { color: #a5b4fc; font-weight: 700; }
+  </style>
+  <div id="root" data-composition-id="seg10" data-width="1920" data-height="1080">
+    <div id="seg10-head" class="clip head" data-start="0" data-duration="98.4333" data-track-index="1">
+      <div id="seg10-head-in">
+        <div class="kicker">CHAPTER 2 · LESSON 04</div>
+        <div class="title">Teen files, teen kaam</div>
+      </div>
+    </div>
+
+    <div id="seg10-chip-version" class="clip" data-start="1.6" data-duration="46" data-track-index="2" style="position:absolute; left:96px; top:292px;">
+      <span class="chip">kubelet v1.34.0</span>
+    </div>
+
+    <div id="seg10-term-install" class="clip term" data-start="2.3" data-duration="45.3" data-track-index="2" style="position:absolute; left:96px; top:360px; width:830px;">
+<div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@ubuntu: ~</span></div>      <div class="term-body" style="font-size:19px;">
+      <div id="seg10-t1l1" class="clip tline cmd" data-start="2.3" data-duration="45.3" data-track-index="3"><span id="seg10-t1l1-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:22ch">$ KUBE_VERSION=v1.34.0</span><span id="seg10-t1l1-c" class="caret">▌</span></div>
+      <div id="seg10-t1l2" class="clip tline cmd" data-start="4.1" data-duration="43.5" data-track-index="3"><span id="seg10-t1l2-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:73ch">$ curl -fsSLO "https://dl.k8s.io/${KUBE_VERSION}/bin/linux/amd64/kubelet"</span><span id="seg10-t1l2-c" class="caret">▌</span></div>
+      <div id="seg10-t1l3" class="clip tline cmd" data-start="5.8" data-duration="41.8" data-track-index="3"><span id="seg10-t1l3-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:44ch">$ sudo install -m 755 kubelet /usr/local/bin</span><span id="seg10-t1l3-c" class="caret">▌</span></div>
+      <div id="seg10-t1l4" class="clip tline out" data-start="7" data-duration="40.6" data-track-index="3">Kubernetes v1.34.0</div>
+      </div>
+    </div>
+
+    <div id="seg10-card-unit" class="clip card" data-start="7.4" data-duration="40.2" data-track-index="2" style="position:absolute; right:96px; top:360px; width:830px;">
+      <div class="ct">kubelet.service — systemd unit file</div>
+      <div class="cs">ye file chapter mein hai, koi URL nahi — ek paste mein banti hai</div>
+      <div id="seg10-card-unit-tee" class="clip" data-start="13.8" data-duration="33.8" data-track-index="3">
+        <div id="seg10-card-unit-tee-in"><div class="mono" style="font-size:18px; color:#a5b4fc; margin-top:14px; line-height:1.6;">$ sudo tee /etc/systemd/system/kubelet.service &gt; /dev/null &lt;&lt;'EOF'</div></div>
+      </div>
+    </div>
+
+    <div id="seg10-card-unitfile" class="clip card" data-start="16" data-duration="31.6" data-track-index="2" style="position:absolute; right:96px; top:560px; width:830px;">
+      <div id="seg10-uf-unit" class="clip" data-start="16" data-duration="31.6" data-track-index="3">
+        <div id="seg10-uf-unit-in"><div class="mono" style="font-size:16px; color:#e5e5f0; line-height:1.45;">[Unit]
+Description=Kubernetes Kubelet
+Documentation=https://kubernetes.io
+</div></div>
+      </div>
+      <div id="seg10-uf-after" class="clip" data-start="40.5" data-duration="7.1" data-track-index="3">
+        <div id="seg10-uf-after-in"><div class="mono" style="font-size:16px; color:#e5e5f0; line-height:1.45;"><span class="hl">After=</span>containerd.service
+<span class="hl">Requires=</span>containerd.service
+</div></div>
+      </div>
+      <div id="seg10-uf-service" class="clip" data-start="16" data-duration="31.6" data-track-index="3">
+        <div id="seg10-uf-service-in"><div class="mono" style="font-size:16px; color:#e5e5f0; line-height:1.45;">
+[Service]
+Type=notify
+</div></div>
+      </div>
+      <div id="seg10-uf-execstart" class="clip" data-start="20.8" data-duration="26.8" data-track-index="3">
+        <div id="seg10-uf-execstart-in"><div class="mono" style="font-size:16px; color:#e5e5f0; line-height:1.45;"><span class="hl">ExecStart=</span>/usr/local/bin/kubelet --config-dir=/var/lib/kubelet/config.d/
+</div></div>
+      </div>
+      <div id="seg10-uf-rest" class="clip" data-start="16" data-duration="31.6" data-track-index="3">
+        <div id="seg10-uf-rest-in"><div class="mono" style="font-size:16px; color:#e5e5f0; line-height:1.45;">
+ExecStartPre=-/bin/mkdir -p /var/lib/kubelet/config.d/
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target</div></div>
+      </div>
+    </div>
+
+    <div id="seg10-chips-507099" class="clip" data-start="35.4" data-duration="12.2" data-track-index="2" style="position:absolute; left:96px; top:560px; display:flex; gap:14px;">
+      <span class="chip">50</span><span class="chip">70</span><span class="chip">99</span>
+    </div>
+
+    <div id="seg10-note-merge" class="clip" data-start="35.4" data-duration="12.2" data-track-index="2" style="position:absolute; left:96px; top:640px; width:830px; color:#8b98a5; font-size:24px; font-weight:600; line-height:1.4;">number prefix se order control hota hai — kubelet saari config files ko alphabetical order mein merge karta hai</div>
+
+    <div id="seg10-card-afterreq" class="clip card blue" data-start="44.7" data-duration="2.9" data-track-index="2" style="position:absolute; left:96px; top:760px; width:830px;">
+      <div style="color:#e5e5f0; font-size:26px; font-weight:700;">After + Requires = containerd.service — kubelet containerd ke baghair nahi chalega</div>
+    </div>
+
+    <div id="seg10-card-99cri" class="clip card blue" data-start="47.6" data-duration="32.6" data-track-index="2" style="position:absolute; left:96px; top:300px; width:830px;">
+      <div class="ct">99-cri.conf — pehli config file</div>
+      <div class="cs">runtime se kaise baat kare</div>
+    </div>
+
+    <div id="seg10-term-cri" class="clip term" data-start="58.1" data-duration="22.1" data-track-index="2" style="position:absolute; left:96px; top:470px; width:830px;">
+<div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@ubuntu: ~</span></div>      <div class="term-body" style="font-size:19px;">
+      <div id="seg10-t2l1" class="clip tline cmd" data-start="58.1" data-duration="22.1" data-track-index="3"><span id="seg10-t2l1-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:41ch">$ sudo mkdir -p /var/lib/kubelet/config.d</span><span id="seg10-t2l1-c" class="caret">▌</span></div>
+      <div id="seg10-t2l2" class="clip tline cmd" data-start="60" data-duration="20.2" data-track-index="3"><span id="seg10-t2l2-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:48ch">$ sudoedit /var/lib/kubelet/config.d/99-cri.conf</span><span id="seg10-t2l2-c" class="caret">▌</span></div>
+      </div>
+    </div>
+
+    <div id="seg10-card-crilines" class="clip card" data-start="67.6" data-duration="12.6" data-track-index="2" style="position:absolute; left:96px; top:640px; width:830px;">
+      <div style="color:#e5e5f0; font-size:26px; font-weight:800;">Is mein do lines hain:</div>
+      <div id="seg10-cri-endpoint" class="clip" data-start="69" data-duration="11.2" data-track-index="3">
+        <div id="seg10-cri-endpoint-in"><div class="mono" style="font-size:20px; color:#a5b4fc; margin-top:10px; line-height:1.6;">containerRuntimeEndpoint: unix:///var/run/containerd/containerd.sock</div></div>
+      </div>
+      <div id="seg10-cri-cgroup" class="clip" data-start="74.9" data-duration="5.3" data-track-index="3">
+        <div id="seg10-cri-cgroup-in"><div class="mono" style="font-size:20px; color:#a5b4fc; line-height:1.6;">cgroupDriver: systemd</div></div>
+      </div>
+    </div>
+
+    <div id="seg10-card-configd" class="clip card" data-start="60" data-duration="20.2" data-track-index="2" style="position:absolute; right:96px; top:300px; width:830px;">
+      <div class="ct">/var/lib/kubelet/config.d/</div>
+      <div class="cs">kubelet is folder ki saari config files ko alphabetical order mein merge karta hai</div>
+      <div style="margin-top:14px;"><span class="chip">99-cri.conf</span></div>
+    </div>
+
+    <div id="seg10-term-start" class="clip term" data-start="80.2" data-duration="18.2333" data-track-index="2" style="position:absolute; left:96px; right:96px; top:300px;">
+<div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@ubuntu: ~</span></div>      <div class="term-body" style="font-size:19px;">
+      <div id="seg10-t3l1" class="clip tline cmd" data-start="80.2" data-duration="18.2333" data-track-index="3"><span id="seg10-t3l1-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:30ch">$ sudo systemctl daemon-reload</span><span id="seg10-t3l1-c" class="caret">▌</span></div>
+      <div id="seg10-t3l2" class="clip tline cmd" data-start="82" data-duration="16.4333" data-track-index="3"><span id="seg10-t3l2-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:37ch">$ sudo systemctl enable --now kubelet</span><span id="seg10-t3l2-c" class="caret">▌</span></div>
+      <div id="seg10-t3l3" class="clip tline out" data-start="84" data-duration="14.4333" data-track-index="3">Created symlink /etc/systemd/system/multi-user.target.wants/kubelet.service → /etc/systemd/system/kubelet.service.</div>
+      <div id="seg10-t3l4" class="clip tline cmd" data-start="87.2" data-duration="11.2333" data-track-index="3"><span id="seg10-t3l4-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:31ch">$ sudo systemctl status kubelet</span><span id="seg10-t3l4-c" class="caret">▌</span></div>
+      <div id="seg10-t3l5" class="clip tline out" data-start="88.6667" data-duration="9.7667" data-track-index="3">● kubelet.service - Kubernetes Kubelet</div>
+      <div id="seg10-t3l6" class="clip tline out" data-start="89.6667" data-duration="8.7667" data-track-index="3">     Active: active (running) since Sat 2026-12-05 03:17:04 UTC; 5s ago</div>
+      <div id="seg10-t3l7" class="clip tline out" data-start="90.3333" data-duration="8.1" data-track-index="3">   Main PID: 4254 (kubelet)</div>
+      <div id="seg10-t3l8" class="clip tline out" data-start="90.8333" data-duration="7.6" data-track-index="3">     Memory: 17.4M</div>
+      <div id="seg10-t3l9" class="clip tline cmd" data-start="92.8" data-duration="5.6333" data-track-index="3"><span id="seg10-t3l9-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:36ch">$ sudo journalctl -u kubelet.service</span><span id="seg10-t3l9-c" class="caret">▌</span></div>
+      <div id="seg10-t3l10" class="clip tline out" data-start="94.3333" data-duration="4.1" data-track-index="3">kubelet[4254]: "Starting to listen" address="0.0.0.0" port=10250</div>
+      <div id="seg10-t3l11" class="clip tline out" data-start="95.3333" data-duration="3.1" data-track-index="3">kubelet[4254]: "Starting kubelet main sync loop"</div>
+      </div>
+    </div>
+
+    <div id="seg10-pill-active" class="clip" data-start="89.6667" data-duration="8.7667" data-track-index="4" style="position:absolute; right:140px; top:880px;">
+      <div id="seg10-pill-active-in"><span class="pill green"><span class="dot"></span>● ACTIVE — running</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg10-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg10-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Install terminal 69-1428f (2.3-47.6s); lines type/fade at their at-frames
+    // cmd 69f (2.3s), 22 chars, types 1.4667s
+    tl.fromTo("#seg10-t1l1", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 2.3);
+    tl.fromTo("#seg10-t1l1-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.4667, ease: "steps(22)" }, 2.3);
+    tl.fromTo("#seg10-t1l1-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 3.7667);
+    // cmd 123f (4.1s), 73 chars, types 4.8667s
+    tl.fromTo("#seg10-t1l2", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 4.1);
+    tl.fromTo("#seg10-t1l2-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.8667, ease: "steps(73)" }, 4.1);
+    tl.fromTo("#seg10-t1l2-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 8.9667);
+    // cmd 174f (5.8s), 44 chars, types 2.9333s
+    tl.fromTo("#seg10-t1l3", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 5.8);
+    tl.fromTo("#seg10-t1l3-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.9333, ease: "steps(44)" }, 5.8);
+    tl.fromTo("#seg10-t1l3-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 8.7333);
+    // out 210f (7s), fade 0.267s
+    tl.fromTo("#seg10-t1l4", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 7);
+    // Unit file card 222-1428f (7.4-47.6s); tee heredoc line at 414f
+    // FadeIn 414f (13.8s)
+    tl.fromTo("#seg10-card-unit-tee", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 13.8);
+    tl.fromTo("#seg10-card-unit-tee-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 13.8);
+    // Unit file content 480-1428f (16-47.6s); After/Requires 1215f, ExecStart 624f
+    // FadeIn 480f (16s)
+    tl.fromTo("#seg10-uf-unit", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 16);
+    tl.fromTo("#seg10-uf-unit-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 16);
+    // FadeIn 1215f (40.5s)
+    tl.fromTo("#seg10-uf-after", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 40.5);
+    tl.fromTo("#seg10-uf-after-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 40.5);
+    // FadeIn 480f (16s)
+    tl.fromTo("#seg10-uf-service", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 16);
+    tl.fromTo("#seg10-uf-service-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 16);
+    // FadeIn 624f (20.8s)
+    tl.fromTo("#seg10-uf-execstart", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 20.8);
+    tl.fromTo("#seg10-uf-execstart-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 20.8);
+    // FadeIn 480f (16s)
+    tl.fromTo("#seg10-uf-rest", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 16);
+    tl.fromTo("#seg10-uf-rest-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 16);
+    // 99-cri terminal 1743-2406f (58.1-80.2s)
+    // cmd 1743f (58.1s), 41 chars, types 2.7333s
+    tl.fromTo("#seg10-t2l1", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 58.1);
+    tl.fromTo("#seg10-t2l1-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.7333, ease: "steps(41)" }, 58.1);
+    tl.fromTo("#seg10-t2l1-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 60.8333);
+    // cmd 1800f (60s), 48 chars, types 3.2s
+    tl.fromTo("#seg10-t2l2", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 60);
+    tl.fromTo("#seg10-t2l2-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.2, ease: "steps(48)" }, 60);
+    tl.fromTo("#seg10-t2l2-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 63.2);
+    // 99-cri content card 2028-2406f (67.6-80.2s); endpoint 2070f, cgroupDriver 2247f
+    // FadeIn 2070f (69s)
+    tl.fromTo("#seg10-cri-endpoint", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 69);
+    tl.fromTo("#seg10-cri-endpoint-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 69);
+    // FadeIn 2247f (74.9s)
+    tl.fromTo("#seg10-cri-cgroup", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 74.9);
+    tl.fromTo("#seg10-cri-cgroup-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 74.9);
+    // Start+status terminal 2406-2953f (80.2-98.4333s)
+    // cmd 2406f (80.2s), 30 chars, types 2s
+    tl.fromTo("#seg10-t3l1", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 80.2);
+    tl.fromTo("#seg10-t3l1-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2, ease: "steps(30)" }, 80.2);
+    tl.fromTo("#seg10-t3l1-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 82.2);
+    // cmd 2460f (82s), 37 chars, types 2.4667s
+    tl.fromTo("#seg10-t3l2", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 82);
+    tl.fromTo("#seg10-t3l2-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4667, ease: "steps(37)" }, 82);
+    tl.fromTo("#seg10-t3l2-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 84.4667);
+    // out 2520f (84s), fade 0.267s
+    tl.fromTo("#seg10-t3l3", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 84);
+    // cmd 2616f (87.2s), 31 chars, types 2.0667s
+    tl.fromTo("#seg10-t3l4", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 87.2);
+    tl.fromTo("#seg10-t3l4-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.0667, ease: "steps(31)" }, 87.2);
+    tl.fromTo("#seg10-t3l4-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 89.2667);
+    // out 2660f (88.6667s), fade 0.267s
+    tl.fromTo("#seg10-t3l5", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 88.6667);
+    // out 2690f (89.6667s), fade 0.267s
+    tl.fromTo("#seg10-t3l6", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 89.6667);
+    // out 2710f (90.3333s), fade 0.267s
+    tl.fromTo("#seg10-t3l7", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 90.3333);
+    // out 2725f (90.8333s), fade 0.267s
+    tl.fromTo("#seg10-t3l8", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 90.8333);
+    // cmd 2784f (92.8s), 36 chars, types 2.4s
+    tl.fromTo("#seg10-t3l9", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 92.8);
+    tl.fromTo("#seg10-t3l9-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4, ease: "steps(36)" }, 92.8);
+    tl.fromTo("#seg10-t3l9-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 95.2);
+    // out 2830f (94.3333s), fade 0.267s
+    tl.fromTo("#seg10-t3l10", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 94.3333);
+    // out 2860f (95.3333s), fade 0.267s
+    tl.fromTo("#seg10-t3l11", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 95.3333);
+    // ACTIVE pill at 2690f (89.6667s)
+    // FadeIn 2690f (89.6667s)
+    tl.fromTo("#seg10-pill-active", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 89.6667);
+    tl.fromTo("#seg10-pill-active-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 89.6667);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg10"] = tl;
+  </script>
+</template>
