@@ -1,0 +1,12 @@
+# kubectl wait --for=condition=Ready pod podinfo-worker-1 client-worker-1 --timeout=300s
+# kubectl get pods -o wide
+pod/podinfo-worker-1 condition met
+pod/client-worker-1 condition met
+NAME                     READY   STATUS    RESTARTS   AGE     IP              NODE               NOMINATED NODE   READINESS GATES
+client-worker-1          1/1     Running   0          3s      10.244.0.3      ip-172-31-39-226   <none>           <none>
+nginx-86b74b6649-lmd9n   1/1     Running   0          30h     10.4.0.3        ip-172-31-39-226   <none>           <none>
+nginx-86b74b6649-pjpqt   1/1     Running   0          30h     10.4.0.4        ip-172-31-39-226   <none>           <none>
+podinfo-8qsq5            1/1     Running   0          8m1s    172.31.39.226   ip-172-31-39-226   <none>           <none>
+podinfo-worker-1         1/1     Running   0          3s      10.244.0.2      ip-172-31-39-226   <none>           <none>
+podinfo-worker-2         1/1     Running   0          6m29s   10.244.1.2      ip-172-31-34-27    <none>           <none>
+# exit code: 0
