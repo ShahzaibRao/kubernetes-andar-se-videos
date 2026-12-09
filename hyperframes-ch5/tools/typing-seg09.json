@@ -1,0 +1,58 @@
+[
+ {
+  "label": "sudo systemctl stop",
+  "text": "$ sudo systemctl stop kube-apiserver",
+  "t": 36.5,
+  "n": 36,
+  "rate": 15
+ },
+ {
+  "label": "kubectl get nodes",
+  "text": "$ kubectl get nodes",
+  "t": 41.5,
+  "n": 19,
+  "rate": 15
+ },
+ {
+  "label": "sudo systemctl status",
+  "text": "$ sudo systemctl status kube-apiserver",
+  "t": 54.5,
+  "n": 38,
+  "rate": 15
+ },
+ {
+  "label": "sudo journalctl -u",
+  "text": "$ sudo journalctl -u kube-apiserver -n 100 --no-pager",
+  "t": 61.0,
+  "n": 53,
+  "rate": 20
+ },
+ {
+  "label": "sudo systemctl start",
+  "text": "$ sudo systemctl start kube-apiserver",
+  "t": 90.5,
+  "n": 37,
+  "rate": 15
+ },
+ {
+  "label": "kubectl cluster-info",
+  "text": "$ kubectl cluster-info",
+  "t": 95.0,
+  "n": 22,
+  "rate": 15
+ },
+ {
+  "label": "kubectl get nodes",
+  "text": "$ kubectl get nodes",
+  "t": 102.0,
+  "n": 19,
+  "rate": 15
+ },
+ {
+  "label": "sudo systemctl is-active",
+  "text": "$ sudo systemctl is-active kube-scheduler kube-controller-manager",
+  "t": 111.5,
+  "n": 65,
+  "rate": 20
+ }
+]
