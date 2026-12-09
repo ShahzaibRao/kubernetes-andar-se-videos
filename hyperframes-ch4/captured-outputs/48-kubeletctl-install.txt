@@ -1,0 +1,17 @@
+# cd ~
+# curl -fsSLO https://github.com/cyberark/kubeletctl/releases/download/v1.13/kubeletctl_linux_amd64
+# sudo install -m 755 kubeletctl_linux_amd64 /usr/local/bin/kubeletctl
+# kubeletctl version
+
+ _           _           _                         _  
+| |         | |         | |         _          _  | | 
+| |  _ _   _| |__  _____| | _____ _| |_ ____ _| |_| | 
+| |_/ ) | | |  _ \| ___ | || ___ (_   _) ___|_   _) | 
+|  _ (| |_| | |_) ) ____| || ____| | |( (___  | |_| | 
+|_| \_)____/|____/|_____)\_)_____)  \__)____)  \__)\_)
+
+Author: Eviatar Gerzi
+Version: 1.13  
+GitHub: https://github.com/cyberark/kubesploit
+
+# exit code: 0
