@@ -1,0 +1,313 @@
+<template>
+  <style>
+    /* Scene 01 v2 — Chapter 3 Segment 1: "Dimagh nahi hai, worker intezar
+       kar raha hai" (49.6667s = 1490 frames @30fps; voice 49.152s).
+       V2 CHANGE: none to the visuals. Audit vs Rao's 6 rules (2026-12-06):
+       Rules 1/2/3/6 (file edits, commands) N/A — no files, no commands.
+       Rule 4 (real VM outputs) N/A — no outputs. Rule 5 (audio cuts
+       during typing) N/A — no typewriter moment anywhere in this scene.
+       Density: max reveal gap 3.98s (34.60->38.58, role-cm text on screen
+       and spoken throughout) — under the 4s bar; every spoken line already
+       has a visual, 28 dings kept as-is.
+       Word-sync: word-times/seg01-small.json (small, no VAD — 141 words;
+       base model missed the greeting and the word "dimagh").
+       Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running only), muted #8b98a5,
+       red #ef4444 (missing only). Entrances: 0.5s ease-in-out fade +
+       8px rise (Ch1/Ch2 pattern). Every reveal gets a ding (28 total). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    /* All timed clips are absolutely positioned; their inline
+       left/top/width/height only apply with position:absolute. */
+    .clip { position: absolute; }
+    .header {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel .ptitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .panel .psub {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 12px;
+      flex: none;
+    }
+    .pill {
+      border-radius: 999px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.green {
+      background: #12161d;
+      border: 2px solid #22c55e;
+      color: #22c55e;
+      font-size: 26px;
+    }
+    .pill.red {
+      background: #12161d;
+      border: 2px solid #ef4444;
+      color: #ef4444;
+      font-size: 26px;
+    }
+    .pill.orange {
+      background: #f59e0b;
+      color: #0b0e13;
+      font-size: 44px;
+    }
+    .q {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .q b { color: #f59e0b; }
+    .arrow {
+      color: #f59e0b;
+      font-size: 90px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+    .complabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card .cname {
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .card .cname.orange { color: #f59e0b; }
+    .role {
+      color: #a5b4fc;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .act {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .caption {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .caption b { color: #f59e0b; }
+  </style>
+  <div id="root" data-composition-id="scene01-v2" data-width="1920" data-height="1080">
+    <!-- Header: greeting word 0.66s -->
+    <div id="scene01-header" class="clip header" data-start="0.66" data-duration="49.0067" data-track-index="1">
+      <div id="scene01-header-in">
+        <div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div>
+        <div class="title">Dimagh nahi hai, worker intezar kar raha hai</div>
+      </div>
+    </div>
+
+    <!-- Worker panel: "Mere saamne ... worker node" 1.66s -->
+    <div id="scene01-worker" class="clip panel" data-start="1.66" data-duration="48.0067" data-track-index="2" style="left:80px; top:165px; width:820px; height:470px;">
+      <div id="scene01-worker-in" style="padding:20px 30px;">
+        <div class="ptitle">WORKER NODE</div>
+        <div class="psub">Chapter 2 se tayyar</div>
+      </div>
+    </div>
+
+    <!-- haath-paon badge: 4.20s -->
+    <div id="scene01-hp" class="clip pill green" data-start="4.2" data-duration="45.4667" data-track-index="3" style="left:110px; top:452px; width:320px; height:50px;">
+      <div id="scene01-hp-in">&#10003; haath-paon hain</div>
+    </div>
+    <!-- dimagh missing badge: 9.32s -->
+    <div id="scene01-nodimagh" class="clip pill red" data-start="9.32" data-duration="40.3467" data-track-index="3" style="left:450px; top:452px; width:420px; height:50px;">
+      <div id="scene01-nodimagh-in">&#10007; DIMAGH &mdash; nahi hai</div>
+    </div>
+
+    <!-- kubelet / container / Pod chips: 5.34 / 6.14 / 7.38s -->
+    <div id="scene01-chip-kubelet" class="clip chip" data-start="5.34" data-duration="44.3267" data-track-index="4" style="left:110px; top:270px; width:760px; height:50px;">
+      <div id="scene01-chip-kubelet-in" style="display:flex; align-items:center;"><span class="dot"></span>kubelet &mdash; Running</div>
+    </div>
+    <div id="scene01-chip-container" class="clip chip" data-start="6.14" data-duration="43.5267" data-track-index="4" style="left:110px; top:328px; width:760px; height:50px;">
+      <div id="scene01-chip-container-in" style="display:flex; align-items:center;"><span class="dot"></span>container &mdash; Running</div>
+    </div>
+    <div id="scene01-chip-pod" class="clip chip" data-start="7.38" data-duration="42.2867" data-track-index="4" style="left:110px; top:386px; width:760px; height:50px;">
+      <div id="scene01-chip-pod-in" style="display:flex; align-items:center;"><span class="dot"></span>Pod &mdash; Running</div>
+    </div>
+
+    <!-- 3 questions: 11.62 / 12.58 / 13.80s -->
+    <div id="scene01-q1" class="clip q" data-start="11.62" data-duration="38.0467" data-track-index="5" style="left:110px; top:516px; width:760px; height:34px;">
+      <div id="scene01-q1-in"><b>?</b> kya chalana hai?</div>
+    </div>
+    <div id="scene01-q2" class="clip q" data-start="12.58" data-duration="37.0867" data-track-index="5" style="left:110px; top:550px; width:760px; height:34px;">
+      <div id="scene01-q2-in"><b>?</b> kahan chalana hai?</div>
+    </div>
+    <div id="scene01-q3" class="clip q" data-start="13.8" data-duration="35.8667" data-track-index="5" style="left:110px; top:584px; width:760px; height:34px;">
+      <div id="scene01-q3-in"><b>?</b> kitne chalane hain?</div>
+    </div>
+
+    <!-- Arrow + control plane panel: 15.48s -->
+    <div id="scene01-arrow" class="clip arrow" data-start="15.48" data-duration="34.1867" data-track-index="6" style="left:905px; top:320px; width:110px; height:110px;">
+      <div id="scene01-arrow-in">&rarr;</div>
+    </div>
+    <div id="scene01-cp" class="clip panel" data-start="15.48" data-duration="34.1867" data-track-index="2" style="left:1020px; top:165px; width:820px; height:470px;">
+      <div id="scene01-cp-in" style="padding:20px 30px;">
+        <div class="ptitle">CONTROL PLANE</div>
+        <div class="psub">doosri machine</div>
+      </div>
+    </div>
+    <!-- Brain pill: "dimagh" 16.70s -->
+    <div id="scene01-brain" class="clip pill orange" data-start="16.7" data-duration="32.9667" data-track-index="3" style="left:1230px; top:330px; width:400px; height:100px;">
+      <div id="scene01-brain-in">DIMAGH &#10003;</div>
+    </div>
+    <!-- Sub-line: "banate hain" 17.06s -->
+    <div id="scene01-cpsub" class="clip q" data-start="17.06" data-duration="32.6067" data-track-index="5" style="left:1020px; top:460px; width:820px; height:34px; text-align:center;">
+      <div id="scene01-cpsub-in">doosri machine par dimagh ban raha hai</div>
+    </div>
+
+    <!-- Components label: "chaar components" 20.08s -->
+    <div id="scene01-complabel" class="clip complabel" data-start="20.08" data-duration="29.5867" data-track-index="7" style="left:80px; top:650px; width:600px; height:40px;">
+      <div id="scene01-complabel-in">CHAAR COMPONENTS</div>
+    </div>
+    <!-- 4/4 pill: role ends 38.58s -->
+    <div id="scene01-pill44" class="clip pill green" data-start="38.58" data-duration="11.0867" data-track-index="3" style="left:1500px; top:645px; width:340px; height:44px; font-size:24px;">
+      <div id="scene01-pill44-in">&#10003; 4/4 &mdash; poora control plane</div>
+    </div>
+
+    <!-- Component cards: name at name-word, role at role-word -->
+    <div id="scene01-card-etcd" class="clip card" data-start="21.12" data-duration="28.5467" data-track-index="8" style="left:80px; top:695px; width:430px; height:190px;">
+      <div id="scene01-card-etcd-in"><div class="cname orange">etcd</div></div>
+    </div>
+    <div id="scene01-role-etcd" class="clip role" data-start="21.92" data-duration="27.7467" data-track-index="9" style="left:100px; top:773px; width:390px; height:100px;">
+      <div id="scene01-role-etcd-in">yaaddasht &mdash; jahan sab kuch likha hota hai</div>
+    </div>
+    <div id="scene01-card-api" class="clip card" data-start="24.6" data-duration="25.0667" data-track-index="8" style="left:530px; top:695px; width:430px; height:190px;">
+      <div id="scene01-card-api-in"><div class="cname">kube-apiserver</div></div>
+    </div>
+    <div id="scene01-role-api" class="clip role" data-start="26.0" data-duration="23.6667" data-track-index="9" style="left:550px; top:773px; width:390px; height:100px;">
+      <div id="scene01-role-api-in">dil aur darwaza &mdash; har baat yahin se guzarti hai</div>
+    </div>
+    <div id="scene01-card-sched" class="clip card" data-start="28.8" data-duration="20.8667" data-track-index="8" style="left:980px; top:695px; width:430px; height:190px;">
+      <div id="scene01-card-sched-in"><div class="cname">kube-scheduler</div></div>
+    </div>
+    <div id="scene01-role-sched" class="clip role" data-start="30.04" data-duration="19.6267" data-track-index="9" style="left:1000px; top:773px; width:390px; height:100px;">
+      <div id="scene01-role-sched-in">faisla karne wala &mdash; Pod kis node par chalega</div>
+    </div>
+    <div id="scene01-card-cm" class="clip card" data-start="33.16" data-duration="16.5067" data-track-index="8" style="left:1430px; top:695px; width:430px; height:190px;">
+      <div id="scene01-card-cm-in"><div class="cname">kube-controller-manager</div></div>
+    </div>
+    <div id="scene01-role-cm" class="clip role" data-start="34.6" data-duration="15.0667" data-track-index="9" style="left:1450px; top:773px; width:390px; height:100px;">
+      <div id="scene01-role-cm-in">nigraan &mdash; jo chahiye wahi chal raha hai ya nahi, ye dekhta hai</div>
+    </div>
+
+    <!-- Action chips: 39.64 / 41.78 / 42.84 / 44.46s -->
+    <div id="scene01-act1" class="clip act" data-start="39.64" data-duration="10.0267" data-track-index="10" style="left:80px; top:905px; width:430px; height:60px;">
+      <div id="scene01-act1-in">haath se banate hain</div>
+    </div>
+    <div id="scene01-act2" class="clip act" data-start="41.78" data-duration="7.8867" data-track-index="10" style="left:530px; top:905px; width:430px; height:60px;">
+      <div id="scene01-act2-in">Install</div>
+    </div>
+    <div id="scene01-act3" class="clip act" data-start="42.84" data-duration="6.8267" data-track-index="10" style="left:980px; top:905px; width:430px; height:60px;">
+      <div id="scene01-act3-in">Configure</div>
+    </div>
+    <div id="scene01-act4" class="clip act" data-start="44.46" data-duration="5.2067" data-track-index="10" style="left:1430px; top:905px; width:430px; height:60px;">
+      <div id="scene01-act4-in">systemd service</div>
+    </div>
+
+    <!-- Final caption: 46.92s -->
+    <div id="scene01-caption" class="clip caption" data-start="46.92" data-duration="2.7467" data-track-index="11" style="left:0; right:0; top:985px; height:45px;">
+      <div id="scene01-caption-in">Aur dekhte hain ke <b>kya hota hai</b></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const items = [
+      ["#scene01-header", 0.66], ["#scene01-worker", 1.66],
+      ["#scene01-hp", 4.2], ["#scene01-chip-kubelet", 5.34],
+      ["#scene01-chip-container", 6.14], ["#scene01-chip-pod", 7.38],
+      ["#scene01-nodimagh", 9.32], ["#scene01-q1", 11.62],
+      ["#scene01-q2", 12.58], ["#scene01-q3", 13.8],
+      ["#scene01-arrow", 15.48], ["#scene01-cp", 15.48],
+      ["#scene01-brain", 16.7], ["#scene01-cpsub", 17.06],
+      ["#scene01-complabel", 20.08], ["#scene01-card-etcd", 21.12],
+      ["#scene01-role-etcd", 21.92], ["#scene01-card-api", 24.6],
+      ["#scene01-role-api", 26.0], ["#scene01-card-sched", 28.8],
+      ["#scene01-role-sched", 30.04], ["#scene01-card-cm", 33.16],
+      ["#scene01-role-cm", 34.6], ["#scene01-pill44", 38.58],
+      ["#scene01-act1", 39.64], ["#scene01-act2", 41.78],
+      ["#scene01-act3", 42.84], ["#scene01-act4", 44.46],
+      ["#scene01-caption", 46.92]
+    ];
+    for (const [sel, t] of items) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, t);
+      tl.fromTo(sel + "-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, t);
+    }
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene01-v2"] = tl;
+  </script>
+</template>
