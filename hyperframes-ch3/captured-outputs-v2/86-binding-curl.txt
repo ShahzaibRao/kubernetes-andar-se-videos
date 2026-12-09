@@ -1,0 +1,28 @@
+# curl -f -k https://127.0.0.1:6443/api/v1/namespaces/default/pods/podinfo-unscheduled/binding \
+    --cacert /etc/kubernetes/pki/ca.crt \
+    --cert /etc/kubernetes/pki/admin.crt \
+    --key /etc/kubernetes/pki/admin.key \
+    -X POST \
+    -H "Content-Type: application/json" \
+    -d '{
+      "apiVersion": "v1",
+      "kind": "Binding",
+      "metadata": {
+        "name": "podinfo-unscheduled"
+      },
+      "target": {
+        "apiVersion": "v1",
+        "kind": "Node",
+        "name": "worker-01"
+      }
+    }'
+{
+  "kind": "Status",
+  "apiVersion": "v1",
+  "metadata": {},
+  "status": "Success",
+  "code": 201
+}  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   331  100   100  100   231   6412  14812 --:--:-- --:--:-- --:--:-- 22066
+# exit code: 0
