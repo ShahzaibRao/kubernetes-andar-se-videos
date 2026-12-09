@@ -1,0 +1,470 @@
+<template>
+  <style>
+    /* Chapter 4 Segment 03 — "Control plane tayyar: cert, token, RBAC" (252.7667s = 7583 frames @30fps; voice 252.264s).
+       Word-sync: word-times/seg03.json primary. Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running/ADDED only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px rise.
+       NO artificial audio cuts (PAUSE RULE 2026-12-07): typing rides Rao's
+       natural pauses; word-times unshifted. Every reveal gets a ding (41). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel.orange { border-color: #f59e0b; }
+    .panel.green { border-color: #22c55e; }
+    .panel.red { border-color: #ef4444; }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.red { border-color: #ef4444; color: #ef4444; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .codeline.added { color: #22c55e; font-weight: 800; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.green { color: #22c55e; font-weight: 800; }
+    .tline.out.hl { color: #f59e0b; font-weight: 800; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .hl.green {
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: inset 4px 0 0 #22c55e;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .big {
+      color: #e5e5f0;
+      font-size: 60px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .big small {
+      display: block;
+      font-size: 28px;
+      font-weight: 600;
+      color: #8b98a5;
+      margin-top: 14px;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 64px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+  </style>
+  <div id="root" data-composition-id="seg03" data-width="1920" data-height="1080">
+    <div id="s03-header-1" class="clip header" data-start="0" data-duration="13" data-track-index="1" style=""><div id="s03-header-1-in"><div class="kicker">CHAPTER 4 • CLUSTER</div><div class="title">Control plane tayyar: cert, token, RBAC</div></div></div>
+    <div id="s03-panel-2" class="clip panel" data-start="13.04" data-duration="18.58" data-track-index="2" style="left:80px; top:180px; width:1760px; height:300px;"></div>
+    <div id="s03-txt-3" class="clip ylabel" data-start="13.04" data-duration="18.58" data-track-index="3" style="left:110px; top:210px; width:1700px;"><div id="s03-txt-3-in">CONTROL PLANE PAR TEEN CHEEZEIN CHAHIYEIN</div></div>
+    <div id="s03-txt-4" class="clip line" data-start="16.04" data-duration="15.58" data-track-index="3" style="left:110px; top:270px; width:1700px; font-size:30px;"><div id="s03-txt-4-in">1 &nbsp; apiserver ko kubelet se baat ke liye <b>client certificate</b></div></div>
+    <div id="s03-txt-5" class="clip line" data-start="20.34" data-duration="11.28" data-track-index="3" style="left:110px; top:330px; width:1700px; font-size:30px;"><div id="s03-txt-5-in">2 &nbsp; naye kubelet ke liye <b>bootstrap token</b> authentication</div></div>
+    <div id="s03-txt-6" class="clip line" data-start="24.7" data-duration="6.92" data-track-index="3" style="left:110px; top:390px; width:1700px; font-size:30px;"><div id="s03-txt-6-in">3 &nbsp; token ke liye <b>RBAC rules</b> — taake woh certificate maang sake</div></div>
+    <div id="s03-term-7" class="clip term" data-start="31.62" data-duration="23.18" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/kubernetes/pki</span></div><div class="term-body" style="font-size:20px;"><div id="s03-ln-9" class="clip tline cmd" data-start="31.62" data-duration="23.18" data-track-index="4"><span id="s03-ln-9-t" class="tw" style="--nch:24">$ cd /etc/kubernetes/pki</span><span id="s03-ln-9-c" class="caret">&#9612;</span></div><div id="s03-ln-11" class="clip tline cmd" data-start="37.4" data-duration="17.4" data-track-index="4"><span id="s03-ln-11-t" class="tw" style="--nch:60">$ sudo openssl genrsa -out apiserver-kubelet-client.key 2048</span><span id="s03-ln-11-c" class="caret">&#9612;</span></div><div id="s03-ln-13" class="clip tline cmd" data-start="41.58" data-duration="13.22" data-track-index="4"><span id="s03-ln-13-t" class="tw" style="--nch:97">$ sudo openssl req -new -key apiserver-kubelet-client.key -out apiserver-kubelet-client.csr -subj</span></div><div id="s03-ln-14" class="clip tline cmd" data-start="48.0467" data-duration="6.7533" data-track-index="4"><span id="s03-ln-14-t" class="tw" style="--nch:52">"/CN=kube-apiserver-kubelet-client/O=system:masters"</span><span id="s03-ln-14-c" class="caret">&#9612;</span></div><div id="s03-ln-16" class="clip tline cmd" data-start="46.16" data-duration="8.64" data-track-index="4"><span id="s03-ln-16-t" class="tw" style="--nch:95">$ sudo openssl x509 -req -in apiserver-kubelet-client.csr -out apiserver-kubelet-client.crt -CA</span></div><div id="s03-ln-17" class="clip tline cmd" data-start="52.4933" data-duration="2.3067" data-track-index="4"><span id="s03-ln-17-t" class="tw" style="--nch:30">ca.crt -CAkey ca.key -days 365</span><span id="s03-ln-17-c" class="caret">&#9612;</span></div><div id="s03-ln-18" class="clip tline out" data-start="48.12" data-duration="6.68" data-track-index="4">Certificate request self-signature ok</div><div id="s03-ln-19" class="clip tline out" data-start="48.12" data-duration="6.68" data-track-index="4">subject=CN = kube-apiserver-kubelet-client, O = system:masters</div></div></div>
+    <div id="s03-txt-20" class="clip line" data-start="49.98" data-duration="4.82" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-20-in">Cert: <b>apiserver-kubelet-client</b> &nbsp;&bull;&nbsp; group <b>system:masters</b></div></div>
+    <div id="s03-pathbar-21" class="clip pathbar" data-start="54.8" data-duration="37.3" data-track-index="2" style="left:80px; top:16px; width:1760px; height:56px;"><div id="s03-pathbar-21-in">/etc/systemd/system/kube-apiserver.service</div></div>
+    <div id="s03-codeblock-22" class="clip codeblock" data-start="54.8" data-duration="37.3" data-track-index="2" style="left:80px; top:150px; width:1760px; height:837px;"></div>
+    <div id="s03-cl-23" class="clip codeline sect" data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:166px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-23-in">[Unit]</div></div>
+    <div id="s03-cl-24" class="clip codeline " data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:189px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-24-in">Description=Kubernetes API Server</div></div>
+    <div id="s03-cl-25" class="clip codeline " data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:212px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-25-in">Documentation=https://kubernetes.io</div></div>
+    <div id="s03-cl-26" class="clip codeline " data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:235px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-26-in">After=etcd.service</div></div>
+    <div id="s03-cl-27" class="clip codeline " data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:258px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-27-in">Requires=etcd.service</div></div>
+    <div id="s03-cl-28" class="clip codeline dim" data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:281px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-28-in">&nbsp;</div></div>
+    <div id="s03-cl-29" class="clip codeline sect" data-start="61.53" data-duration="30.57" data-track-index="3" style="left:140px; top:304px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-29-in">[Service]</div></div>
+    <div id="s03-cl-30" class="clip codeline dim" data-start="61.53" data-duration="30.57" data-track-index="3" style="left:140px; top:327px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-30-in">Type=notify</div></div>
+    <div id="s03-cl-31" class="clip codeline dim" data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:350px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-31-in">&nbsp;</div></div>
+    <div id="s03-cl-32" class="clip codeline " data-start="61.53" data-duration="30.57" data-track-index="3" style="left:140px; top:373px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-32-in">ExecStart=/usr/local/bin/kube-apiserver \</div></div>
+    <div id="s03-cl-33" class="clip codeline " data-start="81.38" data-duration="10.72" data-track-index="3" style="left:140px; top:396px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-33-in">    --service-cluster-ip-range=10.96.0.0/12 \</div></div>
+    <div id="s03-cl-34" class="clip codeline " data-start="81.38" data-duration="10.72" data-track-index="3" style="left:140px; top:419px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-34-in">    --service-account-issuer=https://kubernetes.default.svc.cluster.local \</div></div>
+    <div id="s03-cl-35" class="clip codeline " data-start="81.38" data-duration="10.72" data-track-index="3" style="left:140px; top:442px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-35-in">    --service-account-key-file=/etc/kubernetes/pki/sa.pub \</div></div>
+    <div id="s03-cl-36" class="clip codeline " data-start="81.38" data-duration="10.72" data-track-index="3" style="left:140px; top:465px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-36-in">    --service-account-signing-key-file=/etc/kubernetes/pki/sa.key \</div></div>
+    <div id="s03-cl-37" class="clip codeline " data-start="83.58" data-duration="8.52" data-track-index="3" style="left:140px; top:488px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-37-in">    --etcd-cafile=/etc/etcd/pki/ca.crt \</div></div>
+    <div id="s03-cl-38" class="clip codeline " data-start="83.58" data-duration="8.52" data-track-index="3" style="left:140px; top:511px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-38-in">    --etcd-certfile=/etc/etcd/pki/client.crt \</div></div>
+    <div id="s03-cl-39" class="clip codeline " data-start="83.58" data-duration="8.52" data-track-index="3" style="left:140px; top:534px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-39-in">    --etcd-keyfile=/etc/etcd/pki/client.key \</div></div>
+    <div id="s03-cl-40" class="clip codeline " data-start="83.58" data-duration="8.52" data-track-index="3" style="left:140px; top:557px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-40-in">    --etcd-servers=https://127.0.0.1:2379 \</div></div>
+    <div id="s03-cl-41" class="clip codeline " data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:580px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-41-in">    --anonymous-auth=false \</div></div>
+    <div id="s03-cl-42" class="clip codeline " data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:603px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-42-in">    --token-auth-file=/etc/kubernetes/tokens.csv \</div></div>
+    <div id="s03-cl-43" class="clip codeline " data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:626px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-43-in">    --authorization-mode=Node,RBAC \</div></div>
+    <div id="s03-cl-44" class="clip codeline " data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:649px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-44-in">    --tls-cert-file=/etc/kubernetes/pki/apiserver.crt \</div></div>
+    <div id="s03-cl-45" class="clip codeline " data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:672px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-45-in">    --tls-private-key-file=/etc/kubernetes/pki/apiserver.key \</div></div>
+    <div id="s03-cl-46" class="clip codeline " data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:695px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-46-in">    --client-ca-file=/etc/kubernetes/pki/ca.crt \</div></div>
+    <div id="s03-hl-47" class="clip hl green" data-start="63.78" data-duration="28.32" data-track-index="2" style="left:110px; top:716px; width:1700px; height:21px;"></div>
+    <div id="s03-cl-48" class="clip codeline added" data-start="63.78" data-duration="28.32" data-track-index="3" style="left:140px; top:718px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-48-in">    --kubelet-client-certificate=/etc/kubernetes/pki/apiserver-kubelet-client.crt \   + ADDED</div></div>
+    <div id="s03-hl-49" class="clip hl green" data-start="66.6" data-duration="25.5" data-track-index="2" style="left:110px; top:739px; width:1700px; height:21px;"></div>
+    <div id="s03-cl-50" class="clip codeline added" data-start="66.6" data-duration="25.5" data-track-index="3" style="left:140px; top:741px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-50-in">    --kubelet-client-key=/etc/kubernetes/pki/apiserver-kubelet-client.key \   + ADDED</div></div>
+    <div id="s03-hl-51" class="clip hl green" data-start="69.36" data-duration="22.74" data-track-index="2" style="left:110px; top:762px; width:1700px; height:21px;"></div>
+    <div id="s03-cl-52" class="clip codeline added" data-start="69.36" data-duration="22.74" data-track-index="3" style="left:140px; top:764px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-52-in">    --enable-bootstrap-token-auth=true   + ADDED</div></div>
+    <div id="s03-cl-53" class="clip codeline dim" data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:787px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-53-in">&nbsp;</div></div>
+    <div id="s03-cl-54" class="clip codeline dim" data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:810px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-54-in">EnvironmentFile=-/etc/default/%p</div></div>
+    <div id="s03-cl-55" class="clip codeline dim" data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:833px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-55-in">&nbsp;</div></div>
+    <div id="s03-cl-56" class="clip codeline dim" data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:856px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-56-in">Restart=on-failure</div></div>
+    <div id="s03-cl-57" class="clip codeline dim" data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:879px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-57-in">RestartSec=5</div></div>
+    <div id="s03-cl-58" class="clip codeline dim" data-start="54.8" data-duration="37.3" data-track-index="3" style="left:140px; top:902px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-58-in">&nbsp;</div></div>
+    <div id="s03-cl-59" class="clip codeline sect" data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:925px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-59-in">[Install]</div></div>
+    <div id="s03-cl-60" class="clip codeline " data-start="88.14" data-duration="3.96" data-track-index="3" style="left:140px; top:948px; width:1640px; height:23px; font-size:16px;"><div id="s03-cl-60-in">WantedBy=multi-user.target</div></div>
+    <div id="s03-txt-61" class="clip line muted" data-start="72.78" data-duration="19.32" data-track-index="3" style="left:110px; top:92px; width:1700px; font-size:26px;"><div id="s03-txt-61-in">Teen naye flags — baaki sab <b>purane hi</b> rehte hain, sirf aakhri teen naye hain</div></div>
+    <div id="s03-ty-62" class="clip tline cmd" data-start="73.78" data-duration="6.22" data-track-index="4" style="left:80px; top:1024px; width:1760px; font-size:20px;"><span id="s03-ty-62-t" class="tw" style="--nch:73">$ sudo tee /etc/systemd/system/kube-apiserver.service &gt; /dev/null &lt;&lt;'EOF'</span><span id="s03-ty-62-c" class="caret">&#9612;</span></div>
+    <div id="s03-txt-63" class="clip line green" data-start="80" data-duration="12.1" data-track-index="3" style="left:80px; top:1024px; width:1760px; font-size:26px;"><div id="s03-txt-63-in">&#10003; poori file ek saath likh jati hai (heredoc — 35 lines, upar dikh rahi hain)</div></div>
+    <div id="s03-term-64" class="clip term" data-start="93.06" data-duration="23.06" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="s03-ln-66" class="clip tline cmd" data-start="93.06" data-duration="23.06" data-track-index="4"><span id="s03-ln-66-t" class="tw" style="--nch:30">$ sudo systemctl daemon-reload</span><span id="s03-ln-66-c" class="caret">&#9612;</span></div><div id="s03-ln-68" class="clip tline cmd" data-start="95.34" data-duration="20.78" data-track-index="4"><span id="s03-ln-68-t" class="tw" style="--nch:39">$ sudo systemctl restart kube-apiserver</span><span id="s03-ln-68-c" class="caret">&#9612;</span></div><div id="s03-ln-69" class="clip tline cmd" data-start="97.64" data-duration="18.48" data-track-index="4">$ sleep 10</div><div id="s03-ln-71" class="clip tline cmd" data-start="97.96" data-duration="18.16" data-track-index="4"><span id="s03-ln-71-t" class="tw" style="--nch:22">$ kubectl cluster-info</span><span id="s03-ln-71-c" class="caret">&#9612;</span></div><div id="s03-ln-72" class="clip tline out green" data-start="102.68" data-duration="13.44" data-track-index="4">Kubernetes control plane is running at https://127.0.0.1:6443</div><div id="s03-ln-73" class="clip tline out" data-start="102.68" data-duration="13.44" data-track-index="4">To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.</div></div></div>
+    <div id="s03-txt-74" class="clip line green" data-start="103.98" data-duration="12.14" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-74-in">Apiserver port <b>6443</b> par jawab de raha hai — naye flags ke sath uth gaya hai</div></div>
+    <div id="s03-txt-75" class="clip line" data-start="106.54" data-duration="9.58" data-track-index="3" style="left:80px; top:990px; width:1760px; font-size:28px;"><div id="s03-txt-75-in">Ye kya prove karta hai? Apiserver kubelet se baat ke liye <b>tayyar</b> hai</div></div>
+    <div id="s03-panel-76" class="clip panel" data-start="119.18" data-duration="12.42" data-track-index="2" style="left:80px; top:170px; width:1760px; height:130px;"></div>
+    <div id="s03-txt-77" class="clip line" data-start="119.18" data-duration="12.42" data-track-index="3" style="left:110px; top:200px; width:1700px; font-size:30px;"><div id="s03-txt-77-in">BOOTSTRAP TOKEN — ek chhota password, <b>sirf pehli mulaqat</b> ke liye</div></div>
+    <div id="s03-txt-78" class="clip line muted" data-start="126.98" data-duration="4.62" data-track-index="3" style="left:110px; top:250px; width:1700px; font-size:26px;"><div id="s03-txt-78-in">Is se kubelet sirf ek cheez maang sakta hai: <b>certificate</b></div></div>
+    <div id="s03-txt-79" class="clip line" data-start="131.6" data-duration="16.27" data-track-index="3" style="left:80px; top:340px; width:1760px; font-size:30px;"><div id="s03-txt-79-in">Format: <b>token-id . token-secret</b></div></div>
+    <div id="s03-txt-80" class="clip pill orange" data-start="138.24" data-duration="9.63" data-track-index="3" style="left:80px; top:400px; width:900px; height:64px;"><div id="s03-txt-80-in">abcdef.0123456789abcdef</div></div>
+    <div id="s03-panel-81" class="clip panel" data-start="142.68" data-duration="5.19" data-track-index="2" style="left:80px; top:500px; width:1760px; height:180px;"></div>
+    <div id="s03-txt-82" class="clip line muted" data-start="142.68" data-duration="5.19" data-track-index="3" style="left:110px; top:530px; width:1700px; font-size:28px;"><div id="s03-txt-82-in">&#9208; &nbsp; yahan audio mein 5.2s ka waqfa hai — koi lafz recover nahi hua</div></div>
+    <div id="s03-txt-83" class="clip line muted" data-start="142.68" data-duration="5.19" data-track-index="3" style="left:110px; top:580px; width:1700px; font-size:26px;"><div id="s03-txt-83-in">Secret manifest screen par rehta hai — agla lafz 147.87s par aata hai</div></div>
+    <div id="s03-term-84" class="clip term" data-start="147.87" data-duration="13.27" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s03-ln-86" class="clip tline cmd" data-start="143" data-duration="18.14" data-track-index="4"><span id="s03-ln-86-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s03-ln-86-c" class="caret">&#9612;</span></div><div id="s03-ln-87" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">apiVersion: v1</div><div id="s03-ln-88" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">kind: Secret</div><div id="s03-ln-89" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">metadata:</div><div id="s03-ln-90" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">  name: bootstrap-token-abcdef</div><div id="s03-ln-91" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">  namespace: kube-system</div><div id="s03-ln-92" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">type: bootstrap.kubernetes.io/token</div><div id="s03-ln-93" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">stringData:</div><div id="s03-ln-94" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">  token-id: abcdef</div><div id="s03-ln-95" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">  token-secret: 0123456789abcdef</div><div id="s03-ln-96" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">  usage-bootstrap-authentication: "true"</div><div id="s03-ln-97" class="clip tline cmd" data-start="147.87" data-duration="13.27" data-track-index="4">  description: "Bootstrap token for kubelets to authenticate to the API server"</div><div id="s03-ln-98" class="clip tline cmd" data-start="151.31" data-duration="9.83" data-track-index="4">EOF</div><div id="s03-ln-99" class="clip tline out green" data-start="151.99" data-duration="9.15" data-track-index="4">secret/bootstrap-token-abcdef created</div></div></div>
+    <div id="s03-txt-100" class="clip line" data-start="152.87" data-duration="8.27" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-100-in">Secret: <b>bootstrap-token-abcdef</b> &nbsp;&bull;&nbsp; namespace <b>kube-system</b></div></div>
+    <div id="s03-panel-101" class="clip panel orange" data-start="161.14" data-duration="25.02" data-track-index="2" style="left:80px; top:170px; width:1760px; height:200px;"></div>
+    <div id="s03-txt-102" class="clip ylabel" data-start="161.14" data-duration="25.02" data-track-index="3" style="left:110px; top:200px; width:1700px;"><div id="s03-txt-102-in">PRODUCTION NOTE</div></div>
+    <div id="s03-txt-103" class="clip line" data-start="161.14" data-duration="25.02" data-track-index="3" style="left:110px; top:250px; width:1700px; font-size:28px;"><div id="s03-txt-103-in">Production mein token <b>short-lived</b> hona chahiye, regularly <b>rotate</b> hona chahiye, har kubelet ke liye <b>unique</b></div></div>
+    <div id="s03-txt-104" class="clip line muted" data-start="171.46" data-duration="14.7" data-track-index="3" style="left:110px; top:310px; width:1700px; font-size:26px;"><div id="s03-txt-104-in">Hum seekhne ke liye fixed token use kar rahe hain — is se kubelet Pods nahi bana sakta, Secrets nahi parh sakta</div></div>
+    <div id="s03-panel-105" class="clip panel" data-start="188.98" data-duration="15.92" data-track-index="2" style="left:80px; top:170px; width:1760px; height:150px;"></div>
+    <div id="s03-txt-106" class="clip ylabel" data-start="188.98" data-duration="15.92" data-track-index="3" style="left:110px; top:185px; width:1700px;"><div id="s03-txt-106-in">TEESRI CHEEZ — RBAC</div></div>
+    <div id="s03-txt-107" class="clip line" data-start="191.42" data-duration="13.48" data-track-index="3" style="left:110px; top:225px; width:1700px; font-size:30px;"><div id="s03-txt-107-in">RBAC matlab: rules jo batate hain ke <b>kaun kya kar sakta hai</b></div></div>
+    <div id="s03-txt-108" class="clip line muted" data-start="195.44" data-duration="9.46" data-track-index="3" style="left:110px; top:270px; width:1700px; font-size:26px;"><div id="s03-txt-108-in">Token aaya to hai — lekin us ko certificate maangne ki <b>permission</b> bhi to chahiye</div></div>
+    <div id="s03-term-109" class="clip term" data-start="204.9" data-duration="8.64" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s03-ln-111" class="clip tline cmd" data-start="205.66" data-duration="7.88" data-track-index="4"><span id="s03-ln-111-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s03-ln-111-c" class="caret">&#9612;</span></div><div id="s03-ln-112" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">kind: ClusterRoleBinding</div><div id="s03-ln-113" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">metadata:</div><div id="s03-ln-114" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">  name: kubelet-bootstrap</div><div id="s03-ln-115" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">subjects:</div><div id="s03-ln-116" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">  - kind: Group</div><div id="s03-ln-117" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">    name: system:bootstrappers</div><div id="s03-ln-118" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">roleRef:</div><div id="s03-ln-119" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">  kind: ClusterRole</div><div id="s03-ln-120" class="clip tline cmd" data-start="207.54" data-duration="6" data-track-index="4">  name: system:node-bootstrapper</div><div id="s03-ln-121" class="clip tline cmd" data-start="211.68" data-duration="1.86" data-track-index="4">EOF</div><div id="s03-ln-122" class="clip tline out green" data-start="212.06" data-duration="1.48" data-track-index="4">clusterrolebinding.rbac.authorization.k8s.io/kubelet-bootstrap created</div></div></div>
+    <div id="s03-txt-123" class="clip line" data-start="207.54" data-duration="6" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-123-in">Pehli: <b>kubelet-bootstrap</b> — system:bootstrappers ko CSR banane ki permission</div></div>
+    <div id="s03-term-124" class="clip term" data-start="213.54" data-duration="7.14" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s03-ln-126" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4"><span id="s03-ln-126-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s03-ln-126-c" class="caret">&#9612;</span></div><div id="s03-ln-127" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">kind: ClusterRoleBinding</div><div id="s03-ln-128" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">metadata:</div><div id="s03-ln-129" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">  name: node-autoapprove-bootstrap</div><div id="s03-ln-130" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">subjects:</div><div id="s03-ln-131" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">  - kind: Group</div><div id="s03-ln-132" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">    name: system:bootstrappers</div><div id="s03-ln-133" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">roleRef:</div><div id="s03-ln-134" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">  kind: ClusterRole</div><div id="s03-ln-135" class="clip tline cmd" data-start="214.9" data-duration="5.78" data-track-index="4">  name: system:certificates.k8s.io:certificatesigningrequests:nodeclient</div><div id="s03-ln-136" class="clip tline cmd" data-start="218.78" data-duration="1.9" data-track-index="4">EOF</div><div id="s03-ln-137" class="clip tline out green" data-start="219.18" data-duration="1.5" data-track-index="4">clusterrolebinding.rbac.authorization.k8s.io/node-autoapprove-bootstrap created</div></div></div>
+    <div id="s03-txt-138" class="clip line" data-start="214.9" data-duration="5.78" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-138-in">Doosri: <b>node-autoapprove-bootstrap</b> — pehle node cert ko auto-approve karti hai</div></div>
+    <div id="s03-term-139" class="clip term" data-start="220.68" data-duration="11.18" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s03-ln-141" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4"><span id="s03-ln-141-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s03-ln-141-c" class="caret">&#9612;</span></div><div id="s03-ln-142" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">kind: ClusterRoleBinding</div><div id="s03-ln-143" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">metadata:</div><div id="s03-ln-144" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">  name: node-autoapprove-certificate-rotation</div><div id="s03-ln-145" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">subjects:</div><div id="s03-ln-146" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">  - kind: Group</div><div id="s03-ln-147" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">    name: system:nodes</div><div id="s03-ln-148" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">roleRef:</div><div id="s03-ln-149" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">  kind: ClusterRole</div><div id="s03-ln-150" class="clip tline cmd" data-start="221.54" data-duration="10.32" data-track-index="4">  name: system:certificates.k8s.io:certificatesigningrequests:selfnodeclient</div><div id="s03-ln-151" class="clip tline cmd" data-start="227.28" data-duration="4.58" data-track-index="4">EOF</div><div id="s03-ln-152" class="clip tline out green" data-start="227.42" data-duration="4.44" data-track-index="4">clusterrolebinding.rbac.authorization.k8s.io/node-autoapprove-certificate-rotation created</div></div></div>
+    <div id="s03-txt-153" class="clip line" data-start="221.54" data-duration="10.32" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-153-in">Teesri: <b>node-autoapprove-certificate-rotation</b> — renewal auto-approve, group system:nodes (bootstrappers nahi)</div></div>
+    <div id="s03-txt-154" class="clip line" data-start="231.86" data-duration="10.26" data-track-index="3" style="left:80px; top:170px; width:1760px; font-size:28px;"><div id="s03-txt-154-in">In mein se koi bhi kubelet ko Pods banane ya Secrets parhne ki permission <b>nahi deti</b> — sirf CSR banana aur apna cert renew karna. Yehi <b>least privilege</b> hai.</div></div>
+    <div id="s03-txt-155" class="clip line green" data-start="242.12" data-duration="10.6467" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:30px;"><div id="s03-txt-155-in">Control plane <b>tayyar</b> hai. Ab worker ki baari hai — wahan sirf ek cheez haath se copy karni hai, baaki sab bootstrap se milta hai.</div></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#s03-header-1", "#s03-header-1-in", 0);
+    fadeIn("#s03-panel-2", null, 13.04);
+    fadeIn("#s03-txt-3", "#s03-txt-3-in", 13.04);
+    fadeIn("#s03-txt-4", "#s03-txt-4-in", 16.04);
+    fadeIn("#s03-txt-5", "#s03-txt-5-in", 20.34);
+    fadeIn("#s03-txt-6", "#s03-txt-6-in", 24.7);
+    lineFade("#s03-ln-9", 31.62);
+    typeLine("#s03-ln-9-t", "#s03-ln-9-c", 24, 31.62);
+    lineFade("#s03-ln-11", 37.4);
+    typeLine("#s03-ln-11-t", "#s03-ln-11-c", 60, 37.4);
+    lineFade("#s03-ln-13", 41.58);
+    tl.fromTo("#s03-ln-13-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 6.4667, ease: "steps(97)" }, 41.58);
+    lineFade("#s03-ln-14", 48.0467);
+    typeLine("#s03-ln-14-t", "#s03-ln-14-c", 52, 48.0467);
+    lineFade("#s03-ln-16", 46.16);
+    tl.fromTo("#s03-ln-16-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 6.3333, ease: "steps(95)" }, 46.16);
+    lineFade("#s03-ln-17", 52.4933);
+    typeLine("#s03-ln-17-t", "#s03-ln-17-c", 30, 52.4933);
+    lineFade("#s03-ln-18", 48.12);
+    lineFade("#s03-ln-19", 48.12);
+    fadeIn("#s03-term-7", null, 31.62);
+    fadeIn("#s03-txt-20", "#s03-txt-20-in", 49.98);
+    fadeIn("#s03-pathbar-21", "#s03-pathbar-21-in", 54.8);
+    fadeIn("#s03-codeblock-22", null, 54.8);
+    fadeIn("#s03-cl-23", "#s03-cl-23-in", 54.8);
+    fadeIn("#s03-cl-24", "#s03-cl-24-in", 54.8);
+    fadeIn("#s03-cl-25", "#s03-cl-25-in", 54.8);
+    fadeIn("#s03-cl-26", "#s03-cl-26-in", 54.8);
+    fadeIn("#s03-cl-27", "#s03-cl-27-in", 54.8);
+    fadeIn("#s03-cl-28", "#s03-cl-28-in", 54.8);
+    fadeIn("#s03-cl-29", "#s03-cl-29-in", 61.53);
+    fadeIn("#s03-cl-30", "#s03-cl-30-in", 61.53);
+    fadeIn("#s03-cl-31", "#s03-cl-31-in", 54.8);
+    fadeIn("#s03-cl-32", "#s03-cl-32-in", 61.53);
+    fadeIn("#s03-cl-33", "#s03-cl-33-in", 81.38);
+    fadeIn("#s03-cl-34", "#s03-cl-34-in", 81.38);
+    fadeIn("#s03-cl-35", "#s03-cl-35-in", 81.38);
+    fadeIn("#s03-cl-36", "#s03-cl-36-in", 81.38);
+    fadeIn("#s03-cl-37", "#s03-cl-37-in", 83.58);
+    fadeIn("#s03-cl-38", "#s03-cl-38-in", 83.58);
+    fadeIn("#s03-cl-39", "#s03-cl-39-in", 83.58);
+    fadeIn("#s03-cl-40", "#s03-cl-40-in", 83.58);
+    fadeIn("#s03-cl-41", "#s03-cl-41-in", 88.14);
+    fadeIn("#s03-cl-42", "#s03-cl-42-in", 88.14);
+    fadeIn("#s03-cl-43", "#s03-cl-43-in", 88.14);
+    fadeIn("#s03-cl-44", "#s03-cl-44-in", 88.14);
+    fadeIn("#s03-cl-45", "#s03-cl-45-in", 88.14);
+    fadeIn("#s03-cl-46", "#s03-cl-46-in", 88.14);
+    fadeIn("#s03-hl-47", null, 63.78);
+    fadeIn("#s03-cl-48", "#s03-cl-48-in", 63.78);
+    fadeIn("#s03-hl-49", null, 66.6);
+    fadeIn("#s03-cl-50", "#s03-cl-50-in", 66.6);
+    fadeIn("#s03-hl-51", null, 69.36);
+    fadeIn("#s03-cl-52", "#s03-cl-52-in", 69.36);
+    fadeIn("#s03-cl-53", "#s03-cl-53-in", 54.8);
+    fadeIn("#s03-cl-54", "#s03-cl-54-in", 88.14);
+    fadeIn("#s03-cl-55", "#s03-cl-55-in", 54.8);
+    fadeIn("#s03-cl-56", "#s03-cl-56-in", 88.14);
+    fadeIn("#s03-cl-57", "#s03-cl-57-in", 88.14);
+    fadeIn("#s03-cl-58", "#s03-cl-58-in", 54.8);
+    fadeIn("#s03-cl-59", "#s03-cl-59-in", 88.14);
+    fadeIn("#s03-cl-60", "#s03-cl-60-in", 88.14);
+    fadeIn("#s03-txt-61", "#s03-txt-61-in", 72.78);
+    lineFade("#s03-ty-62", 73.78);
+    typeLine("#s03-ty-62-t", "#s03-ty-62-c", 73, 73.78);
+    fadeIn("#s03-txt-63", "#s03-txt-63-in", 80);
+    lineFade("#s03-ln-66", 93.06);
+    typeLine("#s03-ln-66-t", "#s03-ln-66-c", 30, 93.06);
+    lineFade("#s03-ln-68", 95.34);
+    typeLine("#s03-ln-68-t", "#s03-ln-68-c", 39, 95.34);
+    lineFade("#s03-ln-69", 97.64);
+    lineFade("#s03-ln-71", 97.96);
+    typeLine("#s03-ln-71-t", "#s03-ln-71-c", 22, 97.96);
+    lineFade("#s03-ln-72", 102.68);
+    lineFade("#s03-ln-73", 102.68);
+    fadeIn("#s03-term-64", null, 93.06);
+    fadeIn("#s03-txt-74", "#s03-txt-74-in", 103.98);
+    fadeIn("#s03-txt-75", "#s03-txt-75-in", 106.54);
+    fadeIn("#s03-panel-76", null, 119.18);
+    fadeIn("#s03-txt-77", "#s03-txt-77-in", 119.18);
+    fadeIn("#s03-txt-78", "#s03-txt-78-in", 126.98);
+    fadeIn("#s03-txt-79", "#s03-txt-79-in", 131.6);
+    fadeIn("#s03-txt-80", "#s03-txt-80-in", 138.24);
+    fadeIn("#s03-panel-81", null, 142.68);
+    fadeIn("#s03-txt-82", "#s03-txt-82-in", 142.68);
+    fadeIn("#s03-txt-83", "#s03-txt-83-in", 142.68);
+    lineFade("#s03-ln-86", 143);
+    typeLine("#s03-ln-86-t", "#s03-ln-86-c", 26, 143);
+    lineFade("#s03-ln-87", 147.87);
+    lineFade("#s03-ln-88", 147.87);
+    lineFade("#s03-ln-89", 147.87);
+    lineFade("#s03-ln-90", 147.87);
+    lineFade("#s03-ln-91", 147.87);
+    lineFade("#s03-ln-92", 147.87);
+    lineFade("#s03-ln-93", 147.87);
+    lineFade("#s03-ln-94", 147.87);
+    lineFade("#s03-ln-95", 147.87);
+    lineFade("#s03-ln-96", 147.87);
+    lineFade("#s03-ln-97", 147.87);
+    lineFade("#s03-ln-98", 151.31);
+    lineFade("#s03-ln-99", 151.99);
+    fadeIn("#s03-term-84", null, 147.87);
+    fadeIn("#s03-txt-100", "#s03-txt-100-in", 152.87);
+    fadeIn("#s03-panel-101", null, 161.14);
+    fadeIn("#s03-txt-102", "#s03-txt-102-in", 161.14);
+    fadeIn("#s03-txt-103", "#s03-txt-103-in", 161.14);
+    fadeIn("#s03-txt-104", "#s03-txt-104-in", 171.46);
+    fadeIn("#s03-panel-105", null, 188.98);
+    fadeIn("#s03-txt-106", "#s03-txt-106-in", 188.98);
+    fadeIn("#s03-txt-107", "#s03-txt-107-in", 191.42);
+    fadeIn("#s03-txt-108", "#s03-txt-108-in", 195.44);
+    lineFade("#s03-ln-111", 205.66);
+    typeLine("#s03-ln-111-t", "#s03-ln-111-c", 26, 205.66);
+    lineFade("#s03-ln-112", 207.54);
+    lineFade("#s03-ln-113", 207.54);
+    lineFade("#s03-ln-114", 207.54);
+    lineFade("#s03-ln-115", 207.54);
+    lineFade("#s03-ln-116", 207.54);
+    lineFade("#s03-ln-117", 207.54);
+    lineFade("#s03-ln-118", 207.54);
+    lineFade("#s03-ln-119", 207.54);
+    lineFade("#s03-ln-120", 207.54);
+    lineFade("#s03-ln-121", 211.68);
+    lineFade("#s03-ln-122", 212.06);
+    fadeIn("#s03-term-109", null, 204.9);
+    fadeIn("#s03-txt-123", "#s03-txt-123-in", 207.54);
+    lineFade("#s03-ln-126", 214.9);
+    typeLine("#s03-ln-126-t", "#s03-ln-126-c", 26, 214.9);
+    lineFade("#s03-ln-127", 214.9);
+    lineFade("#s03-ln-128", 214.9);
+    lineFade("#s03-ln-129", 214.9);
+    lineFade("#s03-ln-130", 214.9);
+    lineFade("#s03-ln-131", 214.9);
+    lineFade("#s03-ln-132", 214.9);
+    lineFade("#s03-ln-133", 214.9);
+    lineFade("#s03-ln-134", 214.9);
+    lineFade("#s03-ln-135", 214.9);
+    lineFade("#s03-ln-136", 218.78);
+    lineFade("#s03-ln-137", 219.18);
+    fadeIn("#s03-term-124", null, 213.54);
+    fadeIn("#s03-txt-138", "#s03-txt-138-in", 214.9);
+    lineFade("#s03-ln-141", 221.54);
+    typeLine("#s03-ln-141-t", "#s03-ln-141-c", 26, 221.54);
+    lineFade("#s03-ln-142", 221.54);
+    lineFade("#s03-ln-143", 221.54);
+    lineFade("#s03-ln-144", 221.54);
+    lineFade("#s03-ln-145", 221.54);
+    lineFade("#s03-ln-146", 221.54);
+    lineFade("#s03-ln-147", 221.54);
+    lineFade("#s03-ln-148", 221.54);
+    lineFade("#s03-ln-149", 221.54);
+    lineFade("#s03-ln-150", 221.54);
+    lineFade("#s03-ln-151", 227.28);
+    lineFade("#s03-ln-152", 227.42);
+    fadeIn("#s03-term-139", null, 220.68);
+    fadeIn("#s03-txt-153", "#s03-txt-153-in", 221.54);
+    fadeIn("#s03-txt-154", "#s03-txt-154-in", 231.86);
+    fadeIn("#s03-txt-155", "#s03-txt-155-in", 242.12);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg03"] = tl;
+  </script>
+</template>
