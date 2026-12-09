@@ -1,0 +1,4 @@
+# sudo systemctl daemon-reload
+sudo systemctl enable --now etcd
+Created symlink /etc/systemd/system/multi-user.target.wants/etcd.service → /etc/systemd/system/etcd.service.
+# exit code: 0
