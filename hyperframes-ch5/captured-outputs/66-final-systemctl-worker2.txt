@@ -1,0 +1,5 @@
+# sudo systemctl is-active kubelet flanneld kube-proxy
+active
+active
+active
+# exit code: 0
