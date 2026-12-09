@@ -1,0 +1,19 @@
+# kubectl get pods -l app=nginx
+kubectl get pods -l app=nginx -o wide
+kubectl describe pod -l app=nginx 2>&1 | grep -A3 -i "events:" | head -20
+NAME                     READY   STATUS    RESTARTS   AGE
+nginx-86b74b6649-lmd9n   0/1     Pending   0          17s
+nginx-86b74b6649-pjpqt   0/1     Pending   0          17s
+NAME                     READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+nginx-86b74b6649-lmd9n   0/1     Pending   0          17s   <none>   <none>   <none>           <none>
+nginx-86b74b6649-pjpqt   0/1     Pending   0          17s   <none>   <none>   <none>           <none>
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  17s   default-scheduler  0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/unreachable: }. no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+--
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  17s   default-scheduler  0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/unreachable: }. no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+# exit code: 0
