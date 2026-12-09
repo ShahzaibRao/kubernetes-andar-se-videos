@@ -1,0 +1,286 @@
+<template>
+  <style>
+    /* Chapter 4 Segment 02 — "Trust problem: pehli mulaqat" (89.9667s = 2699 frames @30fps; voice 89.448s).
+       Word-sync: word-times/seg02.json primary. Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running/ADDED only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px rise.
+       NO artificial audio cuts (PAUSE RULE 2026-12-07): typing rides Rao's
+       natural pauses; word-times unshifted. Every reveal gets a ding (27). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel.orange { border-color: #f59e0b; }
+    .panel.green { border-color: #22c55e; }
+    .panel.red { border-color: #ef4444; }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.red { border-color: #ef4444; color: #ef4444; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .codeline.added { color: #22c55e; font-weight: 800; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.green { color: #22c55e; font-weight: 800; }
+    .tline.out.hl { color: #f59e0b; font-weight: 800; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .hl.green {
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: inset 4px 0 0 #22c55e;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .big {
+      color: #e5e5f0;
+      font-size: 60px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .big small {
+      display: block;
+      font-size: 28px;
+      font-weight: 600;
+      color: #8b98a5;
+      margin-top: 14px;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 64px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+  </style>
+  <div id="root" data-composition-id="seg02" data-width="1920" data-height="1080">
+    <div id="s02-header-1" class="clip header" data-start="0.66" data-duration="89.3067" data-track-index="1" style=""><div id="s02-header-1-in"><div class="kicker">CHAPTER 4 • CLUSTER</div><div class="title">Trust problem: pehli mulaqat</div></div></div>
+    <div id="s02-panel-2" class="clip panel" data-start="2.12" data-duration="87.8467" data-track-index="2" style="left:560px; top:620px; width:800px; height:220px;"></div>
+    <div id="s02-txt-3" class="clip ylabel" data-start="2.12" data-duration="87.8467" data-track-index="3" style="left:590px; top:650px; width:740px;"><div id="s02-txt-3-in">WORKER</div></div>
+    <div id="s02-txt-4" class="clip stitle" data-start="2.12" data-duration="87.8467" data-track-index="3" style="left:590px; top:700px; width:740px; font-size:28px;"><div id="s02-txt-4-in">neeche — kubelet, Pod chala sakta hai</div></div>
+    <div id="s02-txt-5" class="clip line muted" data-start="2.12" data-duration="87.8467" data-track-index="3" style="left:590px; top:750px; width:740px; font-size:24px;"><div id="s02-txt-5-in">worker-1 &bull; ip-172-31-39-226</div></div>
+    <div id="s02-panel-6" class="clip panel" data-start="3.1" data-duration="86.8667" data-track-index="2" style="left:560px; top:220px; width:800px; height:220px;"></div>
+    <div id="s02-txt-7" class="clip ylabel" data-start="3.1" data-duration="86.8667" data-track-index="3" style="left:590px; top:250px; width:740px;"><div id="s02-txt-7-in">CONTROL PLANE</div></div>
+    <div id="s02-txt-8" class="clip stitle" data-start="3.1" data-duration="86.8667" data-track-index="3" style="left:590px; top:300px; width:740px; font-size:28px;"><div id="s02-txt-8-in">upar — apiserver, decide karta hai</div></div>
+    <div id="s02-txt-9" class="clip line muted" data-start="3.1" data-duration="86.8667" data-track-index="3" style="left:590px; top:350px; width:740px; font-size:24px;"><div id="s02-txt-9-in">control plane &bull; 172.31.39.12</div></div>
+    <div id="s02-txt-10" class="clip big" data-start="5.5" data-duration="44.16" data-track-index="3" style="left:880px; top:460px; width:160px;"><div id="s02-txt-10-in">?</div></div>
+    <div id="s02-txt-11" class="clip line" data-start="12.26" data-duration="49.82" data-track-index="3" style="left:80px; top:880px; width:1760px; font-size:30px;"><div id="s02-txt-11-in">Pehla sawaal: worker aur control plane ek doosre par <b>bharosa</b> kaise karein?</div></div>
+    <div id="s02-txt-12" class="clip line muted" data-start="25.22" data-duration="16.72" data-track-index="3" style="left:80px; top:180px; width:1760px; font-size:26px;"><div id="s02-txt-12-in">Control-plane components ke certs <b>haath se</b> bane hue hain — usi machine par rakhe hain</div></div>
+    <div id="s02-txt-13" class="clip line" data-start="31.2" data-duration="38.04" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s02-txt-13-in">Seekhne ke liye theek hai — lekin <b>scale nahi karta</b></div></div>
+    <div id="s02-panel-14" class="clip panel orange" data-start="35.52" data-duration="47" data-track-index="2" style="left:80px; top:990px; width:1760px; height:70px;"></div>
+    <div id="s02-txt-15" class="clip line" data-start="35.52" data-duration="47" data-track-index="3" style="left:110px; top:1008px; width:1700px; font-size:28px;"><div id="s02-txt-15-in">100 nodes hon to kya har ek ka cert <b>haath se</b> banate hain?</div></div>
+    <div id="s02-txt-16" class="clip line" data-start="41.94" data-duration="55.94" data-track-index="3" style="left:80px; top:180px; width:1760px; font-size:28px;"><div id="s02-txt-16-in">Hal: <b>TLS bootstrapping</b> — khud ko pehchan dilwana, bina pehle se pehchan ke</div></div>
+    <div id="s02-txt-17" class="clip chip orange" data-start="49.66" data-duration="40.3067" data-track-index="3" style="left:140px; top:480px; width:260px; height:56px;"><div id="s02-txt-17-in">TOKEN</div></div>
+    <div id="s02-txt-18" class="clip arrow" data-start="53.38" data-duration="36.5867" data-track-index="3" style="left:420px; top:480px; width:80px;"><div id="s02-txt-18-in">&rarr;</div></div>
+    <div id="s02-txt-19" class="clip chip" data-start="53.38" data-duration="36.5867" data-track-index="3" style="left:520px; top:480px; width:260px; height:56px;"><div id="s02-txt-19-in">CSR</div></div>
+    <div id="s02-txt-20" class="clip arrow" data-start="56.5" data-duration="33.4667" data-track-index="3" style="left:800px; top:480px; width:80px;"><div id="s02-txt-20-in">&rarr;</div></div>
+    <div id="s02-txt-21" class="clip chip green" data-start="56.5" data-duration="33.4667" data-track-index="3" style="left:900px; top:480px; width:380px; height:56px;"><div id="s02-txt-21-in">APPROVE + ISSUE</div></div>
+    <div id="s02-txt-22" class="clip arrow" data-start="59.24" data-duration="30.7267" data-track-index="3" style="left:1300px; top:480px; width:80px;"><div id="s02-txt-22-in">&rarr;</div></div>
+    <div id="s02-txt-23" class="clip chip green" data-start="59.24" data-duration="30.7267" data-track-index="3" style="left:1400px; top:480px; width:260px; height:56px;"><div id="s02-txt-23-in">CERT</div></div>
+    <div id="s02-txt-24" class="clip line muted" data-start="49.66" data-duration="40.3067" data-track-index="3" style="left:80px; top:560px; width:1760px; font-size:26px;"><div id="s02-txt-24-in">Kubelet temporary, low-privilege <b>token</b> se proper client certificate maangta hai</div></div>
+    <div id="s02-txt-25" class="clip line green" data-start="62.08" data-duration="27.8867" data-track-index="3" style="left:80px; top:880px; width:1760px; font-size:30px;"><div id="s02-txt-25-in">Pehli mulaqat <b>token</b> se hoti hai — baaki saari baat <b>certificate</b> se</div></div>
+    <div id="s02-txt-26" class="clip line" data-start="69.24" data-duration="20.7267" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s02-txt-26-in">Yehi mechanism <b>kubeadm</b> bhi use karta hai — token dete hain, baaki cluster khud kar leta hai</div></div>
+    <div id="s02-txt-27" class="clip line" data-start="82.52" data-duration="7.4467" data-track-index="3" style="left:80px; top:1000px; width:1760px; font-size:28px;"><div id="s02-txt-27-in">Aaj ka flow: pehle <b>control plane tayyar</b> karte hain, phir <b>worker ko join</b> karte hain</div></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#s02-header-1", "#s02-header-1-in", 0.66);
+    fadeIn("#s02-panel-2", null, 2.12);
+    fadeIn("#s02-txt-3", "#s02-txt-3-in", 2.12);
+    fadeIn("#s02-txt-4", "#s02-txt-4-in", 2.12);
+    fadeIn("#s02-txt-5", "#s02-txt-5-in", 2.12);
+    fadeIn("#s02-panel-6", null, 3.1);
+    fadeIn("#s02-txt-7", "#s02-txt-7-in", 3.1);
+    fadeIn("#s02-txt-8", "#s02-txt-8-in", 3.1);
+    fadeIn("#s02-txt-9", "#s02-txt-9-in", 3.1);
+    fadeIn("#s02-txt-10", "#s02-txt-10-in", 5.5);
+    fadeIn("#s02-txt-11", "#s02-txt-11-in", 12.26);
+    fadeIn("#s02-txt-12", "#s02-txt-12-in", 25.22);
+    fadeIn("#s02-txt-13", "#s02-txt-13-in", 31.2);
+    fadeIn("#s02-panel-14", null, 35.52);
+    fadeIn("#s02-txt-15", "#s02-txt-15-in", 35.52);
+    fadeIn("#s02-txt-16", "#s02-txt-16-in", 41.94);
+    fadeIn("#s02-txt-17", "#s02-txt-17-in", 49.66);
+    fadeIn("#s02-txt-18", "#s02-txt-18-in", 53.38);
+    fadeIn("#s02-txt-19", "#s02-txt-19-in", 53.38);
+    fadeIn("#s02-txt-20", "#s02-txt-20-in", 56.5);
+    fadeIn("#s02-txt-21", "#s02-txt-21-in", 56.5);
+    fadeIn("#s02-txt-22", "#s02-txt-22-in", 59.24);
+    fadeIn("#s02-txt-23", "#s02-txt-23-in", 59.24);
+    fadeIn("#s02-txt-24", "#s02-txt-24-in", 49.66);
+    fadeIn("#s02-txt-25", "#s02-txt-25-in", 62.08);
+    fadeIn("#s02-txt-26", "#s02-txt-26-in", 69.24);
+    fadeIn("#s02-txt-27", "#s02-txt-27-in", 82.52);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg02"] = tl;
+  </script>
+</template>
