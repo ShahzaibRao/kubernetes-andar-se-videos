@@ -1,0 +1,5 @@
+# sudo mkdir -p /etc/etcd/pki
+cd /etc/etcd/pki
+pwd
+/etc/etcd/pki
+# exit code: 0
