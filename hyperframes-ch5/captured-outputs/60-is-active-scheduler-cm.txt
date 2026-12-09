@@ -1,0 +1,4 @@
+# sudo systemctl is-active kube-scheduler kube-controller-manager
+active
+active
+# exit code: 0
