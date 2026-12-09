@@ -1,0 +1,7 @@
+# kubectl get nodes
+kubectl get nodes -o wide
+NAME        STATUS     ROLES    AGE     VERSION
+worker-01   NotReady   <none>   8m30s   
+NAME        STATUS     ROLES    AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE    KERNEL-VERSION   CONTAINER-RUNTIME
+worker-01   NotReady   <none>   8m30s             <none>        <none>        <unknown>   <unknown>        <unknown>
+# exit code: 0
