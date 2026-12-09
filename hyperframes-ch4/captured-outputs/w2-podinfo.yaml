@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: podinfo
+spec:
+  hostNetwork: true
+  containers:
+    - name: podinfo
+      image: ghcr.io/stefanprodan/podinfo:latest
+      ports:
+        - containerPort: 9898
