@@ -1,0 +1,29 @@
+# cat <<EOF | tee -a $HOME/.bashrc $HOME/.profile
+
+export ETCDCTL_CACERT=/etc/etcd/pki/ca.crt
+export ETCDCTL_CERT=/etc/etcd/pki/client.crt
+export ETCDCTL_KEY=/etc/etcd/pki/client.key
+export ETCDCTL_ENDPOINTS=https://127.0.0.1:2379
+EOF
+tail -6 $HOME/.bashrc
+echo ---
+tail -6 $HOME/.profile
+
+export ETCDCTL_CACERT=/etc/etcd/pki/ca.crt
+export ETCDCTL_CERT=/etc/etcd/pki/client.crt
+export ETCDCTL_KEY=/etc/etcd/pki/client.key
+export ETCDCTL_ENDPOINTS=https://127.0.0.1:2379
+fi
+
+export ETCDCTL_CACERT=/etc/etcd/pki/ca.crt
+export ETCDCTL_CERT=/etc/etcd/pki/client.crt
+export ETCDCTL_KEY=/etc/etcd/pki/client.key
+export ETCDCTL_ENDPOINTS=https://127.0.0.1:2379
+---
+fi
+
+export ETCDCTL_CACERT=/etc/etcd/pki/ca.crt
+export ETCDCTL_CERT=/etc/etcd/pki/client.crt
+export ETCDCTL_KEY=/etc/etcd/pki/client.key
+export ETCDCTL_ENDPOINTS=https://127.0.0.1:2379
+# exit code: 0
