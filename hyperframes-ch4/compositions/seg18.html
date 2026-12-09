@@ -1,0 +1,271 @@
+<template>
+  <style>
+    /* seg18 — Chapter 4 Segment 18 (105.5s = 3165 frames @30fps; voice 105.000s).
+       SCRIPT seg18 from seg17.wav + seg17.json. Final state 176-179. No FAILs. Closing per script (audio tail garbled). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg18" data-width="1920" data-height="1080">
+    <div id="seg18-e1" class="clip header" data-start="0.5000" data-duration="10.0000" data-track-index="1" style=""><div id="seg18-e1-in"><div class="kicker">CHAPTER 4 &bull; CLUSTER</div><div class="title">Kya nahi kiya, aur Phase 2</div></div></div>
+    <div id="seg18-e2" class="clip panel" data-start="1.0600" data-duration="18.9000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg18-e2-in"></div></div>
+    <div id="seg18-e3" class="clip pill green" data-start="1.0600" data-duration="18.9000" data-track-index="3" style="left:110px; top:200px; width:420px; height:56px; font-size:26px;"><div id="seg18-e3-in">Phase 1 &mdash; COMPLETE</div></div>
+    <div id="seg18-e4" class="clip line" data-start="3.0000" data-duration="17.0000" data-track-index="3" style="left:110px; top:280px; width:1500px; height:34px;"><div id="seg18-e4-in">Cluster khara hai, network chal raha hai, <b>naam se bhi</b> chalta hai</div></div>
+    <div id="seg18-e5" class="clip line mono" data-start="5.0000" data-duration="15.0000" data-track-index="3" style="left:110px; top:340px; width:1680px; height:34px;"><div id="seg18-e5-in">2 nodes <b>Ready</b> &mdash; v1.34.0 &nbsp;|&nbsp; podinfo Deployment <b>3/3</b> &nbsp;|&nbsp; Service ClusterIP <b>10.96.238.75</b></div></div>
+    <div id="seg18-e6" class="clip line" data-start="7.0000" data-duration="13.0000" data-track-index="3" style="left:110px; top:400px; width:1500px; height:34px;"><div id="seg18-e6-in">etcd, apiserver, scheduler, controller-manager, coredns &mdash; active</div></div>
+    <div id="seg18-e7" class="clip line" data-start="9.0000" data-duration="11.0000" data-track-index="3" style="left:110px; top:460px; width:1500px; height:34px;"><div id="seg18-e7-in">kubelet, flanneld, kube-proxy &mdash; active, dono workers</div></div>
+    <div id="seg18-e8" class="clip panel" data-start="12.0000" data-duration="16.0000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg18-e8-in"></div></div>
+    <div id="seg18-e9" class="clip stitle" data-start="12.0000" data-duration="16.0000" data-track-index="3" style="left:110px; top:172px; width:1400px; height:34px;"><div id="seg18-e9-in">Ab imandari se ek baat &mdash; <b>kya nahi kiya</b></div></div>
+    <div id="seg18-e10" class="clip pill red" data-start="14.0000" data-duration="14.0000" data-track-index="3" style="left:110px; top:250px; width:360px; height:56px; font-size:26px;"><div id="seg18-e10-in">HA control plane</div></div>
+    <div id="seg18-e11" class="clip pill red" data-start="16.0000" data-duration="12.0000" data-track-index="3" style="left:500px; top:250px; width:220px; height:56px; font-size:26px;"><div id="seg18-e11-in">Backups</div></div>
+    <div id="seg18-e12" class="clip pill red" data-start="18.0000" data-duration="10.0000" data-track-index="3" style="left:750px; top:250px; width:360px; height:56px; font-size:26px;"><div id="seg18-e12-in">Tighter security</div></div>
+    <div id="seg18-e13" class="clip pill red" data-start="20.0000" data-duration="8.0000" data-track-index="3" style="left:1140px; top:250px; width:280px; height:56px; font-size:26px;"><div id="seg18-e13-in">Monitoring</div></div>
+    <div id="seg18-e14" class="clip line" data-start="22.0000" data-duration="6.0000" data-track-index="3" style="left:110px; top:340px; width:1600px; height:34px;"><div id="seg18-e14-in">Ye deliberate hai &mdash; Phase 1 ka maqsad <b>foundation</b> tha, production nahi</div></div>
+    <div id="seg18-e15" class="clip panel" data-start="28.0000" data-duration="17.0000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg18-e15-in"></div></div>
+    <div id="seg18-e16" class="clip stitle" data-start="28.0000" data-duration="17.0000" data-track-index="3" style="left:110px; top:172px; width:1400px; height:34px;"><div id="seg18-e16-in">Phase 2 mein &mdash; production ki taraf</div></div>
+    <div id="seg18-e17" class="clip line" data-start="30.0000" data-duration="15.0000" data-track-index="3" style="left:110px; top:250px; width:1400px; height:34px;"><div id="seg18-e17-in">Multiple etcd, multiple master, multiple worker</div></div>
+    <div id="seg18-e18" class="clip line" data-start="34.0000" data-duration="11.0000" data-track-index="3" style="left:110px; top:310px; width:1200px; height:34px;"><div id="seg18-e18-in">kubeadm se, k3s se, aur <b>cloud</b> par</div></div>
+    <div id="seg18-e19" class="clip line" data-start="38.0000" data-duration="7.0000" data-track-index="3" style="left:110px; top:370px; width:1600px; height:34px;"><div id="seg18-e19-in">HA, backup, security &mdash; har lesson mein <b>flaw dikha kar us ka fix</b></div></div>
+    <div id="seg18-e20" class="clip panel" data-start="44.9400" data-duration="29.6000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:620px;"><div id="seg18-e20-in"></div></div>
+    <div id="seg18-e21" class="clip stitle" data-start="44.9400" data-duration="29.6000" data-track-index="3" style="left:110px; top:172px; width:1000px; height:34px;"><div id="seg18-e21-in">Homework</div></div>
+    <div id="seg18-e22" class="clip line" data-start="46.5000" data-duration="28.0000" data-track-index="3" style="left:110px; top:250px; width:1650px; height:34px;"><div id="seg18-e22-in"><b>1.</b> &nbsp;Cluster dobara banao &mdash; is baar memory se ya apni automation se</div></div>
+    <div id="seg18-e23" class="clip line" data-start="51.0000" data-duration="23.5000" data-track-index="3" style="left:110px; top:310px; width:1650px; height:34px;"><div id="seg18-e23-in"><b>2.</b> &nbsp;Manual setup ko kubeadm se compare karo &mdash; woh hamare liye kya generate karta hai</div></div>
+    <div id="seg18-e24" class="clip line" data-start="60.2000" data-duration="14.3000" data-track-index="3" style="left:110px; top:370px; width:1650px; height:34px;"><div id="seg18-e24-in"><b>3.</b> &nbsp;Ek subsystem replace karo &mdash; Flannel / kube-proxy ki jagah Cilium try karo</div></div>
+    <div id="seg18-e25" class="clip line" data-start="67.4000" data-duration="7.1000" data-track-index="3" style="left:110px; top:430px; width:1650px; height:34px;"><div id="seg18-e25-in"><b>4.</b> &nbsp;Production cheezein add karo &mdash; HA control plane, backups, tighter security, monitoring</div></div>
+    <div id="seg18-e26" class="clip panel" data-start="75.8600" data-duration="28.8000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:620px;"><div id="seg18-e26-in"></div></div>
+    <div id="seg18-e27" class="clip stitle" data-start="75.8600" data-duration="28.8000" data-track-index="3" style="left:110px; top:172px; width:1400px; height:34px;"><div id="seg18-e27-in">Aakhri exercise &mdash; video mein karte hain</div></div>
+    <div id="seg18-e28" class="clip line" data-start="77.5000" data-duration="27.1000" data-track-index="3" style="left:110px; top:250px; width:1650px; height:34px;"><div id="seg18-e28-in">Ek ek component <b>band</b> karo &mdash; logs parhne se pehle symptom predict karo</div></div>
+    <div id="seg18-e29" class="clip line" data-start="85.0000" data-duration="19.6000" data-track-index="3" style="left:110px; top:310px; width:1500px; height:34px;"><div id="seg18-e29-in">Har flag ya config file yaad rakhne ki zaroorat nahi hai</div></div>
+    <div id="seg18-e30" class="clip line" data-start="90.0000" data-duration="14.6000" data-track-index="3" style="left:110px; top:370px; width:1650px; height:34px;"><div id="seg18-e30-in">Zaroori ye hai &mdash; har component <b>kis cheez ka zimmedar</b> hai, kis par dependent hai</div></div>
+    <div id="seg18-e31" class="clip line" data-start="96.0000" data-duration="8.6000" data-track-index="3" style="left:110px; top:430px; width:1400px; height:34px;"><div id="seg18-e31-in">Us ke gayab hone par failure <b>kaisa dikhta</b> hai</div></div>
+    <div id="seg18-e32" class="clip line green" data-start="100.0000" data-duration="5.0000" data-track-index="3" style="left:80px; top:700px; width:1200px; height:34px;"><div id="seg18-e32-in">Milte hain Phase 2 mein. <b>Allah Hafiz.</b></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg18-e1", "#seg18-e1-in", 0.5000);
+    fadeIn("#seg18-e2", "#seg18-e2-in", 1.0600);
+    fadeIn("#seg18-e3", "#seg18-e3-in", 1.0600);
+    fadeIn("#seg18-e4", "#seg18-e4-in", 3.0000);
+    fadeIn("#seg18-e5", "#seg18-e5-in", 5.0000);
+    fadeIn("#seg18-e6", "#seg18-e6-in", 7.0000);
+    fadeIn("#seg18-e7", "#seg18-e7-in", 9.0000);
+    fadeIn("#seg18-e8", "#seg18-e8-in", 12.0000);
+    fadeIn("#seg18-e9", "#seg18-e9-in", 12.0000);
+    fadeIn("#seg18-e10", "#seg18-e10-in", 14.0000);
+    fadeIn("#seg18-e11", "#seg18-e11-in", 16.0000);
+    fadeIn("#seg18-e12", "#seg18-e12-in", 18.0000);
+    fadeIn("#seg18-e13", "#seg18-e13-in", 20.0000);
+    fadeIn("#seg18-e14", "#seg18-e14-in", 22.0000);
+    fadeIn("#seg18-e15", "#seg18-e15-in", 28.0000);
+    fadeIn("#seg18-e16", "#seg18-e16-in", 28.0000);
+    fadeIn("#seg18-e17", "#seg18-e17-in", 30.0000);
+    fadeIn("#seg18-e18", "#seg18-e18-in", 34.0000);
+    fadeIn("#seg18-e19", "#seg18-e19-in", 38.0000);
+    fadeIn("#seg18-e20", "#seg18-e20-in", 44.9400);
+    fadeIn("#seg18-e21", "#seg18-e21-in", 44.9400);
+    fadeIn("#seg18-e22", "#seg18-e22-in", 46.5000);
+    fadeIn("#seg18-e23", "#seg18-e23-in", 51.0000);
+    fadeIn("#seg18-e24", "#seg18-e24-in", 60.2000);
+    fadeIn("#seg18-e25", "#seg18-e25-in", 67.4000);
+    fadeIn("#seg18-e26", "#seg18-e26-in", 75.8600);
+    fadeIn("#seg18-e27", "#seg18-e27-in", 75.8600);
+    fadeIn("#seg18-e28", "#seg18-e28-in", 77.5000);
+    fadeIn("#seg18-e29", "#seg18-e29-in", 85.0000);
+    fadeIn("#seg18-e30", "#seg18-e30-in", 90.0000);
+    fadeIn("#seg18-e31", "#seg18-e31-in", 96.0000);
+    fadeIn("#seg18-e32", "#seg18-e32-in", 100.0000);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg18"] = tl;
+  </script>
+</template>
