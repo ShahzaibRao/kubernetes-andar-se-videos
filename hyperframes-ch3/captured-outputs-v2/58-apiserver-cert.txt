@@ -1,0 +1,9 @@
+# cd /etc/kubernetes/pki
+sudo openssl genrsa -out apiserver.key 2048
+sudo openssl req -new -key apiserver.key -out apiserver.csr -config apiserver.cnf
+sudo openssl x509 -req -in apiserver.csr -out apiserver.crt \
+  -CA ca.crt -CAkey ca.key \
+  -days 365 -extfile apiserver.cnf -extensions req_ext
+Certificate request self-signature ok
+subject=CN = kube-apiserver
+# exit code: 0
