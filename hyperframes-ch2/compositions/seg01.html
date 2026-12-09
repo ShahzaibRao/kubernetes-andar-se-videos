@@ -1,0 +1,260 @@
+<template>
+  <style>
+    /* Scene 01 — Kahani shuru: ek app, ek node (41.2s).
+       Port of Remotion Scene01Story (Chapter02.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .question {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 280px;
+      text-align: center;
+      font-size: 46px;
+      font-weight: 800;
+    }
+    .question .cmd {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+    }
+    .question .q2 {
+      color: #e5e5f0;
+    }
+    .nodeframe {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 410px;
+      height: 420px;
+      border: 3px dashed #33414f;
+      border-radius: 24px;
+      background: rgba(28, 37, 48, 0.35);
+    }
+    .nodeframe .label {
+      position: absolute;
+      left: 28px;
+      top: -24px;
+      background: #0b0e13;
+      padding: 0 16px;
+      color: #a5b4fc;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 3px;
+    }
+    .cards {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 470px;
+      display: flex;
+      gap: 24px;
+    }
+    .card {
+      flex: 0 0 414px;
+      position: relative;
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card .name {
+      color: #e5e5f0;
+      font-size: 40px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .card .role {
+      color: #a5b4fc;
+      font-size: 26px;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .card .desc {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #8b98a5;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8b98a5;
+      display: inline-block;
+    }
+    .pill.green {
+      border-color: #22c55e;
+    }
+    .pill.green .dot {
+      background: #22c55e;
+    }
+    .pill.blue {
+      border-color: #7c8cff;
+    }
+    .pill.blue .dot {
+      background: #7c8cff;
+    }
+    .pill-pos {
+      position: absolute;
+      right: 140px;
+      top: 386px;
+    }
+    .watching {
+      position: absolute;
+      right: -12px;
+      top: -22px;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="seg01" data-width="1920" data-height="1080">
+    <div id="seg01-head" class="clip head" data-start="0" data-duration="41.2" data-track-index="1">
+      <div id="seg01-head-in">
+        <div class="kicker">CHAPTER 2 · WORKER NODE</div>
+        <div class="title">Kahani shuru — ek app, ek node</div>
+      </div>
+    </div>
+
+    <div id="seg01-question" class="clip question" data-start="1.533" data-duration="39.667" data-track-index="2">
+      <div id="seg01-question-in">
+        <span class="cmd">kubectl run nginx</span><span id="seg01-q2" class="q2"> — peeche kya hota hai?</span>
+      </div>
+    </div>
+
+    <div id="seg01-nodeframe" class="clip nodeframe" data-start="13.833" data-duration="27.367" data-track-index="3">
+      <div class="label">WORKER NODE</div>
+    </div>
+
+    <div id="seg01-pill-empty" class="clip pill-pos" data-start="13.833" data-duration="23.567" data-track-index="3">
+      <span class="pill"><span class="dot"></span>khaali — abhi kuch nahi chal raha</span>
+    </div>
+    <div id="seg01-pill-pod" class="clip pill-pos" data-start="37.4" data-duration="3.8" data-track-index="3">
+      <div id="seg01-pill-pod-in">
+        <span class="pill green"><span class="dot"></span>Pod ● chal raha hai</span>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div id="seg01-card-podinfo" class="clip card" data-start="12.433" data-duration="28.767" data-track-index="4">
+        <div id="seg01-card-podinfo-in">
+          <div class="name">podinfo</div>
+          <div class="role">hamari app</div>
+          <div class="desc">chhoti si app — khaali worker node par</div>
+        </div>
+      </div>
+      <div id="seg01-card-containerd" class="clip card" data-start="20.833" data-duration="20.367" data-track-index="4">
+        <div id="seg01-card-containerd-in">
+          <div class="name">containerd</div>
+          <div class="role">manager</div>
+          <div class="desc">decide karta hai — kya chalna hai</div>
+        </div>
+      </div>
+      <div id="seg01-card-runc" class="clip card" data-start="24.633" data-duration="16.567" data-track-index="4">
+        <div id="seg01-card-runc-in">
+          <div class="name">runc</div>
+          <div class="role">mazdoor</div>
+          <div class="desc">asal mein container banata hai</div>
+        </div>
+      </div>
+      <div id="seg01-card-kubelet" class="clip card" data-start="27.967" data-duration="13.233" data-track-index="4">
+        <div id="seg01-card-kubelet-in">
+          <div class="name">kubelet</div>
+          <div class="role">node agent</div>
+          <div class="desc">har waqt nazar rakhta hai</div>
+        </div>
+        <div id="seg01-watching" class="clip watching" data-start="31.333" data-duration="9.867" data-track-index="5">
+          <div id="seg01-watching-in">
+            <span class="pill blue"><span class="dot"></span>WATCHING</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="seg01-note" class="clip note" data-start="37.4" data-duration="3.8" data-track-index="6">
+      <div id="seg01-note-in">End mein hamare node par ek Pod chal raha hoga. Bina kisi API server ke.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg01-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg01-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Question line at frame 46 (1.533s); second half at frame 197 (6.567s)
+    tl.fromTo("#seg01-question", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 1.533);
+    tl.fromTo("#seg01-question-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 1.533);
+    tl.fromTo("#seg01-q2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 6.567);
+    // Cards: podinfo 373, containerd 625, runc 739, kubelet 839 (frames)
+    tl.fromTo("#seg01-card-podinfo", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 12.433);
+    tl.fromTo("#seg01-card-podinfo-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 12.433);
+    tl.fromTo("#seg01-card-containerd", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 20.833);
+    tl.fromTo("#seg01-card-containerd-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 20.833);
+    tl.fromTo("#seg01-card-runc", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 24.633);
+    tl.fromTo("#seg01-card-runc-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 24.633);
+    tl.fromTo("#seg01-card-kubelet", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 27.967);
+    tl.fromTo("#seg01-card-kubelet-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 27.967);
+    // WATCHING pill on kubelet at frame 940 (31.333s)
+    tl.fromTo("#seg01-watching", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 31.333);
+    tl.fromTo("#seg01-watching-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 31.333);
+    // Green Pod pill + note strip at frame 1122 (37.4s)
+    tl.fromTo("#seg01-pill-pod", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 37.4);
+    tl.fromTo("#seg01-pill-pod-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 37.4);
+    tl.fromTo("#seg01-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 37.4);
+    tl.fromTo("#seg01-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 37.4);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg01"] = tl;
+  </script>
+</template>
