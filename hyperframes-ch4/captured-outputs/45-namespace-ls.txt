@@ -1,0 +1,5 @@
+# sudo ctr namespace ls
+NAME    LABELS 
+default        
+k8s.io         
+# exit code: 0
