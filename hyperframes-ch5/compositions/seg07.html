@@ -1,0 +1,379 @@
+<template>
+  <style>
+    /* seg07 — Chapter 5 Segment 07 (181.2s = 5437 frames @30fps; voice 180.720s).
+       Captures 40-46. Word-times seg07.json (347w). Deviations: script says 'single-node cluster mein wahi machine hai' — real lab is 3-node; the test runs on worker-1 (ip-172-31-39-226), named on screen (CAPTURE-LOG D1). Script's NODE pick items[0] returns worker-2 (Ready); the real NotReady describe is probe 42b — video shows the items[0] miss AND uses 42b. Buzz @55.4 on the NotReady table reveal. journalctl -n 100 (capture 43, 102 lines): decisive tail 5 lines verbatim + note naming the full capture. Describe 42b: Conditions/Taints/Events blocks verbatim (full 70-line describe in capture 42b). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg07" data-width="1920" data-height="1080">
+    <div id="seg07-e1" class="clip header" data-start="0.0000" data-duration="8.0000" data-track-index="1" style=""><div id="seg07-e1-in"><div class="kicker">CHAPTER 5 &bull; CLUSTER</div><div class="title">Kubelet band: Node NotReady</div></div></div>
+    <div id="seg07-e2" class="clip line" data-start="0.0000" data-duration="3.5000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg07-e2-in">Ab doosra test &mdash; <b>kubelet</b></div></div>
+    <div id="seg07-e3" class="clip line small" data-start="3.5000" data-duration="6.6000" data-track-index="3" style="left:80px; top:250px; width:1760px; height:34px;"><div id="seg07-e3-in">Kubelet kya hai? Worker machine par woh <b>agent</b> jo Node ki khabar apiserver ko deta hai aur Pods ko chalata hai</div></div>
+    <div id="seg07-e4" class="clip line" data-start="10.0600" data-duration="5.3000" data-track-index="3" style="left:80px; top:300px; width:1600px; height:34px;"><div id="seg07-e4-in">Kubelet band karte hain, <b>worker-1</b> par &mdash; ip-172-31-39-226</div></div>
+    <div id="seg07-e5" class="clip line muted small" data-start="13.0000" data-duration="4.0000" data-track-index="3" style="left:80px; top:350px; width:1760px; height:34px; font-size:20px;"><div id="seg07-e5-in">Script kehta hai &ldquo;single-node cluster&rdquo; &mdash; asal lab 3-node hai; test <b>worker-1</b> par hota hai</div></div>
+    <div id="seg07-e6" class="clip line" data-start="15.3200" data-duration="6.4000" data-track-index="3" style="left:80px; top:400px; width:1400px; height:34px;"><div id="seg07-e6-in">Predict karte hain: Node <b>NotReady</b> ho jata hai</div></div>
+    <div id="seg07-e7" class="clip line small" data-start="21.7200" data-duration="10.9000" data-track-index="3" style="left:80px; top:450px; width:1760px; height:34px;"><div id="seg07-e7-in">Us Node ke Pods ki status update nahi aati, lekin <b>containers chalte rehte hain</b> &mdash; kubelet band hone se chalta hua container nahi marta</div></div>
+    <div id="seg07-term8" class="clip term" data-start="33.0000" data-duration="5.8000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg07-l9" class="clip tline cmd" data-start="33.0000" data-duration="5.8000" data-track-index="4"><span id="seg07-l9-t0" class="tw" style="--nch:29">$ sudo systemctl stop kubelet</span><span id="seg07-l9-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg07-e10" class="clip line small" data-start="38.8800" data-duration="8.0000" data-track-index="3" style="left:80px; top:560px; width:1760px; height:34px;"><div id="seg07-e10-in">Heartbeat kya hai? Kubelet har thori der mein apiserver ko batata hai &mdash; <b>main zinda hoon, mere Pods theek hain</b></div></div>
+    <div id="seg07-e11" class="clip line" data-start="46.8800" data-duration="6.0000" data-track-index="3" style="left:80px; top:610px; width:1500px; height:34px;"><div id="seg07-e11-in">Yehi heartbeat band ho to apiserver Node ko <b>NotReady</b> kar deta hai</div></div>
+    <div id="seg07-term12" class="clip term" data-start="48.0000" data-duration="11.7000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg07-l13" class="clip tline cmd" data-start="48.5000" data-duration="11.2000" data-track-index="4"><span id="seg07-l13-t0" class="tw" style="--nch:42">$ sleep 60   # heartbeat band hone ka wait</span><span id="seg07-l13-c" class="caret">&#9612;</span></div>
+<div id="seg07-l14" class="clip tline cmd" data-start="52.0000" data-duration="7.7000" data-track-index="4"><span id="seg07-l14-t0" class="tw" style="--nch:19">$ kubectl get nodes</span><span id="seg07-l14-c" class="caret">&#9612;</span></div>
+<div id="seg07-l15" class="clip tline out" data-start="55.4000" data-duration="4.3000" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; STATUS&nbsp;&nbsp;&nbsp;&nbsp; ROLES&nbsp;&nbsp;&nbsp;&nbsp;AGE&nbsp;&nbsp; VERSION</div>
+<div id="seg07-l16" class="clip tline out" data-start="55.4000" data-duration="4.3000" data-track-index="4">ip-172-31-34-27&nbsp;&nbsp;&nbsp;&nbsp;Ready&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp; 13h&nbsp;&nbsp; v1.34.0</div>
+<div id="seg07-l17" class="clip tline out hl" data-start="55.4000" data-duration="4.3000" data-track-index="4">ip-172-31-39-226&nbsp;&nbsp; NotReady&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp; 13h&nbsp;&nbsp; v1.34.0</div>
+</div></div>
+    <div id="seg07-e18" class="clip pill red" data-start="55.4000" data-duration="4.3000" data-track-index="3" style="left:80px; top:620px; width:620px; height:56px; font-size:24px;"><div id="seg07-e18-in">&#10007; worker-1 NotReady &mdash; worker-2 Ready</div></div>
+    <div id="seg07-e19" class="clip line small" data-start="57.0000" data-duration="5.0000" data-track-index="3" style="left:80px; top:690px; width:1600px; height:34px;"><div id="seg07-e19-in">Node <b>NotReady</b> dikh raha hai &mdash; thori der mein, jab heartbeat band ho jata hai</div></div>
+    <div id="seg07-e20" class="clip line small" data-start="59.6800" data-duration="8.6000" data-track-index="3" style="left:80px; top:200px; width:1760px; height:34px;"><div id="seg07-e20-in">Describe kya dikhata hai? Node ki poori detail &mdash; status, conditions, aur <b>kyun NotReady hua</b></div></div>
+    <div id="seg07-term21" class="clip term" data-start="68.5000" data-duration="10.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg07-l22" class="clip tline cmd" data-start="68.5000" data-duration="10.0000" data-track-index="4"><span id="seg07-l22-t0" class="tw" style="--nch:67">$ NODE=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')</span><span id="seg07-l22-c" class="caret">&#9612;</span></div>
+<div id="seg07-l23" class="clip tline cmd" data-start="72.5000" data-duration="6.0000" data-track-index="4"><span id="seg07-l23-t0" class="tw" style="--nch:19">$ echo "NODE=$NODE"</span><span id="seg07-l23-c" class="caret">&#9612;</span></div>
+<div id="seg07-l24" class="clip tline out" data-start="75.5000" data-duration="3.0000" data-track-index="4">NODE=ip-172-31-34-27</div>
+</div></div>
+    <div id="seg07-e25" class="clip line red small" data-start="75.5000" data-duration="6.0000" data-track-index="3" style="left:80px; top:620px; width:1760px; height:34px; font-size:22px;"><div id="seg07-e25-in">items[0] ne <b>worker-2</b> diya &mdash; jo Ready hai; NotReady node worker-1 hai (ip-172-31-39-226)</div></div>
+    <div id="seg07-e26" class="clip line" data-start="78.6200" data-duration="7.8000" data-track-index="3" style="left:80px; top:670px; width:1500px; height:34px;"><div id="seg07-e26-in">Is liye NotReady node ko <b>naam se</b> describe karte hain &mdash; capture 42b</div></div>
+    <div id="seg07-term27" class="clip term" data-start="79.0000" data-duration="7.5000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:16px;">
+<div id="seg07-l28" class="clip tline cmd" data-start="79.5000" data-duration="7.0000" data-track-index="4"><span id="seg07-l28-t0" class="tw" style="--nch:40">$ kubectl describe node ip-172-31-39-226</span><span id="seg07-l28-c" class="caret">&#9612;</span></div>
+<div id="seg07-l29" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">Name:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ip-172-31-39-226</div>
+<div id="seg07-l30" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">Taints:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; node.kubernetes.io/unreachable:NoExecute</div>
+<div id="seg07-l31" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node.kubernetes.io/unreachable:NoSchedule</div>
+<div id="seg07-l32" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">Conditions:</div>
+<div id="seg07-l33" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;Type&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Status&nbsp;&nbsp; Reason&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Message</div>
+<div id="seg07-l34" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;MemoryPressure&nbsp;&nbsp;&nbsp;&nbsp;Unknown&nbsp;&nbsp;NodeStatusUnknown&nbsp;&nbsp;Kubelet stopped posting node status.</div>
+<div id="seg07-l35" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;DiskPressure&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Unknown&nbsp;&nbsp;NodeStatusUnknown&nbsp;&nbsp;Kubelet stopped posting node status.</div>
+<div id="seg07-l36" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;PIDPressure&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Unknown&nbsp;&nbsp;NodeStatusUnknown&nbsp;&nbsp;Kubelet stopped posting node status.</div>
+<div id="seg07-l37" class="clip tline out hl" data-start="82.5000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;Ready&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Unknown&nbsp;&nbsp;NodeStatusUnknown&nbsp;&nbsp;Kubelet stopped posting node status.</div>
+<div id="seg07-l38" class="clip tline out" data-start="82.5000" data-duration="4.0000" data-track-index="4">Events:</div>
+<div id="seg07-l39" class="clip tline out hl" data-start="82.5000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;Normal&nbsp;&nbsp;NodeNotReady&nbsp;&nbsp;21s&nbsp;&nbsp;node-controller&nbsp;&nbsp;Node ip-172-31-39-226 status is now: NodeNotReady</div>
+</div></div>
+    <div id="seg07-e40" class="clip line muted small" data-start="84.0000" data-duration="6.0000" data-track-index="3" style="left:80px; top:880px; width:1600px; height:34px; font-size:20px;"><div id="seg07-e40-in">Poora 70-line describe capture 42b mein &mdash; yehi <b>Conditions / Taints / Events</b> hissa hai</div></div>
+    <div id="seg07-term41" class="clip term" data-start="87.0000" data-duration="12.2000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:16px;">
+<div id="seg07-l42" class="clip tline cmd" data-start="87.5000" data-duration="11.7000" data-track-index="4"><span id="seg07-l42-t0" class="tw" style="--nch:46">$ sudo journalctl -u kubelet -n 100 --no-pager</span><span id="seg07-l42-c" class="caret">&#9612;</span></div>
+<div id="seg07-l43" class="clip tline out" data-start="90.5000" data-duration="8.7000" data-track-index="4">Dec 08 06:16:33 ip-172-31-39-226 systemd[1]: Stopping Kubernetes Kubelet...</div>
+<div id="seg07-l44" class="clip tline out" data-start="90.5000" data-duration="8.7000" data-track-index="4">Dec 08 06:16:33 ip-172-31-39-226 kubelet[24148]: I1208 06:16:33.068453&nbsp;&nbsp; 24148 dynamic_cafile_content.go:175] "Shutting down controller" name="client-ca-bundle::/etc/kubernetes/pki/ca.crt"</div>
+<div id="seg07-l45" class="clip tline out hl" data-start="90.5000" data-duration="8.7000" data-track-index="4">Dec 08 06:16:33 ip-172-31-39-226 systemd[1]: kubelet.service: Deactivated successfully.</div>
+<div id="seg07-l46" class="clip tline out hl" data-start="90.5000" data-duration="8.7000" data-track-index="4">Dec 08 06:16:33 ip-172-31-39-226 systemd[1]: Stopped Kubernetes Kubelet.</div>
+<div id="seg07-l47" class="clip tline out" data-start="90.5000" data-duration="8.7000" data-track-index="4">Dec 08 06:16:33 ip-172-31-39-226 systemd[1]: kubelet.service: Consumed 8min 21.798s CPU time.</div>
+</div></div>
+    <div id="seg07-e48" class="clip line muted small" data-start="92.0000" data-duration="6.0000" data-track-index="3" style="left:80px; top:880px; width:1400px; height:34px; font-size:20px;"><div id="seg07-e48-in">Tail 5 lines &mdash; poora 100-line log capture 43 mein</div></div>
+    <div id="seg07-e49" class="clip line small" data-start="99.1800" data-duration="8.4000" data-track-index="3" style="left:80px; top:560px; width:1760px; height:34px;"><div id="seg07-e49-in">Kyun? Kubelet hi Node ki <b>heartbeat</b> aur status apiserver ko bhejta hai &mdash; yehi woh Reports step hai</div></div>
+    <div id="seg07-e50" class="clip line small" data-start="107.6000" data-duration="6.0000" data-track-index="3" style="left:80px; top:610px; width:1760px; height:34px;"><div id="seg07-e50-in">Woh band ho to apiserver ko pata hi nahi chalta ke Node zinda hai ya nahi, is liye woh usay <b>NotReady</b> kar deta hai</div></div>
+    <div id="seg07-e51" class="clip line" data-start="111.4400" data-duration="5.5000" data-track-index="3" style="left:80px; top:660px; width:1500px; height:34px;"><div id="seg07-e51-in">Container ab bhi chal rahe hain, kyunki <b>containerd alag process</b> hai</div></div>
+    <div id="seg07-term52" class="clip term" data-start="117.5000" data-duration="6.9000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg07-l53" class="clip tline cmd" data-start="117.5000" data-duration="6.9000" data-track-index="4"><span id="seg07-l53-t0" class="tw" style="--nch:30">$ sudo systemctl start kubelet</span><span id="seg07-l53-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg07-term54" class="clip term" data-start="120.5000" data-duration="8.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg07-l55" class="clip tline cmd" data-start="121.0000" data-duration="7.5000" data-track-index="4"><span id="seg07-l55-t0" class="tw" style="--nch:10">$ sleep 30</span><span id="seg07-l55-c" class="caret">&#9612;</span></div>
+<div id="seg07-l56" class="clip tline cmd" data-start="122.5000" data-duration="6.0000" data-track-index="4"><span id="seg07-l56-t0" class="tw" style="--nch:19">$ kubectl get nodes</span><span id="seg07-l56-c" class="caret">&#9612;</span></div>
+<div id="seg07-l57" class="clip tline out" data-start="124.0000" data-duration="4.5000" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; STATUS&nbsp;&nbsp; ROLES&nbsp;&nbsp;&nbsp;&nbsp;AGE&nbsp;&nbsp; VERSION</div>
+<div id="seg07-l58" class="clip tline out" data-start="124.0000" data-duration="4.5000" data-track-index="4">ip-172-31-34-27&nbsp;&nbsp;&nbsp;&nbsp;Ready&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp; 13h&nbsp;&nbsp; v1.34.0</div>
+<div id="seg07-l59" class="clip tline out hl" data-start="124.0000" data-duration="4.5000" data-track-index="4">ip-172-31-39-226&nbsp;&nbsp; Ready&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp; 13h&nbsp;&nbsp; v1.34.0</div>
+</div></div>
+    <div id="seg07-e60" class="clip pill green" data-start="124.0000" data-duration="6.0000" data-track-index="3" style="left:80px; top:560px; width:380px; height:56px; font-size:26px;"><div id="seg07-e60-in">&#9679; Node dobara Ready</div></div>
+    <div id="seg07-e61" class="clip line small" data-start="124.3800" data-duration="8.0000" data-track-index="3" style="left:80px; top:200px; width:1760px; height:34px;"><div id="seg07-e61-in">Healthz kya hai? Kubelet ka chhota health check &mdash; <b>/healthz</b> par ok aaye to kubelet zinda hai</div></div>
+    <div id="seg07-e62" class="clip line small" data-start="130.3400" data-duration="6.2000" data-track-index="3" style="left:80px; top:250px; width:1600px; height:34px;"><div id="seg07-e62-in">Chapter 2 mein curl -k se ok aata tha, kyunki tab kubelet API <b>anonymous</b> thi</div></div>
+    <div id="seg07-e63" class="clip line small" data-start="136.5600" data-duration="10.8000" data-track-index="3" style="left:80px; top:300px; width:1760px; height:34px;"><div id="seg07-e63-in">Ab authentication <b>x509</b> hai, is liye bina client cert ke healthz <b>Unauthorized</b> deta hai &mdash; ye sahi hai</div></div>
+    <div id="seg07-e64" class="clip line" data-start="147.3200" data-duration="4.0000" data-track-index="3" style="left:80px; top:350px; width:1200px; height:34px;"><div id="seg07-e64-in">Cert ke sath check karte hain</div></div>
+    <div id="seg07-term65" class="clip term" data-start="148.0000" data-duration="19.4000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg07-l66" class="clip tline cmd" data-start="148.5000" data-duration="18.9000" data-track-index="4"><span id="seg07-l66-t0" class="tw" style="--nch:70">$ sudo curl -sk --cert /var/lib/kubelet/pki/kubelet-client-current.pem</span><span id="seg07-l66-t1" class="tw" style="--nch:64">&nbsp;&nbsp;--key /var/lib/kubelet/pki/kubelet-client-current.pem --cacert</span><span id="seg07-l66-t2" class="tw" style="--nch:60">&nbsp;&nbsp;/etc/kubernetes/pki/ca.crt https://localhost:10250/healthz</span><span id="seg07-l66-c" class="caret">&#9612;</span></div>
+<div id="seg07-l67" class="clip tline out hl" data-start="156.5000" data-duration="10.9000" data-track-index="4">ok</div>
+</div></div>
+    <div id="seg07-e68" class="clip pill green" data-start="156.5000" data-duration="6.0000" data-track-index="3" style="left:80px; top:700px; width:300px; height:56px; font-size:26px;"><div id="seg07-e68-in">&#9679; /healthz &mdash; ok</div></div>
+    <div id="seg07-e69" class="clip line" data-start="158.0000" data-duration="4.0000" data-track-index="3" style="left:80px; top:770px; width:1200px; height:34px;"><div id="seg07-e69-in">Is se <b>ok</b> aata hai</div></div>
+    <div id="seg07-e70" class="clip line green" data-start="167.4400" data-duration="13.2800" data-track-index="3" style="left:80px; top:820px; width:1500px; height:34px;"><div id="seg07-e70-in">Node Ready hona hi kubelet ke theek hone ka <b>asal proof</b> hai</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg07-e1", "#seg07-e1-in", 0.0000);
+    fadeIn("#seg07-e2", "#seg07-e2-in", 0.0000);
+    fadeIn("#seg07-e3", "#seg07-e3-in", 3.5000);
+    fadeIn("#seg07-e4", "#seg07-e4-in", 10.0600);
+    fadeIn("#seg07-e5", "#seg07-e5-in", 13.0000);
+    fadeIn("#seg07-e6", "#seg07-e6-in", 15.3200);
+    fadeIn("#seg07-e7", "#seg07-e7-in", 21.7200);
+    fadeIn("#seg07-term8", null, 33.0000);
+    tl.fromTo("#seg07-l9-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.9333, ease: "steps(29)" }, 33.0000);
+    tl.to("#seg07-l9-c", { opacity: 0, duration: 0.01 }, 34.9333);
+    lineFade("#seg07-l9", 33.0000);
+    fadeIn("#seg07-e10", "#seg07-e10-in", 38.8800);
+    fadeIn("#seg07-e11", "#seg07-e11-in", 46.8800);
+    fadeIn("#seg07-term12", null, 48.0000);
+    tl.fromTo("#seg07-l13-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8000, ease: "steps(42)" }, 48.5000);
+    tl.to("#seg07-l13-c", { opacity: 0, duration: 0.01 }, 51.3000);
+    lineFade("#seg07-l13", 48.5000);
+    tl.fromTo("#seg07-l14-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2667, ease: "steps(19)" }, 52.0000);
+    tl.to("#seg07-l14-c", { opacity: 0, duration: 0.01 }, 53.2667);
+    lineFade("#seg07-l14", 52.0000);
+    lineFade("#seg07-l15", 55.4000);
+    lineFade("#seg07-l16", 55.4000);
+    lineFade("#seg07-l17", 55.4000);
+    fadeIn("#seg07-e18", "#seg07-e18-in", 55.4000);
+    fadeIn("#seg07-e19", "#seg07-e19-in", 57.0000);
+    fadeIn("#seg07-e20", "#seg07-e20-in", 59.6800);
+    fadeIn("#seg07-term21", null, 68.5000);
+    tl.fromTo("#seg07-l22-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.3500, ease: "steps(67)" }, 68.5000);
+    tl.to("#seg07-l22-c", { opacity: 0, duration: 0.01 }, 71.8500);
+    lineFade("#seg07-l22", 68.5000);
+    tl.fromTo("#seg07-l23-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2667, ease: "steps(19)" }, 72.5000);
+    tl.to("#seg07-l23-c", { opacity: 0, duration: 0.01 }, 73.7667);
+    lineFade("#seg07-l23", 72.5000);
+    lineFade("#seg07-l24", 75.5000);
+    fadeIn("#seg07-e25", "#seg07-e25-in", 75.5000);
+    fadeIn("#seg07-e26", "#seg07-e26-in", 78.6200);
+    fadeIn("#seg07-term27", null, 79.0000);
+    tl.fromTo("#seg07-l28-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.0000, ease: "steps(40)" }, 79.5000);
+    tl.to("#seg07-l28-c", { opacity: 0, duration: 0.01 }, 81.5000);
+    lineFade("#seg07-l28", 79.5000);
+    lineFade("#seg07-l29", 82.5000);
+    lineFade("#seg07-l30", 82.5000);
+    lineFade("#seg07-l31", 82.5000);
+    lineFade("#seg07-l32", 82.5000);
+    lineFade("#seg07-l33", 82.5000);
+    lineFade("#seg07-l34", 82.5000);
+    lineFade("#seg07-l35", 82.5000);
+    lineFade("#seg07-l36", 82.5000);
+    lineFade("#seg07-l37", 82.5000);
+    lineFade("#seg07-l38", 82.5000);
+    lineFade("#seg07-l39", 82.5000);
+    fadeIn("#seg07-e40", "#seg07-e40-in", 84.0000);
+    fadeIn("#seg07-term41", null, 87.0000);
+    tl.fromTo("#seg07-l42-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.3000, ease: "steps(46)" }, 87.5000);
+    tl.to("#seg07-l42-c", { opacity: 0, duration: 0.01 }, 89.8000);
+    lineFade("#seg07-l42", 87.5000);
+    lineFade("#seg07-l43", 90.5000);
+    lineFade("#seg07-l44", 90.5000);
+    lineFade("#seg07-l45", 90.5000);
+    lineFade("#seg07-l46", 90.5000);
+    lineFade("#seg07-l47", 90.5000);
+    fadeIn("#seg07-e48", "#seg07-e48-in", 92.0000);
+    fadeIn("#seg07-e49", "#seg07-e49-in", 99.1800);
+    fadeIn("#seg07-e50", "#seg07-e50-in", 107.6000);
+    fadeIn("#seg07-e51", "#seg07-e51-in", 111.4400);
+    fadeIn("#seg07-term52", null, 117.5000);
+    tl.fromTo("#seg07-l53-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.0000, ease: "steps(30)" }, 117.5000);
+    tl.to("#seg07-l53-c", { opacity: 0, duration: 0.01 }, 119.5000);
+    lineFade("#seg07-l53", 117.5000);
+    fadeIn("#seg07-term54", null, 120.5000);
+    tl.fromTo("#seg07-l55-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.6667, ease: "steps(10)" }, 121.0000);
+    tl.to("#seg07-l55-c", { opacity: 0, duration: 0.01 }, 121.6667);
+    lineFade("#seg07-l55", 121.0000);
+    tl.fromTo("#seg07-l56-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2667, ease: "steps(19)" }, 122.5000);
+    tl.to("#seg07-l56-c", { opacity: 0, duration: 0.01 }, 123.7667);
+    lineFade("#seg07-l56", 122.5000);
+    lineFade("#seg07-l57", 124.0000);
+    lineFade("#seg07-l58", 124.0000);
+    lineFade("#seg07-l59", 124.0000);
+    fadeIn("#seg07-e60", "#seg07-e60-in", 124.0000);
+    fadeIn("#seg07-e61", "#seg07-e61-in", 124.3800);
+    fadeIn("#seg07-e62", "#seg07-e62-in", 130.3400);
+    fadeIn("#seg07-e63", "#seg07-e63-in", 136.5600);
+    fadeIn("#seg07-e64", "#seg07-e64-in", 147.3200);
+    fadeIn("#seg07-term65", null, 148.0000);
+    tl.fromTo("#seg07-l66-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8000, ease: "steps(70)" }, 148.5000);
+    tl.fromTo("#seg07-l66-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.5600, ease: "steps(64)" }, 151.3000);
+    tl.fromTo("#seg07-l66-t2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4000, ease: "steps(60)" }, 153.8600);
+    tl.to("#seg07-l66-c", { opacity: 0, duration: 0.01 }, 156.2600);
+    lineFade("#seg07-l66", 148.5000);
+    lineFade("#seg07-l67", 156.5000);
+    fadeIn("#seg07-e68", "#seg07-e68-in", 156.5000);
+    fadeIn("#seg07-e69", "#seg07-e69-in", 158.0000);
+    fadeIn("#seg07-e70", "#seg07-e70-in", 167.4400);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg07"] = tl;
+  </script>
+</template>
