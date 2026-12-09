@@ -1,0 +1,164 @@
+{
+ "file": "seg04-b.wav",
+ "offset": 232.0,
+ "language": "ur",
+ "duration": 276.0,
+ "text": "certificate authority ca.crt  embed cert true  pure credential  token abcd  pure context  pure use context  pure cart سے file دیکھتے ہیں  اندر سرور اور auth  token نظر آنا چاہیے  اب",
+ "words": [
+  {
+   "w": "certificate",
+   "start": 232.0,
+   "end": 233.3
+  },
+  {
+   "w": "authority",
+   "start": 233.3,
+   "end": 234.02
+  },
+  {
+   "w": "ca",
+   "start": 234.02,
+   "end": 234.56
+  },
+  {
+   "w": ".crt",
+   "start": 234.56,
+   "end": 235.42
+  },
+  {
+   "w": "embed",
+   "start": 236.0,
+   "end": 236.86
+  },
+  {
+   "w": "cert",
+   "start": 236.86,
+   "end": 237.66
+  },
+  {
+   "w": "true",
+   "start": 237.66,
+   "end": 238.04
+  },
+  {
+   "w": "pure",
+   "start": 238.04,
+   "end": 239.0
+  },
+  {
+   "w": "credential",
+   "start": 239.0,
+   "end": 239.46
+  },
+  {
+   "w": "token",
+   "start": 239.48,
+   "end": 240.18
+  },
+  {
+   "w": "abcd",
+   "start": 240.18,
+   "end": 241.3
+  },
+  {
+   "w": "pure",
+   "start": 242.0,
+   "end": 243.36
+  },
+  {
+   "w": "context",
+   "start": 243.36,
+   "end": 243.84
+  },
+  {
+   "w": "pure",
+   "start": 245.36,
+   "end": 246.06
+  },
+  {
+   "w": "use",
+   "start": 246.06,
+   "end": 246.3
+  },
+  {
+   "w": "context",
+   "start": 246.3,
+   "end": 246.78
+  },
+  {
+   "w": "pure",
+   "start": 247.84,
+   "end": 248.54
+  },
+  {
+   "w": "cart",
+   "start": 248.54,
+   "end": 248.74
+  },
+  {
+   "w": "سے",
+   "start": 248.74,
+   "end": 248.9
+  },
+  {
+   "w": "file",
+   "start": 248.9,
+   "end": 249.06
+  },
+  {
+   "w": "دیکھتے",
+   "start": 249.06,
+   "end": 249.42
+  },
+  {
+   "w": "ہیں",
+   "start": 249.42,
+   "end": 249.82
+  },
+  {
+   "w": "اندر",
+   "start": 249.82,
+   "end": 251.34
+  },
+  {
+   "w": "سرور",
+   "start": 251.34,
+   "end": 251.64
+  },
+  {
+   "w": "اور",
+   "start": 251.64,
+   "end": 251.94
+  },
+  {
+   "w": "auth",
+   "start": 251.94,
+   "end": 252.78
+  },
+  {
+   "w": "token",
+   "start": 252.78,
+   "end": 253.6
+  },
+  {
+   "w": "نظر",
+   "start": 253.6,
+   "end": 253.96
+  },
+  {
+   "w": "آنا",
+   "start": 253.96,
+   "end": 254.14
+  },
+  {
+   "w": "چاہیے",
+   "start": 254.14,
+   "end": 255.3
+  },
+  {
+   "w": "اب",
+   "start": 256.0,
+   "end": 256.88
+  }
+ ]
+}
