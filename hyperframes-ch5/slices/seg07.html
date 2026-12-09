@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Slice root for Ch5 seg07.
+         Duration 181.2333s = 5437 frames @30fps (voice 180.720s + 15f tail).
+         32 dings, 1 buzz(es), 1 whoosh at 0. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b0e13; }
+      #root { width: 100%; height: 100%; font-family: Inter, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="slice-seg07"
+      data-start="0"
+      data-duration="181.2333"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="seg07"
+        data-composition-id="seg07"
+        data-composition-src="compositions/seg07.html"
+        data-start="0"
+        data-duration="181.2333"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <audio
+        id="voice-seg07"
+        class="clip"
+        data-start="0"
+        data-duration="180.720"
+        data-track-index="10"
+        src="assets/seg07.wav"
+      ></audio>
+      <audio id="whoosh-1" class="clip" data-start="0" data-duration="0.5" data-track-index="12" src="assets/sfx/whoosh.mp3"></audio>
+      <audio id="buzz-1" class="clip" data-start="55.4000" data-duration="0.35" data-track-index="12" src="assets/sfx/buzz.mp3"></audio>
+      <audio id="ding-1" class="clip" data-start="0.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-2" class="clip" data-start="3.5000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-3" class="clip" data-start="10.0600" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-4" class="clip" data-start="15.3200" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-5" class="clip" data-start="21.7200" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-6" class="clip" data-start="33.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-7" class="clip" data-start="38.8800" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-8" class="clip" data-start="46.8800" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-9" class="clip" data-start="48.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-10" class="clip" data-start="55.4000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-11" class="clip" data-start="57.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-12" class="clip" data-start="59.6800" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-13" class="clip" data-start="68.5000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-14" class="clip" data-start="78.6200" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-15" class="clip" data-start="79.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-16" class="clip" data-start="82.5000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-17" class="clip" data-start="87.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-18" class="clip" data-start="90.5000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-19" class="clip" data-start="99.1800" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-20" class="clip" data-start="107.6000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-21" class="clip" data-start="111.4400" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-22" class="clip" data-start="117.5000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-23" class="clip" data-start="120.5000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-24" class="clip" data-start="124.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-25" class="clip" data-start="124.3800" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-26" class="clip" data-start="130.3400" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-27" class="clip" data-start="136.5600" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-28" class="clip" data-start="147.3200" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-29" class="clip" data-start="148.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-30" class="clip" data-start="156.5000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-31" class="clip" data-start="158.0000" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-32" class="clip" data-start="167.4400" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["slice-seg07"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
