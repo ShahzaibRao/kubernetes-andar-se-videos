@@ -1,0 +1,4 @@
+# kubectl get pod podinfo-unscheduled -o jsonpath='{.spec.nodeName}'
+echo
+worker-01
+# exit code: 0
