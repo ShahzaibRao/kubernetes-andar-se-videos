@@ -1,0 +1,24 @@
+# sudo systemctl status containerd --no-pager
+● containerd.service - containerd container runtime
+     Loaded: loaded (/etc/systemd/system/containerd.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:28:07 UTC; 2s ago
+       Docs: https://containerd.io
+    Process: 10731 ExecStartPre=/sbin/modprobe overlay (code=exited, status=0/SUCCESS)
+   Main PID: 10732 (containerd)
+      Tasks: 8
+     Memory: 14.4M
+        CPU: 87ms
+     CGroup: /system.slice/containerd.service
+             └─10732 /usr/local/bin/containerd
+
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.415513319Z" level=info msg=serving... address=/run/containerd/containerd.sock
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.415562426Z" level=info msg="Start event monitor"
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.415585220Z" level=info msg="Start cni network conf syncer for default"
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.415595831Z" level=info msg="Start streaming server"
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.415607719Z" level=info msg="Registered namespace \"k8s.io\" with NRI"
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.415616691Z" level=info msg="runtime interface starting up..."
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.415625972Z" level=info msg="starting plugins..."
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.415641276Z" level=info msg="Synchronizing NRI (plugin) with current runtime state"
+Dec 07 16:28:07 ip-172-31-34-27 containerd[10732]: time="2026-12-07T16:28:07.417019663Z" level=info msg="containerd successfully booted in 0.038822s"
+Dec 07 16:28:07 ip-172-31-34-27 systemd[1]: Started containerd container runtime.
+# exit code: 0
