@@ -1,0 +1,3 @@
+# kubectl delete node worker-01
+node "worker-01" deleted
+# exit code: 0
