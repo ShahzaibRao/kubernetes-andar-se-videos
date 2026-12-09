@@ -1,0 +1,20 @@
+# sudo systemctl status kube-apiserver
+○ kube-apiserver.service - Kubernetes API Server
+     Loaded: loaded (/etc/systemd/system/kube-apiserver.service; enabled; vendor preset: enabled)
+     Active: inactive (dead) since Tue 2026-12-08 06:21:39 UTC; 5s ago
+       Docs: https://kubernetes.io
+    Process: 15637 ExecStart=/usr/local/bin/kube-apiserver --service-cluster-ip-range=10.96.0.0/12 --service-account-issuer=https://kubernetes.default.svc.cluster.local --service-account-key-file=/etc/kubernetes/pki/sa.pub --service-account-signing-key-file=/etc/kubernetes/pki/sa.key --etcd-cafile=/etc/etcd/pki/ca.crt --etcd-certfile=/etc/etcd/pki/client.crt --etcd-keyfile=/etc/etcd/pki/client.key --etcd-servers=https://127.0.0.1:2379 --anonymous-auth=false --token-auth-file=/etc/kubernetes/tokens.csv --authorization-mode=Node,RBAC --tls-cert-file=/etc/kubernetes/pki/apiserver.crt --tls-private-key-file=/etc/kubernetes/pki/apiserver.key --client-ca-file=/etc/kubernetes/pki/ca.crt --kubelet-client-certificate=/etc/kubernetes/pki/apiserver-kubelet-client.crt --kubelet-client-key=/etc/kubernetes/pki/apiserver-kubelet-client.key --enable-bootstrap-token-auth=true (code=exited, status=0/SUCCESS)
+   Main PID: 15637 (code=exited, status=0/SUCCESS)
+        CPU: 12min 47.509s
+
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.824496   15637 cacher.go:182] Terminating all watchers from cacher csidrivers.storage.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.824871   15637 cacher.go:182] Terminating all watchers from cacher csistoragecapacities.storage.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.826278   15637 cacher.go:182] Terminating all watchers from cacher replicasets.apps
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.827819   15637 cacher.go:182] Terminating all watchers from cacher statefulsets.apps
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830200   15637 cacher.go:182] Terminating all watchers from cacher resourceslices.resource.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830546   15637 cacher.go:182] Terminating all watchers from cacher deviceclasses.resource.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830879   15637 cacher.go:182] Terminating all watchers from cacher resourceclaims.resource.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: kube-apiserver.service: Deactivated successfully.
+Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: Stopped Kubernetes API Server.
+Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: kube-apiserver.service: Consumed 12min 47.509s CPU time.
+# exit code: 3
