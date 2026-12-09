@@ -1,0 +1,124 @@
+{
+ "file": "seg03-mid.wav",
+ "offset": 125.0,
+ "language": "en",
+ "duration": 168.0,
+ "text": "Now let's make a bootstrap token. The format of the token is tokenID .tokenSecret For example, A, B, C, D, E, or .012345",
+ "words": [
+  {
+   "w": "Now",
+   "start": 131.6,
+   "end": 132.16
+  },
+  {
+   "w": "let's",
+   "start": 132.16,
+   "end": 132.72
+  },
+  {
+   "w": "make",
+   "start": 132.72,
+   "end": 132.72
+  },
+  {
+   "w": "a",
+   "start": 132.72,
+   "end": 132.74
+  },
+  {
+   "w": "bootstrap",
+   "start": 132.74,
+   "end": 133.06
+  },
+  {
+   "w": "token.",
+   "start": 133.06,
+   "end": 133.3
+  },
+  {
+   "w": "The",
+   "start": 134.4,
+   "end": 134.96
+  },
+  {
+   "w": "format",
+   "start": 134.96,
+   "end": 135.52
+  },
+  {
+   "w": "of",
+   "start": 135.52,
+   "end": 135.52
+  },
+  {
+   "w": "the",
+   "start": 135.52,
+   "end": 135.52
+  },
+  {
+   "w": "token",
+   "start": 135.52,
+   "end": 135.52
+  },
+  {
+   "w": "is",
+   "start": 135.52,
+   "end": 135.9
+  },
+  {
+   "w": "tokenID",
+   "start": 138.24,
+   "end": 138.8
+  },
+  {
+   "w": ".tokenSecret",
+   "start": 138.8,
+   "end": 139.36
+  },
+  {
+   "w": "For",
+   "start": 139.36,
+   "end": 139.56
+  },
+  {
+   "w": "example,",
+   "start": 139.56,
+   "end": 139.68
+  },
+  {
+   "w": "A,",
+   "start": 139.82,
+   "end": 140.12
+  },
+  {
+   "w": "B,",
+   "start": 140.18,
+   "end": 140.24
+  },
+  {
+   "w": "C,",
+   "start": 140.28,
+   "end": 140.38
+  },
+  {
+   "w": "D,",
+   "start": 140.44,
+   "end": 140.52
+  },
+  {
+   "w": "E,",
+   "start": 140.6,
+   "end": 140.78
+  },
+  {
+   "w": "or",
+   "start": 140.96,
+   "end": 141.04
+  },
+  {
+   "w": ".012345",
+   "start": 141.04,
+   "end": 142.68
+  }
+ ]
+}
