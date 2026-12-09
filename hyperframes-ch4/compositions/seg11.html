@@ -1,0 +1,464 @@
+<template>
+  <style>
+    /* seg11 — Chapter 4 Segment 11 (234.1s = 7022 frames @30fps; voice 233.544s).
+       Captures 114-117, 118-126 (w2 recap), 127-130. Word-times seg11.json (469w). Deviations: ADDED line @180.4-186.2 (Future networking series) shown as spoken; first route check: script says 'abhi Flannel interface nahi dikhe ga' but capture 117 ALREADY shows the flannel.1 route (w1 flanneld learned w2's lease via the API) — full table verbatim + correction note. Test-Pod manifest re-applied, not edited — summary card only; full YAML was shown in seg07 and lives in capture 114. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg11" data-width="1920" data-height="1080">
+    <div id="seg11-e1" class="clip header" data-start="1.4600" data-duration="8.0000" data-track-index="1" style=""><div id="seg11-e1-in"><div class="kicker">CHAPTER 4 &bull; CLUSTER</div><div class="title">Cross-node: ab chalega</div></div></div>
+    <div id="seg11-e2" class="clip line" data-start="1.4600" data-duration="3.5000" data-track-index="3" style="left:80px; top:200px; width:1700px; height:34px;"><div id="seg11-e2-in">Flannel install ho gaya &mdash; ab prove karte hain ke network <b>kaam karta hai</b></div></div>
+    <div id="seg11-e3" class="clip line" data-start="5.0000" data-duration="4.9000" data-track-index="3" style="left:80px; top:250px; width:1200px; height:34px;"><div id="seg11-e3-in">Pehle same node par, phir cross-node</div></div>
+    <div id="seg11-e4" class="clip line" data-start="9.9000" data-duration="6.4000" data-track-index="3" style="left:80px; top:300px; width:1600px; height:34px;"><div id="seg11-e4-in">Ab same-node check karte hain &mdash; Flannel ke baad bhi chalna chahiye</div></div>
+    <div id="seg11-e5" class="clip panel" data-start="16.3000" data-duration="6.2000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:240px;"><div id="seg11-e5-in"></div></div>
+    <div id="seg11-e6" class="clip stitle" data-start="16.3000" data-duration="6.2000" data-track-index="3" style="left:110px; top:172px; width:1400px; height:34px;"><div id="seg11-e6-in">Test Pods dobara banate hain</div></div>
+    <div id="seg11-e7" class="clip pill orange" data-start="17.5000" data-duration="5.0000" data-track-index="3" style="left:110px; top:260px; width:660px; height:56px; font-size:24px;"><div id="seg11-e7-in">podinfo-worker-1 &nbsp; nodeName ip-172-31-39-226</div></div>
+    <div id="seg11-e8" class="clip pill orange" data-start="18.5000" data-duration="4.0000" data-track-index="3" style="left:110px; top:330px; width:660px; height:56px; font-size:24px;"><div id="seg11-e8-in">client-worker-1 &nbsp; nodeName ip-172-31-39-226</div></div>
+    <div id="seg11-e9" class="clip line muted small" data-start="19.5000" data-duration="3.0000" data-track-index="3" style="left:110px; top:400px; width:1600px; height:34px; font-size:20px;"><div id="seg11-e9-in">Full YAML seg07 mein dikha tha &mdash; capture 114 mein wahi manifest dobara apply hua</div></div>
+    <div id="seg11-term10" class="clip term" data-start="16.3000" data-duration="6.5000" data-track-index="2" style="left:80px; top:420px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg11-l11" class="clip tline cmd" data-start="16.8000" data-duration="6.0000" data-track-index="4"><span id="seg11-l11-t0" class="tw" style="--nch:53">$ kubectl delete pod podinfo-worker-1 client-worker-1</span><span id="seg11-l11-c" class="caret">&#9612;</span></div>
+<div id="seg11-l12" class="clip tline out" data-start="19.5000" data-duration="3.3000" data-track-index="4">pod "podinfo-worker-1" deleted from default namespace</div>
+<div id="seg11-l13" class="clip tline out" data-start="19.5000" data-duration="3.3000" data-track-index="4">pod "client-worker-1" deleted from default namespace</div>
+<div id="seg11-l14" class="clip tline cmd" data-start="20.5000" data-duration="2.3000" data-track-index="4"><span id="seg11-l14-t0" class="tw" style="--nch:26">$ kubectl apply -f - <<EOF</span><span id="seg11-l14-c" class="caret">&#9612;</span></div>
+<div id="seg11-l15" class="clip tline out" data-start="22.5000" data-duration="0.3000" data-track-index="4">pod/podinfo-worker-1 created</div>
+<div id="seg11-l16" class="clip tline out" data-start="22.5000" data-duration="0.3000" data-track-index="4">pod/client-worker-1 created</div>
+</div></div>
+    <div id="seg11-term17" class="clip term" data-start="22.5000" data-duration="3.3000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg11-l18" class="clip tline cmd" data-start="22.8000" data-duration="3.0000" data-track-index="4"><span id="seg11-l18-t0" class="tw" style="--nch:57">$ kubectl wait --for=condition=Ready pod podinfo-worker-1</span><span id="seg11-l18-t1" class="tw" style="--nch:32">&nbsp;&nbsp;client-worker-1 --timeout=300s</span><span id="seg11-l18-c" class="caret">&#9612;</span></div>
+<div id="seg11-l19" class="clip tline out" data-start="24.0000" data-duration="1.8000" data-track-index="4">pod/podinfo-worker-1 condition met</div>
+<div id="seg11-l20" class="clip tline out" data-start="24.0000" data-duration="1.8000" data-track-index="4">pod/client-worker-1 condition met</div>
+<div id="seg11-l21" class="clip tline cmd" data-start="24.5000" data-duration="1.3000" data-track-index="4"><span id="seg11-l21-t0" class="tw" style="--nch:26">$ kubectl get pods -o wide</span><span id="seg11-l21-c" class="caret">&#9612;</span></div>
+<div id="seg11-l22" class="clip tline out" data-start="25.7000" data-duration="0.1000" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; READY&nbsp;&nbsp; STATUS&nbsp;&nbsp;&nbsp;&nbsp;RESTARTS&nbsp;&nbsp; AGE&nbsp;&nbsp;&nbsp;&nbsp; IP&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NODE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; NOMINATED NODE&nbsp;&nbsp; READINESS GATES</div>
+<div id="seg11-l23" class="clip tline out" data-start="25.7000" data-duration="0.1000" data-track-index="4">client-worker-1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10.244.0.3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l24" class="clip tline out" data-start="25.7000" data-duration="0.1000" data-track-index="4">nginx-86b74b6649-lmd9n&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;30h&nbsp;&nbsp;&nbsp;&nbsp; 10.4.0.3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l25" class="clip tline out" data-start="25.7000" data-duration="0.1000" data-track-index="4">nginx-86b74b6649-pjpqt&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;30h&nbsp;&nbsp;&nbsp;&nbsp; 10.4.0.4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l26" class="clip tline out" data-start="25.7000" data-duration="0.1000" data-track-index="4">podinfo-8qsq5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;8m1s&nbsp;&nbsp;&nbsp;&nbsp;172.31.39.226&nbsp;&nbsp; ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l27" class="clip tline out hl" data-start="25.7000" data-duration="0.1000" data-track-index="4">podinfo-worker-1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10.244.0.2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l28" class="clip tline out" data-start="25.7000" data-duration="0.1000" data-track-index="4">podinfo-worker-2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6m29s&nbsp;&nbsp; 10.244.1.2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-34-27&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+</div></div>
+    <div id="seg11-term29" class="clip term" data-start="25.8000" data-duration="8.6000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg11-l30" class="clip tline cmd" data-start="26.0000" data-duration="8.4000" data-track-index="4"><span id="seg11-l30-t0" class="tw" style="--nch:50">$ PODINFO_IP=$(kubectl get pod podinfo-worker-1 -o</span><span id="seg11-l30-t1" class="tw" style="--nch:29">&nbsp;&nbsp;jsonpath='{.status.podIP}')</span><span id="seg11-l30-c" class="caret">&#9612;</span></div>
+<div id="seg11-l31" class="clip tline out" data-start="29.8000" data-duration="4.6000" data-track-index="4">PODINFO_IP=10.244.0.2</div>
+<div id="seg11-l32" class="clip tline cmd" data-start="30.0000" data-duration="4.4000" data-track-index="4"><span id="seg11-l32-t0" class="tw" style="--nch:43">$ kubectl exec client-worker-1 -- curl -fsS</span><span id="seg11-l32-t1" class="tw" style="--nch:37">&nbsp;&nbsp;"http://${PODINFO_IP}:9898/version"</span><span id="seg11-l32-c" class="caret">&#9612;</span></div>
+<div id="seg11-l33" class="clip tline out" data-start="33.2000" data-duration="1.2000" data-track-index="4">{</div>
+<div id="seg11-l34" class="clip tline out" data-start="33.2000" data-duration="1.2000" data-track-index="4">&nbsp;&nbsp;"commit": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",</div>
+<div id="seg11-l35" class="clip tline out" data-start="33.2000" data-duration="1.2000" data-track-index="4">&nbsp;&nbsp;"version": "7.0.0"</div>
+<div id="seg11-l36" class="clip tline out" data-start="33.2000" data-duration="1.2000" data-track-index="4">}</div>
+</div></div>
+    <div id="seg11-e37" class="clip pill green" data-start="33.2000" data-duration="8.3000" data-track-index="3" style="left:80px; top:560px; width:480px; height:56px; font-size:26px;"><div id="seg11-e37-in">&#9679; Same node &mdash; version 7.0.0</div></div>
+    <div id="seg11-e38" class="clip line" data-start="41.5000" data-duration="4.2000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg11-e38-in">Ab route table parhte hain</div></div>
+    <div id="seg11-e39" class="clip line small" data-start="45.7000" data-duration="6.7000" data-track-index="3" style="left:80px; top:250px; width:1760px; height:34px;"><div id="seg11-e39-in">Route table matlab &mdash; machine ki diary, jis mein likha hota hai ke kis subnet ke liye traffic kahan bhejna hai</div></div>
+    <div id="seg11-term40" class="clip term" data-start="52.4000" data-duration="20.6000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg11-l41" class="clip tline cmd" data-start="52.4000" data-duration="20.6000" data-track-index="4"><span id="seg11-l41-t0" class="tw" style="--nch:15">$ ip route show</span><span id="seg11-l41-c" class="caret">&#9612;</span></div>
+<div id="seg11-l42" class="clip tline out" data-start="55.0000" data-duration="18.0000" data-track-index="4">default via 172.31.32.1 dev ens5 proto dhcp src 172.31.39.226 metric 100</div>
+<div id="seg11-l43" class="clip tline out" data-start="55.0000" data-duration="18.0000" data-track-index="4">10.4.0.0/24 dev nerdctl0 proto kernel scope link src 10.4.0.1</div>
+<div id="seg11-l44" class="clip tline out hl" data-start="55.0000" data-duration="18.0000" data-track-index="4">10.244.0.0/24 dev cni0 proto kernel scope link src 10.244.0.1</div>
+<div id="seg11-l45" class="clip tline out" data-start="55.0000" data-duration="18.0000" data-track-index="4">10.244.1.0/24 via 10.244.1.0 dev flannel.1 onlink</div>
+<div id="seg11-l46" class="clip tline out" data-start="55.0000" data-duration="18.0000" data-track-index="4">172.31.32.0/20 dev ens5 proto kernel scope link src 172.31.39.226 metric 100</div>
+</div></div>
+    <div id="seg11-e47" class="clip line" data-start="55.0000" data-duration="4.3000" data-track-index="3" style="left:80px; top:700px; width:1500px; height:34px;"><div id="seg11-e47-in">Local Pod subnet <b>10.244.0.0/24</b> dev cni0 dikh raha hai</div></div>
+    <div id="seg11-e48" class="clip line red small" data-start="59.3000" data-duration="6.7000" data-track-index="3" style="left:80px; top:750px; width:1760px; height:34px; font-size:22px;"><div id="seg11-e48-in">Script kehta hai &ldquo;abhi Flannel interface nahi dikhe ga&rdquo; &mdash; asal table mein <b>flannel.1 route pehle se hai</b></div></div>
+    <div id="seg11-e49" class="clip line muted small" data-start="63.0000" data-duration="6.0000" data-track-index="3" style="left:80px; top:800px; width:1760px; height:34px; font-size:20px;"><div id="seg11-e49-in">Wajah: worker-1 ka flanneld worker-2 ka subnet lease <b>Kubernetes API se pehle hi seekh chuka tha</b> (capture 117; 111 ka log: PublicIP 172.31.34.27)</div></div>
+    <div id="seg11-e50" class="clip panel" data-start="73.0000" data-duration="48.7000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg11-e50-in"></div></div>
+    <div id="seg11-e51" class="clip stitle" data-start="73.0000" data-duration="48.7000" data-track-index="3" style="left:110px; top:172px; width:1700px; height:34px;"><div id="seg11-e51-in">Ab worker-2 par wahi kaam dohrate hain &mdash; <b>steps wahi 6 hain, files wahi hain</b></div></div>
+    <div id="seg11-e52" class="clip line" data-start="78.3000" data-duration="4.0000" data-track-index="3" style="left:110px; top:240px; width:1500px; height:34px;"><div id="seg11-e52-in">1 &nbsp; Download + install &nbsp; <span style='color:#8b98a5'>(capture 118)</span></div></div>
+    <div id="seg11-e53" class="clip line" data-start="82.2000" data-duration="4.0000" data-track-index="3" style="left:110px; top:290px; width:1500px; height:34px;"><div id="seg11-e53-in">2 &nbsp; flanneld.service unit file &nbsp; <span style='color:#8b98a5'>(119)</span></div></div>
+    <div id="seg11-e54" class="clip line" data-start="86.0000" data-duration="4.0000" data-track-index="3" style="left:110px; top:340px; width:1650px; height:34px;"><div id="seg11-e54-in">3 &nbsp; net-conf.json &nbsp; <span style='color:#8b98a5'>(120)</span> &nbsp;&nbsp; 4 &nbsp; 10-flannel.conflist &nbsp; <span style='color:#8b98a5'>(121)</span></div></div>
+    <div id="seg11-e55" class="clip line" data-start="89.0000" data-duration="4.0000" data-track-index="3" style="left:110px; top:390px; width:1650px; height:34px;"><div id="seg11-e55-in">5 &nbsp; kubeconfig copy &mdash; sudo-cat relay, chmod 644 &nbsp; <span style='color:#8b98a5'>(122)</span></div></div>
+    <div id="seg11-e56" class="clip line" data-start="93.0000" data-duration="4.0000" data-track-index="3" style="left:110px; top:440px; width:1650px; height:34px;"><div id="seg11-e56-in">6 &nbsp; Kernel modules + flanneld start + bridge hatayen &nbsp; <span style='color:#8b98a5'>(123-126)</span></div></div>
+    <div id="seg11-e57" class="clip line small" data-start="98.1000" data-duration="7.6000" data-track-index="3" style="left:110px; top:500px; width:1650px; height:34px;"><div id="seg11-e57-in">Files <b>identical</b> hain &mdash; manual bridge mein har node ko alag subnet apni CNI config mein likhna parta hai</div></div>
+    <div id="seg11-e58" class="clip line small" data-start="105.7000" data-duration="6.0000" data-track-index="3" style="left:110px; top:550px; width:1650px; height:34px;"><div id="seg11-e58-in">Flannel mein sab config files dono workers par <b>same</b> hain &mdash; Flannel Node ka assigned Pod CIDR Kubernetes se khud parhta hai</div></div>
+    <div id="seg11-e59" class="clip line" data-start="111.1000" data-duration="6.7000" data-track-index="3" style="left:110px; top:610px; width:1650px; height:34px;"><div id="seg11-e59-in">Yehi automation ka matlab hai &mdash; <b>config ek dafa likhte hain, har node khud apna hissa dhoond le</b></div></div>
+    <div id="seg11-e60" class="clip line" data-start="121.7000" data-duration="5.0000" data-track-index="3" style="left:80px; top:200px; width:1600px; height:34px;"><div id="seg11-e60-in">Ab cross-node check &mdash; wahi curl jo pehle <b>timeout</b> hota tha</div></div>
+    <div id="seg11-term61" class="clip term" data-start="126.7000" data-duration="13.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg11-l62" class="clip tline cmd" data-start="127.2000" data-duration="12.5000" data-track-index="4"><span id="seg11-l62-t0" class="tw" style="--nch:37">$ kubectl delete pod podinfo-worker-2</span><span id="seg11-l62-c" class="caret">&#9612;</span></div>
+<div id="seg11-l63" class="clip tline out" data-start="129.5000" data-duration="10.2000" data-track-index="4">pod "podinfo-worker-2" deleted from default namespace</div>
+<div id="seg11-l64" class="clip tline cmd" data-start="130.0000" data-duration="9.7000" data-track-index="4"><span id="seg11-l64-t0" class="tw" style="--nch:26">$ kubectl apply -f - <<EOF</span><span id="seg11-l64-c" class="caret">&#9612;</span></div>
+<div id="seg11-l65" class="clip tline out" data-start="131.5000" data-duration="8.2000" data-track-index="4">pod/podinfo-worker-2 created</div>
+<div id="seg11-l66" class="clip tline cmd" data-start="132.0000" data-duration="7.7000" data-track-index="4"><span id="seg11-l66-t0" class="tw" style="--nch:72">$ kubectl wait --for=condition=Ready pod podinfo-worker-2 --timeout=300s</span><span id="seg11-l66-c" class="caret">&#9612;</span></div>
+<div id="seg11-l67" class="clip tline out" data-start="134.5000" data-duration="5.2000" data-track-index="4">pod/podinfo-worker-2 condition met</div>
+<div id="seg11-l68" class="clip tline cmd" data-start="135.5000" data-duration="4.2000" data-track-index="4"><span id="seg11-l68-t0" class="tw" style="--nch:26">$ kubectl get pods -o wide</span><span id="seg11-l68-c" class="caret">&#9612;</span></div>
+<div id="seg11-l69" class="clip tline out" data-start="137.5000" data-duration="2.2000" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; READY&nbsp;&nbsp; STATUS&nbsp;&nbsp;&nbsp;&nbsp;RESTARTS&nbsp;&nbsp; AGE&nbsp;&nbsp;&nbsp;&nbsp; IP&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NODE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; NOMINATED NODE&nbsp;&nbsp; READINESS GATES</div>
+<div id="seg11-l70" class="clip tline out" data-start="137.5000" data-duration="2.2000" data-track-index="4">client-worker-1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;17s&nbsp;&nbsp;&nbsp;&nbsp; 10.244.0.3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l71" class="clip tline out" data-start="137.5000" data-duration="2.2000" data-track-index="4">nginx-86b74b6649-lmd9n&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;30h&nbsp;&nbsp;&nbsp;&nbsp; 10.4.0.3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l72" class="clip tline out" data-start="137.5000" data-duration="2.2000" data-track-index="4">nginx-86b74b6649-pjpqt&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;30h&nbsp;&nbsp;&nbsp;&nbsp; 10.4.0.4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l73" class="clip tline out" data-start="137.5000" data-duration="2.2000" data-track-index="4">podinfo-8qsq5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;8m15s&nbsp;&nbsp; 172.31.39.226&nbsp;&nbsp; ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l74" class="clip tline out" data-start="137.5000" data-duration="2.2000" data-track-index="4">podinfo-worker-1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;17s&nbsp;&nbsp;&nbsp;&nbsp; 10.244.0.2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-39-226&nbsp;&nbsp; &lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg11-l75" class="clip tline out hl" data-start="137.5000" data-duration="2.2000" data-track-index="4">podinfo-worker-2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2s&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10.244.1.2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip-172-31-34-27&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+</div></div>
+    <div id="seg11-term76" class="clip term" data-start="140.0000" data-duration="15.7000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg11-l77" class="clip tline cmd" data-start="140.5000" data-duration="15.2000" data-track-index="4"><span id="seg11-l77-t0" class="tw" style="--nch:50">$ PODINFO_IP=$(kubectl get pod podinfo-worker-2 -o</span><span id="seg11-l77-t1" class="tw" style="--nch:29">&nbsp;&nbsp;jsonpath='{.status.podIP}')</span><span id="seg11-l77-c" class="caret">&#9612;</span></div>
+<div id="seg11-l78" class="clip tline out" data-start="143.0000" data-duration="12.7000" data-track-index="4">PODINFO_IP=10.244.1.2</div>
+<div id="seg11-l79" class="clip tline cmd" data-start="144.0000" data-duration="11.7000" data-track-index="4"><span id="seg11-l79-t0" class="tw" style="--nch:43">$ kubectl exec client-worker-1 -- curl -fsS</span><span id="seg11-l79-t1" class="tw" style="--nch:37">&nbsp;&nbsp;"http://${PODINFO_IP}:9898/version"</span><span id="seg11-l79-c" class="caret">&#9612;</span></div>
+<div id="seg11-l80" class="clip tline out" data-start="151.7000" data-duration="4.0000" data-track-index="4">{</div>
+<div id="seg11-l81" class="clip tline out" data-start="151.7000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;"commit": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",</div>
+<div id="seg11-l82" class="clip tline out" data-start="151.7000" data-duration="4.0000" data-track-index="4">&nbsp;&nbsp;"version": "7.0.0"</div>
+<div id="seg11-l83" class="clip tline out" data-start="151.7000" data-duration="4.0000" data-track-index="4">}</div>
+</div></div>
+    <div id="seg11-e84" class="clip pill green" data-start="151.7000" data-duration="8.5000" data-track-index="3" style="left:80px; top:700px; width:520px; height:56px; font-size:26px;"><div id="seg11-e84-in">&#9679; Ab chalta hai &mdash; version 7.0.0</div></div>
+    <div id="seg11-e85" class="clip line" data-start="153.0000" data-duration="7.2000" data-track-index="3" style="left:80px; top:770px; width:1500px; height:34px;"><div id="seg11-e85-in">Wahi check jo pehle timeout hota hai, ab <b>jawab deta hai</b></div></div>
+    <div id="seg11-e86" class="clip line small" data-start="155.7000" data-duration="4.5000" data-track-index="3" style="left:80px; top:820px; width:1760px; height:34px;"><div id="seg11-e86-in">Ye kya prove karta hai? <b>Flannel kaam kar raha hai</b> &mdash; manual routes ke baghair cross-node traffic chal raha hai</div></div>
+    <div id="seg11-e87" class="clip panel" data-start="160.2000" data-duration="20.0000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg11-e87-in"></div></div>
+    <div id="seg11-e88" class="clip stitle" data-start="160.2000" data-duration="20.0000" data-track-index="3" style="left:110px; top:172px; width:1200px; height:34px;"><div id="seg11-e88-in">Yehi <b>VXLAN</b> hai</div></div>
+    <div id="seg11-e89" class="clip pill orange" data-start="162.0000" data-duration="18.2000" data-track-index="3" style="left:110px; top:260px; width:520px; height:60px; font-size:24px;"><div id="seg11-e89-in">client-worker-1 &nbsp; 10.244.0.3</div></div>
+    <div id="seg11-e90" class="clip line small" data-start="164.8000" data-duration="15.4000" data-track-index="3" style="left:110px; top:340px; width:1650px; height:34px;"><div id="seg11-e90-in">10.244.1.x ko packet bhejta hai &rarr; Flannel <b>encapsulate</b> kar ke worker-2 tak pahunchata hai</div></div>
+    <div id="seg11-e91" class="clip pill orange" data-start="170.6000" data-duration="9.6000" data-track-index="3" style="left:110px; top:420px; width:520px; height:60px; font-size:24px;"><div id="seg11-e91-in">worker-2 ka Flannel &nbsp; unwrap</div></div>
+    <div id="seg11-e92" class="clip line small" data-start="175.8000" data-duration="4.4000" data-track-index="3" style="left:110px; top:500px; width:1400px; height:34px;"><div id="seg11-e92-in">unwrap kar ke <b>podinfo</b> ko de deta hai</div></div>
+    <div id="seg11-e93" class="clip line" data-start="180.4000" data-duration="7.9000" data-track-index="3" style="left:80px; top:760px; width:1760px; height:34px;"><div id="seg11-e93-in">Future mein Kubernetes networking par ek <b>series</b> banayen ge &mdash; is mein is ko mazeed dekhen ge</div></div>
+    <div id="seg11-term94" class="clip term" data-start="188.3000" data-duration="10.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg11-l95" class="clip tline cmd" data-start="188.3000" data-duration="10.0000" data-track-index="4"><span id="seg11-l95-t0" class="tw" style="--nch:15">$ ip route show</span><span id="seg11-l95-c" class="caret">&#9612;</span></div>
+<div id="seg11-l96" class="clip tline out hl" data-start="190.5000" data-duration="7.8000" data-track-index="4">10.244.0.0/24 dev cni0 proto kernel scope link src 10.244.0.1</div>
+<div id="seg11-l97" class="clip tline out hl" data-start="190.5000" data-duration="7.8000" data-track-index="4">10.244.1.0/24 via 10.244.1.0 dev flannel.1 onlink</div>
+</div></div>
+    <div id="seg11-e98" class="clip line small" data-start="192.2000" data-duration="6.1000" data-track-index="3" style="left:80px; top:560px; width:1600px; height:34px;"><div id="seg11-e98-in">Worker-1: local <b>10.244.0.0/24 cni0</b> par, aur <b>10.244.1.0/24 flannel.1</b> par</div></div>
+    <div id="seg11-term99" class="clip term" data-start="198.3000" data-duration="6.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-2: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg11-l100" class="clip tline cmd" data-start="198.3000" data-duration="6.0000" data-track-index="4"><span id="seg11-l100-t0" class="tw" style="--nch:15">$ ip route show</span><span id="seg11-l100-c" class="caret">&#9612;</span></div>
+<div id="seg11-l101" class="clip tline out hl" data-start="200.5000" data-duration="3.8000" data-track-index="4">10.244.0.0/24 via 10.244.0.0 dev flannel.1 onlink</div>
+<div id="seg11-l102" class="clip tline out hl" data-start="200.5000" data-duration="3.8000" data-track-index="4">10.244.1.0/24 dev cni0 proto kernel scope link src 10.244.1.1</div>
+</div></div>
+    <div id="seg11-e103" class="clip line small" data-start="202.0000" data-duration="2.2000" data-track-index="3" style="left:80px; top:560px; width:1400px; height:34px;"><div id="seg11-e103-in">Worker-2: <b>10.244.0.0/24 flannel.1</b> par dikhe ga</div></div>
+    <div id="seg11-e104" class="clip line" data-start="204.4000" data-duration="7.9000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg11-e104-in">Route table hi <b>sach</b> hai</div></div>
+    <div id="seg11-e105" class="clip line" data-start="212.3000" data-duration="4.9000" data-track-index="3" style="left:80px; top:250px; width:1700px; height:34px;"><div id="seg11-e105-in">Flannel koi jaadu nahi karta &mdash; woh sirf <b>routes aur ek tunnel interface</b> banata hai</div></div>
+    <div id="seg11-e106" class="clip line small" data-start="217.2000" data-duration="4.8000" data-track-index="3" style="left:80px; top:300px; width:1760px; height:34px;"><div id="seg11-e106-in">Jo kaam tum manual routes se haath se karte ho, wohi kaam Flannel <b>automate</b> kar deta hai, plus encapsulation</div></div>
+    <div id="seg11-e107" class="clip line small" data-start="222.0000" data-duration="9.4000" data-track-index="3" style="left:80px; top:350px; width:1700px; height:34px;"><div id="seg11-e107-in">Taake underlying network ko Pod subnets ke baare mein <b>kuch pata hone ki zaroorat na ho</b></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg11-e1", "#seg11-e1-in", 1.4600);
+    fadeIn("#seg11-e2", "#seg11-e2-in", 1.4600);
+    fadeIn("#seg11-e3", "#seg11-e3-in", 5.0000);
+    fadeIn("#seg11-e4", "#seg11-e4-in", 9.9000);
+    fadeIn("#seg11-e5", "#seg11-e5-in", 16.3000);
+    fadeIn("#seg11-e6", "#seg11-e6-in", 16.3000);
+    fadeIn("#seg11-e7", "#seg11-e7-in", 17.5000);
+    fadeIn("#seg11-e8", "#seg11-e8-in", 18.5000);
+    fadeIn("#seg11-e9", "#seg11-e9-in", 19.5000);
+    fadeIn("#seg11-term10", null, 16.3000);
+    tl.fromTo("#seg11-l11-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.5333, ease: "steps(53)" }, 16.8000);
+    tl.to("#seg11-l11-c", { opacity: 0, duration: 0.01 }, 20.3333);
+    lineFade("#seg11-l11", 16.8000);
+    lineFade("#seg11-l12", 19.5000);
+    lineFade("#seg11-l13", 19.5000);
+    tl.fromTo("#seg11-l14-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.7333, ease: "steps(26)" }, 20.5000);
+    tl.to("#seg11-l14-c", { opacity: 0, duration: 0.01 }, 22.2333);
+    lineFade("#seg11-l14", 20.5000);
+    lineFade("#seg11-l15", 22.5000);
+    lineFade("#seg11-l16", 22.5000);
+    fadeIn("#seg11-term17", null, 22.5000);
+    tl.fromTo("#seg11-l18-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8500, ease: "steps(57)" }, 22.8000);
+    tl.fromTo("#seg11-l18-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.6000, ease: "steps(32)" }, 25.6500);
+    tl.to("#seg11-l18-c", { opacity: 0, duration: 0.01 }, 27.2500);
+    lineFade("#seg11-l18", 22.8000);
+    lineFade("#seg11-l19", 24.0000);
+    lineFade("#seg11-l20", 24.0000);
+    tl.fromTo("#seg11-l21-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.3000, ease: "steps(26)" }, 24.5000);
+    tl.to("#seg11-l21-c", { opacity: 0, duration: 0.01 }, 25.8000);
+    lineFade("#seg11-l21", 24.5000);
+    lineFade("#seg11-l22", 25.7000);
+    lineFade("#seg11-l23", 25.7000);
+    lineFade("#seg11-l24", 25.7000);
+    lineFade("#seg11-l25", 25.7000);
+    lineFade("#seg11-l26", 25.7000);
+    lineFade("#seg11-l27", 25.7000);
+    lineFade("#seg11-l28", 25.7000);
+    fadeIn("#seg11-term29", null, 25.8000);
+    tl.fromTo("#seg11-l30-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.5000, ease: "steps(50)" }, 26.0000);
+    tl.fromTo("#seg11-l30-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.4500, ease: "steps(29)" }, 28.5000);
+    tl.to("#seg11-l30-c", { opacity: 0, duration: 0.01 }, 29.9500);
+    lineFade("#seg11-l30", 26.0000);
+    lineFade("#seg11-l31", 29.8000);
+    tl.fromTo("#seg11-l32-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.7200, ease: "steps(43)" }, 30.0000);
+    tl.fromTo("#seg11-l32-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.4800, ease: "steps(37)" }, 31.7200);
+    tl.to("#seg11-l32-c", { opacity: 0, duration: 0.01 }, 33.2000);
+    lineFade("#seg11-l32", 30.0000);
+    lineFade("#seg11-l33", 33.2000);
+    lineFade("#seg11-l34", 33.2000);
+    lineFade("#seg11-l35", 33.2000);
+    lineFade("#seg11-l36", 33.2000);
+    fadeIn("#seg11-e37", "#seg11-e37-in", 33.2000);
+    fadeIn("#seg11-e38", "#seg11-e38-in", 41.5000);
+    fadeIn("#seg11-e39", "#seg11-e39-in", 45.7000);
+    fadeIn("#seg11-term40", null, 52.4000);
+    tl.fromTo("#seg11-l41-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.0000, ease: "steps(15)" }, 52.4000);
+    tl.to("#seg11-l41-c", { opacity: 0, duration: 0.01 }, 53.4000);
+    lineFade("#seg11-l41", 52.4000);
+    lineFade("#seg11-l42", 55.0000);
+    lineFade("#seg11-l43", 55.0000);
+    lineFade("#seg11-l44", 55.0000);
+    lineFade("#seg11-l45", 55.0000);
+    lineFade("#seg11-l46", 55.0000);
+    fadeIn("#seg11-e47", "#seg11-e47-in", 55.0000);
+    fadeIn("#seg11-e48", "#seg11-e48-in", 59.3000);
+    fadeIn("#seg11-e49", "#seg11-e49-in", 63.0000);
+    fadeIn("#seg11-e50", "#seg11-e50-in", 73.0000);
+    fadeIn("#seg11-e51", "#seg11-e51-in", 73.0000);
+    fadeIn("#seg11-e52", "#seg11-e52-in", 78.3000);
+    fadeIn("#seg11-e53", "#seg11-e53-in", 82.2000);
+    fadeIn("#seg11-e54", "#seg11-e54-in", 86.0000);
+    fadeIn("#seg11-e55", "#seg11-e55-in", 89.0000);
+    fadeIn("#seg11-e56", "#seg11-e56-in", 93.0000);
+    fadeIn("#seg11-e57", "#seg11-e57-in", 98.1000);
+    fadeIn("#seg11-e58", "#seg11-e58-in", 105.7000);
+    fadeIn("#seg11-e59", "#seg11-e59-in", 111.1000);
+    fadeIn("#seg11-e60", "#seg11-e60-in", 121.7000);
+    fadeIn("#seg11-term61", null, 126.7000);
+    tl.fromTo("#seg11-l62-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4667, ease: "steps(37)" }, 127.2000);
+    tl.to("#seg11-l62-c", { opacity: 0, duration: 0.01 }, 129.6667);
+    lineFade("#seg11-l62", 127.2000);
+    lineFade("#seg11-l63", 129.5000);
+    tl.fromTo("#seg11-l64-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.7333, ease: "steps(26)" }, 130.0000);
+    tl.to("#seg11-l64-c", { opacity: 0, duration: 0.01 }, 131.7333);
+    lineFade("#seg11-l64", 130.0000);
+    lineFade("#seg11-l65", 131.5000);
+    tl.fromTo("#seg11-l66-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.6000, ease: "steps(72)" }, 132.0000);
+    tl.to("#seg11-l66-c", { opacity: 0, duration: 0.01 }, 135.6000);
+    lineFade("#seg11-l66", 132.0000);
+    lineFade("#seg11-l67", 134.5000);
+    tl.fromTo("#seg11-l68-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.3000, ease: "steps(26)" }, 135.5000);
+    tl.to("#seg11-l68-c", { opacity: 0, duration: 0.01 }, 136.8000);
+    lineFade("#seg11-l68", 135.5000);
+    lineFade("#seg11-l69", 137.5000);
+    lineFade("#seg11-l70", 137.5000);
+    lineFade("#seg11-l71", 137.5000);
+    lineFade("#seg11-l72", 137.5000);
+    lineFade("#seg11-l73", 137.5000);
+    lineFade("#seg11-l74", 137.5000);
+    lineFade("#seg11-l75", 137.5000);
+    fadeIn("#seg11-term76", null, 140.0000);
+    tl.fromTo("#seg11-l77-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.3333, ease: "steps(50)" }, 140.5000);
+    tl.fromTo("#seg11-l77-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.9333, ease: "steps(29)" }, 143.8333);
+    tl.to("#seg11-l77-c", { opacity: 0, duration: 0.01 }, 145.7667);
+    lineFade("#seg11-l77", 140.5000);
+    lineFade("#seg11-l78", 143.0000);
+    tl.fromTo("#seg11-l79-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.1500, ease: "steps(43)" }, 144.0000);
+    tl.fromTo("#seg11-l79-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.8500, ease: "steps(37)" }, 146.1500);
+    tl.to("#seg11-l79-c", { opacity: 0, duration: 0.01 }, 148.0000);
+    lineFade("#seg11-l79", 144.0000);
+    lineFade("#seg11-l80", 151.7000);
+    lineFade("#seg11-l81", 151.7000);
+    lineFade("#seg11-l82", 151.7000);
+    lineFade("#seg11-l83", 151.7000);
+    fadeIn("#seg11-e84", "#seg11-e84-in", 151.7000);
+    fadeIn("#seg11-e85", "#seg11-e85-in", 153.0000);
+    fadeIn("#seg11-e86", "#seg11-e86-in", 155.7000);
+    fadeIn("#seg11-e87", "#seg11-e87-in", 160.2000);
+    fadeIn("#seg11-e88", "#seg11-e88-in", 160.2000);
+    fadeIn("#seg11-e89", "#seg11-e89-in", 162.0000);
+    fadeIn("#seg11-e90", "#seg11-e90-in", 164.8000);
+    fadeIn("#seg11-e91", "#seg11-e91-in", 170.6000);
+    fadeIn("#seg11-e92", "#seg11-e92-in", 175.8000);
+    fadeIn("#seg11-e93", "#seg11-e93-in", 180.4000);
+    fadeIn("#seg11-term94", null, 188.3000);
+    tl.fromTo("#seg11-l95-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.0000, ease: "steps(15)" }, 188.3000);
+    tl.to("#seg11-l95-c", { opacity: 0, duration: 0.01 }, 189.3000);
+    lineFade("#seg11-l95", 188.3000);
+    lineFade("#seg11-l96", 190.5000);
+    lineFade("#seg11-l97", 190.5000);
+    fadeIn("#seg11-e98", "#seg11-e98-in", 192.2000);
+    fadeIn("#seg11-term99", null, 198.3000);
+    tl.fromTo("#seg11-l100-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.0000, ease: "steps(15)" }, 198.3000);
+    tl.to("#seg11-l100-c", { opacity: 0, duration: 0.01 }, 199.3000);
+    lineFade("#seg11-l100", 198.3000);
+    lineFade("#seg11-l101", 200.5000);
+    lineFade("#seg11-l102", 200.5000);
+    fadeIn("#seg11-e103", "#seg11-e103-in", 202.0000);
+    fadeIn("#seg11-e104", "#seg11-e104-in", 204.4000);
+    fadeIn("#seg11-e105", "#seg11-e105-in", 212.3000);
+    fadeIn("#seg11-e106", "#seg11-e106-in", 217.2000);
+    fadeIn("#seg11-e107", "#seg11-e107-in", 222.0000);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg11"] = tl;
+  </script>
+</template>
