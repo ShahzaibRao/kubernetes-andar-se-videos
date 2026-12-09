@@ -1,0 +1,11 @@
+# cd ~
+curl -fsSLO https://github.com/etcd-io/auger/releases/download/v1.0.3/auger_1.0.3_linux_amd64.tar.gz
+tar xzvof auger_1.0.3_linux_amd64.tar.gz
+sudo install -m 755 auger /usr/local/bin
+ls -l /usr/local/bin/auger
+LICENSE
+README.md
+auger
+augerctl
+-rwxr-xr-x 1 root root 30548152 Dec  6 10:31 /usr/local/bin/auger
+# exit code: 0
