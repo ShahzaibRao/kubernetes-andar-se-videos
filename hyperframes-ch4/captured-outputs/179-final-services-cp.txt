@@ -1,0 +1,11 @@
+# sudo systemctl is-active etcd kube-apiserver kube-scheduler kube-controller-manager coredns
+# kubectl cluster-info
+active
+active
+active
+active
+active
+Kubernetes control plane is running at https://127.0.0.1:6443
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+# exit code: 0
