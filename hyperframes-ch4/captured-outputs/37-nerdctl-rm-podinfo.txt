@@ -1,0 +1,3 @@
+# sudo nerdctl rm -f podinfo
+podinfo
+# exit code: 0
