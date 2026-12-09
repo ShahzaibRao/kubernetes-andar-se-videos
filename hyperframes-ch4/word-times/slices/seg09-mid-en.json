@@ -1,0 +1,319 @@
+{
+ "file": "seg09-mid.wav",
+ "offset": 22.0,
+ "language": "en",
+ "duration": 58.0,
+ "text": "Every node runs on every node.  Cluster level coordination is done.  Cni plugin port networking is configured.  Flannel works.  But node port CID is used.  Cluster void 10.244.0.0.16 is used.  Flannel runs on every worker as dSystemD service.  Node subnet assignment is watched by Kubernetes API.  Flannel config is installed to delegate Flannel plugin to container dPorts Networking.",
+ "words": [
+  {
+   "w": "Every",
+   "start": 22.0,
+   "end": 23.34
+  },
+  {
+   "w": "node",
+   "start": 23.34,
+   "end": 23.84
+  },
+  {
+   "w": "runs",
+   "start": 23.84,
+   "end": 24.1
+  },
+  {
+   "w": "on",
+   "start": 24.1,
+   "end": 24.46
+  },
+  {
+   "w": "every",
+   "start": 24.46,
+   "end": 24.46
+  },
+  {
+   "w": "node.",
+   "start": 24.46,
+   "end": 24.46
+  },
+  {
+   "w": "Cluster",
+   "start": 24.62,
+   "end": 25.06
+  },
+  {
+   "w": "level",
+   "start": 25.06,
+   "end": 25.38
+  },
+  {
+   "w": "coordination",
+   "start": 25.38,
+   "end": 25.84
+  },
+  {
+   "w": "is",
+   "start": 25.84,
+   "end": 26.08
+  },
+  {
+   "w": "done.",
+   "start": 26.08,
+   "end": 26.24
+  },
+  {
+   "w": "Cni",
+   "start": 26.56,
+   "end": 27.0
+  },
+  {
+   "w": "plugin",
+   "start": 27.0,
+   "end": 27.34
+  },
+  {
+   "w": "port",
+   "start": 27.34,
+   "end": 27.76
+  },
+  {
+   "w": "networking",
+   "start": 27.76,
+   "end": 28.3
+  },
+  {
+   "w": "is",
+   "start": 28.3,
+   "end": 28.88
+  },
+  {
+   "w": "configured.",
+   "start": 28.88,
+   "end": 29.16
+  },
+  {
+   "w": "Flannel",
+   "start": 32.08,
+   "end": 32.88
+  },
+  {
+   "w": "works.",
+   "start": 32.88,
+   "end": 33.68
+  },
+  {
+   "w": "But",
+   "start": 34.88,
+   "end": 35.36
+  },
+  {
+   "w": "node",
+   "start": 35.36,
+   "end": 35.64
+  },
+  {
+   "w": "port",
+   "start": 35.64,
+   "end": 35.96
+  },
+  {
+   "w": "CID",
+   "start": 35.96,
+   "end": 36.5
+  },
+  {
+   "w": "is",
+   "start": 36.5,
+   "end": 36.6
+  },
+  {
+   "w": "used.",
+   "start": 36.6,
+   "end": 36.84
+  },
+  {
+   "w": "Cluster",
+   "start": 37.44,
+   "end": 37.72
+  },
+  {
+   "w": "void",
+   "start": 37.72,
+   "end": 38.04
+  },
+  {
+   "w": "10",
+   "start": 38.04,
+   "end": 39.06
+  },
+  {
+   "w": ".244",
+   "start": 39.06,
+   "end": 39.88
+  },
+  {
+   "w": ".0",
+   "start": 39.88,
+   "end": 40.16
+  },
+  {
+   "w": ".0",
+   "start": 40.16,
+   "end": 40.5
+  },
+  {
+   "w": ".16",
+   "start": 40.5,
+   "end": 40.84
+  },
+  {
+   "w": "is",
+   "start": 40.84,
+   "end": 40.94
+  },
+  {
+   "w": "used.",
+   "start": 40.94,
+   "end": 41.16
+  },
+  {
+   "w": "Flannel",
+   "start": 41.6,
+   "end": 42.0
+  },
+  {
+   "w": "runs",
+   "start": 42.0,
+   "end": 42.18
+  },
+  {
+   "w": "on",
+   "start": 42.18,
+   "end": 42.18
+  },
+  {
+   "w": "every",
+   "start": 42.18,
+   "end": 42.18
+  },
+  {
+   "w": "worker",
+   "start": 42.18,
+   "end": 42.18
+  },
+  {
+   "w": "as",
+   "start": 42.18,
+   "end": 42.18
+  },
+  {
+   "w": "dSystemD",
+   "start": 42.18,
+   "end": 42.76
+  },
+  {
+   "w": "service.",
+   "start": 42.76,
+   "end": 43.16
+  },
+  {
+   "w": "Node",
+   "start": 45.08,
+   "end": 45.84
+  },
+  {
+   "w": "subnet",
+   "start": 45.84,
+   "end": 46.28
+  },
+  {
+   "w": "assignment",
+   "start": 46.28,
+   "end": 46.78
+  },
+  {
+   "w": "is",
+   "start": 46.78,
+   "end": 47.12
+  },
+  {
+   "w": "watched",
+   "start": 47.12,
+   "end": 47.12
+  },
+  {
+   "w": "by",
+   "start": 47.12,
+   "end": 47.16
+  },
+  {
+   "w": "Kubernetes",
+   "start": 47.16,
+   "end": 47.6
+  },
+  {
+   "w": "API.",
+   "start": 47.6,
+   "end": 47.94
+  },
+  {
+   "w": "Flannel",
+   "start": 47.94,
+   "end": 49.8
+  },
+  {
+   "w": "config",
+   "start": 49.8,
+   "end": 50.42
+  },
+  {
+   "w": "is",
+   "start": 50.42,
+   "end": 50.82
+  },
+  {
+   "w": "installed",
+   "start": 50.82,
+   "end": 51.38
+  },
+  {
+   "w": "to",
+   "start": 51.38,
+   "end": 51.68
+  },
+  {
+   "w": "delegate",
+   "start": 51.68,
+   "end": 51.96
+  },
+  {
+   "w": "Flannel",
+   "start": 51.96,
+   "end": 52.4
+  },
+  {
+   "w": "plugin",
+   "start": 52.4,
+   "end": 52.4
+  },
+  {
+   "w": "to",
+   "start": 52.4,
+   "end": 52.42
+  },
+  {
+   "w": "container",
+   "start": 52.42,
+   "end": 52.42
+  },
+  {
+   "w": "dPorts",
+   "start": 52.42,
+   "end": 53.48
+  },
+  {
+   "w": "Networking.",
+   "start": 53.48,
+   "end": 55.0
+  }
+ ]
+}
