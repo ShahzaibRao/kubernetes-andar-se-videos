@@ -1,0 +1,25 @@
+# sudo apt update
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Hit:1 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy InRelease
+Get:2 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+Get:3 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+Get:4 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+Get:5 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4073 kB]
+Get:6 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/main Translation-en [594 kB]
+Get:7 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [7038 kB]
+Get:8 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/restricted Translation-en [1346 kB]
+Get:9 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1307 kB]
+Get:10 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [86.3 kB]
+Get:11 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/multiverse Translation-en [16.4 kB]
+Get:12 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [3818 kB]
+Get:13 http://security.ubuntu.com/ubuntu jammy-security/main Translation-en [531 kB]
+Get:14 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1077 kB]
+Get:15 http://security.ubuntu.com/ubuntu jammy-security/universe Translation-en [243 kB]
+Fetched 20.5 MB in 4s (5519 kB/s)
+Reading package lists...
+Building dependency tree...
+Reading state information...
+16 packages can be upgraded. Run 'apt list --upgradable' to see them.
+# exit code: 0
