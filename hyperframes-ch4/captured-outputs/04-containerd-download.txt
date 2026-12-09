@@ -1,0 +1,4 @@
+# CONTAINERD_VERSION=2.2.1
+# cd ~
+# curl -fsSLO "https://github.com/containerd/containerd/releases/download/v${CONTAINERD_VERSION}/containerd-${CONTAINERD_VERSION}-linux-amd64.tar.gz"
+# exit code: 0
