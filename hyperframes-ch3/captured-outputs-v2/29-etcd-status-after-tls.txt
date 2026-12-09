@@ -1,0 +1,23 @@
+# sudo systemctl status etcd --no-pager
+● etcd.service - etcd - Highly-available key value store
+     Loaded: loaded (/etc/systemd/system/etcd.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:27:40 UTC; 15s ago
+       Docs: https://etcd.io
+   Main PID: 7659 (etcd)
+      Tasks: 7 (limit: 1020)
+     Memory: 24.0M
+        CPU: 116ms
+     CGroup: /system.slice/etcd.service
+             └─7659 /usr/local/bin/etcd
+
+Dec 06 10:27:40 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-06T10:27:40.652483Z","logger":"raft","caller":"v3@v3.6.0/node.go:370","msg":"raft.node: 8e9e05c52164694d elected leader 8e9e05c52164694d at term 3"}
+Dec 06 10:27:40 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-06T10:27:40.653667Z","caller":"embed/serve.go:138","msg":"ready to serve client requests"}
+Dec 06 10:27:40 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-06T10:27:40.653666Z","caller":"etcdserver/server.go:1804","msg":"published local member to cluster through raft","local-member-id":"8e9e05c52164694d","local-member-attributes":"{Name:ip-172-31-39-12 ClientURLs:[https://ip-172-31-39-12:2379]}","cluster-id":"cdf818194e3a8c32","publish-timeout":"7s"}
+Dec 06 10:27:40 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-06T10:27:40.654409Z","caller":"etcdmain/main.go:44","msg":"notifying init daemon"}
+Dec 06 10:27:40 ip-172-31-39-12 systemd[1]: Started etcd - Highly-available key value store.
+Dec 06 10:27:40 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-06T10:27:40.655689Z","caller":"v3rpc/health.go:63","msg":"grpc service status changed","service":"","status":"SERVING"}
+Dec 06 10:27:40 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-06T10:27:40.656196Z","caller":"etcdmain/main.go:50","msg":"successfully notified init daemon"}
+Dec 06 10:27:40 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-06T10:27:40.659080Z","caller":"embed/serve.go:283","msg":"serving client traffic securely","traffic":"grpc+http","address":"[::]:2379"}
+Dec 06 10:27:51 ip-172-31-39-12 etcd[7659]: {"level":"warn","ts":"2026-12-06T10:27:51.589580Z","caller":"embed/config_logging.go:188","msg":"rejected connection on client endpoint","remote-addr":"127.0.0.1:39720","server-name":"","error":"local error: tls: bad record MAC"}
+Dec 06 10:27:54 ip-172-31-39-12 etcd[7659]: {"level":"warn","ts":"2026-12-06T10:27:54.259352Z","caller":"embed/config_logging.go:188","msg":"rejected connection on client endpoint","remote-addr":"127.0.0.1:49798","server-name":"","error":"tls: client didn't provide a certificate"}
+# exit code: 0
