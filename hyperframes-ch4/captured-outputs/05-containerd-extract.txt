@@ -1,0 +1,9 @@
+# CONTAINERD_VERSION=2.2.1
+# cd ~
+# sudo tar xzvfC "containerd-${CONTAINERD_VERSION}-linux-amd64.tar.gz" /usr/local
+bin/
+bin/containerd-stress
+bin/containerd
+bin/ctr
+bin/containerd-shim-runc-v2
+# exit code: 0
