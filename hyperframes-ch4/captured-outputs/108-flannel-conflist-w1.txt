@@ -1,0 +1,22 @@
+# sudo tee /etc/cni/net.d/10-flannel.conflist > /dev/null <<'EOF'
+# {
+#   "name": "cbr0",
+#   "cniVersion": "1.0.0",
+#   "plugins": [
+#     {
+#       "type": "flannel",
+#       "delegate": {
+#         "hairpinMode": true,
+#         "isDefaultGateway": true
+#       }
+#     },
+#     {
+#       "type": "portmap",
+#       "capabilities": {
+#         "portMappings": true
+#       }
+#     }
+#   ]
+# }
+# EOF
+# exit code: 0
