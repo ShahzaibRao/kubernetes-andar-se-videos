@@ -1,0 +1,434 @@
+<template>
+  <style>
+    /* Scene 08 — CNI + podinfo :9898 (102.7333s).
+       Port of Remotion Scene08CNI (Chapter02Part2.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e, greenSoft #86efac.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Terminal cmd lines type at 2 frames/char (N/15 s, steps(N));
+       out lines fade in over 8 frames (0.267s). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card.green {
+      border-color: #22c55e;
+    }
+    .card .h {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .card .h28 {
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .card .sub {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .card .sub22 {
+      color: #8b98a5;
+      font-size: 22px;
+      font-weight: 600;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      padding: 10px 18px;
+      white-space: nowrap;
+    }
+    .chip.green {
+      color: #86efac;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #8b98a5;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8b98a5;
+      display: inline-block;
+    }
+    .pill.green {
+      border-color: #22c55e;
+    }
+    .pill.green .dot {
+      background: #22c55e;
+    }
+    .termwrap {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 370px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .tdot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .term-title {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .term-body {
+      padding: 22px 28px;
+    }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 19px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd {
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .tline.out {
+      color: #86efac;
+      font-weight: 500;
+    }
+    .twrap {
+      display: flex;
+      align-items: flex-start;
+    }
+    .tw {
+      display: inline-block;
+      max-width: calc(var(--hf-type-progress, 1) * 100%);
+      overflow: hidden;
+      white-space: nowrap;
+      word-break: break-word;
+    }
+    .caret {
+      width: 3px;
+      height: 28px;
+      background: #a5b4fc;
+      flex: 0 0 auto;
+      margin-left: 2px;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="seg08" data-width="1920" data-height="1080">
+    <div id="seg08-head" class="clip head" data-start="0" data-duration="102.7333" data-track-index="1">
+      <div id="seg08-head-in">
+        <div class="kicker">CHAPTER 2 · LESSON 03</div>
+        <div class="title">Pehli baar app ne jawab diya</div>
+      </div>
+    </div>
+
+    <!-- Phase 1: explanation cards (0-31.2s) -->
+    <div id="seg08-phase1" class="clip" data-start="0" data-duration="31.2" data-track-index="2" style="position: absolute; left: 96px; right: 96px; top: 300px; display: flex; gap: 24px;">
+      <div id="seg08-card-oci" class="clip card" data-start="3.1" data-duration="28.1" data-track-index="2" style="flex: 1 1 0;">
+        <div id="seg08-card-oci-in">
+          <div class="h">containerd → OCI runtime</div>
+          <div class="sub">process execution runtime ko deta hai</div>
+        </div>
+      </div>
+      <div id="seg08-card-cni" class="clip card blue" data-start="7.1" data-duration="24.1" data-track-index="2" style="flex: 1 1 0;">
+        <div id="seg08-card-cni-in">
+          <div class="h">network configuration → CNI</div>
+          <div class="sub">waise hi network CNI ko deta hai</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="seg08-cni-def" class="clip card" data-start="10.6" data-duration="20.6" data-track-index="2" style="position: absolute; left: 96px; right: 96px; top: 480px;">
+      <div class="h">CNI = Container Network Interface</div>
+      <div class="sub">ek specification hai — runtime network namespace kaise banaye, IP kaise de</div>
+    </div>
+
+    <div id="seg08-chips" class="clip" data-start="14.1" data-duration="17.1" data-track-index="2" style="position: absolute; left: 96px; top: 640px; display: flex; gap: 16px;">
+      <div id="seg08-chip-ns" class="clip chip" data-start="14.1" data-duration="17.1" data-track-index="2">
+        <div id="seg08-chip-ns-in">network namespace</div>
+      </div>
+      <div id="seg08-chip-ip" class="clip chip" data-start="17.4" data-duration="13.8" data-track-index="2">
+        <div id="seg08-chip-ip-in">IP dena</div>
+      </div>
+      <div id="seg08-chip-conn" class="clip chip" data-start="21.2" data-duration="10" data-track-index="2">
+        <div id="seg08-chip-conn-in">container ↔ host connectivity</div>
+      </div>
+    </div>
+
+    <div id="seg08-plugins" class="clip" data-start="21.8" data-duration="9.4" data-track-index="2" style="position: absolute; left: 96px; right: 96px; top: 730px; display: flex; gap: 16px; align-items: center;">
+      <span style="color: #e5e5f0; font-size: 28px; font-weight: 800;">Plugins kahan hote hain?</span>
+      <div id="seg08-chip-opt" class="clip chip green" data-start="24.4" data-duration="6.8" data-track-index="2">
+        <div id="seg08-chip-opt-in">/opt/cni/bin</div>
+      </div>
+      <div id="seg08-plugins-note" class="clip" data-start="26" data-duration="5.2" data-track-index="2">
+        <div id="seg08-plugins-note-in" style="color: #8b98a5; font-size: 24px; font-weight: 600;">ye convention hai — runtime aur network add-on dono yahin dekhte hain</div>
+      </div>
+    </div>
+
+    <!-- Slim context strip while terminals show (31.2s+) -->
+    <div id="seg08-strip" class="clip" data-start="31.2" data-duration="71.5333" data-track-index="3" style="position: absolute; left: 96px; top: 292px; display: flex; gap: 16px; align-items: center;">
+      <div id="seg08-strip-in" style="display: flex; gap: 16px; align-items: center;">
+        <span class="chip">CNI plugins v1.9.0</span>
+        <span class="chip green">/opt/cni/bin</span>
+      </div>
+    </div>
+
+    <!-- Terminal A: install (31.2-46.5s) -->
+    <div id="seg08-term-a" class="clip termwrap" data-start="31.2" data-duration="15.3" data-track-index="3">
+      <div class="term">
+        <div class="term-head">
+          <span class="tdot" style="background: #ef4444;"></span>
+          <span class="tdot" style="background: #f59e0b;"></span>
+          <span class="tdot" style="background: #22c55e;"></span>
+          <span class="term-title">rao@ubuntu: ~</span>
+        </div>
+        <div class="term-body">
+          <div id="seg08-ta-cmd1" class="clip tline cmd" data-start="32.5" data-duration="14" data-track-index="4"><div id="seg08-ta-cmd1-in" class="twrap"><span class="tw">$ CNI_PLUGINS_VERSION=v1.9.0</span><i id="seg08-ta-cmd1-caret" class="caret"></i></div></div>
+          <div id="seg08-ta-cmd2" class="clip tline cmd" data-start="35.5" data-duration="11" data-track-index="4"><div id="seg08-ta-cmd2-in" class="twrap"><span class="tw">$ curl -fsSLO "https://github.com/containernetworking/plugins/releases/download/${CNI_PLUGINS_VERSION}/cni-plugins-linux-amd64-${CNI_PLUGINS_VERSION}.tgz"</span><i id="seg08-ta-cmd2-caret" class="caret"></i></div></div>
+          <div id="seg08-ta-cmd3" class="clip tline cmd" data-start="38.6" data-duration="7.9" data-track-index="4"><div id="seg08-ta-cmd3-in" class="twrap"><span class="tw">$ sudo mkdir -p /opt/cni/bin</span><i id="seg08-ta-cmd3-caret" class="caret"></i></div></div>
+          <div id="seg08-ta-cmd4" class="clip tline cmd" data-start="42.3" data-duration="4.2" data-track-index="4"><div id="seg08-ta-cmd4-in" class="twrap"><span class="tw">$ sudo tar xzvofC "cni-plugins-linux-amd64-${CNI_PLUGINS_VERSION}.tgz" /opt/cni/bin</span><i id="seg08-ta-cmd4-caret" class="caret"></i></div></div>
+          <div id="seg08-ta-out1" class="clip tline out" data-start="43.3333" data-duration="3.1667" data-track-index="4">./</div>
+          <div id="seg08-ta-out2" class="clip tline out" data-start="43.5333" data-duration="2.9667" data-track-index="4">./bandwidth</div>
+          <div id="seg08-ta-out3" class="clip tline out" data-start="43.7333" data-duration="2.7667" data-track-index="4">./host-device</div>
+          <div id="seg08-ta-out4" class="clip tline out" data-start="43.9333" data-duration="2.5667" data-track-index="4">./loopback</div>
+          <div id="seg08-ta-out5" class="clip tline out" data-start="44.1333" data-duration="2.3667" data-track-index="4">./ptp</div>
+          <div id="seg08-ta-out6" class="clip tline out" data-start="44.3333" data-duration="2.1667" data-track-index="4">./bridge</div>
+          <div id="seg08-ta-out7" class="clip tline out" data-start="44.5333" data-duration="1.9667" data-track-index="4">./host-local</div>
+          <div id="seg08-ta-out8" class="clip tline out" data-start="44.7333" data-duration="1.7667" data-track-index="4">./static</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal B: run + ps (46.5-58.8s) -->
+    <div id="seg08-term-b" class="clip termwrap" data-start="46.5" data-duration="12.3" data-track-index="3">
+      <div class="term">
+        <div class="term-head">
+          <span class="tdot" style="background: #ef4444;"></span>
+          <span class="tdot" style="background: #f59e0b;"></span>
+          <span class="tdot" style="background: #22c55e;"></span>
+          <span class="term-title">rao@ubuntu: ~</span>
+        </div>
+        <div class="term-body">
+          <div id="seg08-tb-cmd1" class="clip tline cmd" data-start="48.2" data-duration="10.6" data-track-index="4"><div id="seg08-tb-cmd1-in" class="twrap"><span class="tw">$ sudo nerdctl run -d --name podinfo -p 9898:9898 ghcr.io/stefanprodan/podinfo:latest</span><i id="seg08-tb-cmd1-caret" class="caret"></i></div></div>
+          <div id="seg08-tb-out1" class="clip tline out" data-start="50.6667" data-duration="8.1333" data-track-index="4">53978f325f9c2f55e58f32ffce25e39a16c64ebea79b71d716fe91331694dc29</div>
+          <div id="seg08-tb-cmd2" class="clip tline cmd" data-start="54.6" data-duration="4.2" data-track-index="4"><div id="seg08-tb-cmd2-in" class="twrap"><span class="tw">$ sudo nerdctl ps</span><i id="seg08-tb-cmd2-caret" class="caret"></i></div></div>
+          <div id="seg08-tb-out2" class="clip tline out" data-start="55.6667" data-duration="3.1333" data-track-index="4">CONTAINER ID    IMAGE                                  COMMAND        CREATED                   STATUS    PORTS                     NAMES</div>
+          <div id="seg08-tb-out3" class="clip tline out" data-start="56.6667" data-duration="2.1333" data-track-index="4">53978f325f9c    ghcr.io/stefanprodan/podinfo:latest    "./podinfo"    Less than a second ago    Up        0.0.0.0:9898-&gt;9898/tcp    podinfo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal C: inspect + curl (58.8-85.4s) -->
+    <div id="seg08-term-c" class="clip termwrap" data-start="58.8" data-duration="26.6" data-track-index="3">
+      <div class="term">
+        <div class="term-head">
+          <span class="tdot" style="background: #ef4444;"></span>
+          <span class="tdot" style="background: #f59e0b;"></span>
+          <span class="tdot" style="background: #22c55e;"></span>
+          <span class="term-title">rao@ubuntu: ~</span>
+        </div>
+        <div class="term-body">
+          <div id="seg08-tc-cmd1" class="clip tline cmd" data-start="59.9" data-duration="25.5" data-track-index="4"><div id="seg08-tc-cmd1-in" class="twrap"><span class="tw">$ sudo nerdctl inspect --format {{ .NetworkSettings.IPAddress }} podinfo</span><i id="seg08-tc-cmd1-caret" class="caret"></i></div></div>
+          <div id="seg08-tc-out1" class="clip tline out" data-start="62" data-duration="23.4" data-track-index="4">10.4.0.2</div>
+          <div id="seg08-tc-cmd2" class="clip tline cmd" data-start="64.3" data-duration="21.1" data-track-index="4"><div id="seg08-tc-cmd2-in" class="twrap"><span class="tw">$ curl -f "http://${PODINFO_IP}:9898"</span><i id="seg08-tc-cmd2-caret" class="caret"></i></div></div>
+          <div id="seg08-tc-out2" class="clip tline out" data-start="66.6667" data-duration="18.7333" data-track-index="4">{</div>
+          <div id="seg08-tc-out3" class="clip tline out" data-start="67.3333" data-duration="18.0667" data-track-index="4">  "hostname": "53978f325f9c",</div>
+          <div id="seg08-tc-out4" class="clip tline out" data-start="68" data-duration="17.4" data-track-index="4">  "version": "6.17.0",</div>
+          <div id="seg08-tc-out5" class="clip tline out" data-start="68.6667" data-duration="16.7333" data-track-index="4">  "message": "greetings from podinfo v6.17.0",</div>
+          <div id="seg08-tc-out6" class="clip tline out" data-start="69.3333" data-duration="16.0667" data-track-index="4">  "goos": "linux",</div>
+          <div id="seg08-tc-out7" class="clip tline out" data-start="70" data-duration="15.4" data-track-index="4">  "num_cpu": "2"</div>
+          <div id="seg08-tc-out8" class="clip tline out" data-start="70.6667" data-duration="14.7333" data-track-index="4">}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results row (70.9s+) -->
+    <div style="position: absolute; left: 96px; right: 96px; top: 880px; display: flex; gap: 24px;">
+      <div id="seg08-res1" class="clip card green" data-start="70.9" data-duration="31.8333" data-track-index="5" style="flex: 0 0 414px;">
+        <div id="seg08-res1-in">
+          <div class="h28">podinfo jawab de raha hai</div>
+          <div style="margin-top: 10px;"><span class="pill green"><span class="dot"></span>● 200 OK</span></div>
+        </div>
+      </div>
+      <div id="seg08-res2" class="clip card green" data-start="76.2" data-duration="26.5333" data-track-index="5" style="flex: 0 0 414px;">
+        <div id="seg08-res2-in">
+          <div class="h28">version 6.17.0 ✓</div>
+          <div class="sub22">localhost:9898 par 200</div>
+        </div>
+      </div>
+      <div id="seg08-res3" class="clip card green" data-start="83.6" data-duration="19.1333" data-track-index="5" style="flex: 0 0 414px;">
+        <div id="seg08-res3-in">
+          <div class="h28">hamari app chal rahi hai</div>
+          <div style="margin-top: 10px;"><span class="pill green"><span class="dot"></span>● RUNNING</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="seg08-note" class="clip note" data-start="85.4" data-duration="17.3333" data-track-index="6">
+      <div id="seg08-note-in">Kahani ka pehla hissa yahin poora hota hai</div>
+    </div>
+
+    <div id="seg08-dep" class="clip" data-start="88.2" data-duration="14.5333" data-track-index="6" style="position: absolute; left: 96px; right: 96px; bottom: 130px; text-align: center;">
+      <span style="color: #e5e5f0; font-size: 28px; font-weight: 700;">containerd ke baghair kubelet kuch nahi kar sakta — aur kubelet ke baghair containerd Pod nahi bana sakta</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.4; // 12 frames @30fps
+    const OUT_FADE = 0.267; // 8 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg08-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg08-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Phase 1 cards: containerd->OCI 93f (3.1s), network->CNI 213f (7.1s)
+    tl.fromTo("#seg08-card-oci", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 3.1);
+    tl.fromTo("#seg08-card-oci-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 3.1);
+    tl.fromTo("#seg08-card-cni", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 7.1);
+    tl.fromTo("#seg08-card-cni-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 7.1);
+    // Chips: network namespace 423f (14.1s), IP dena 522f (17.4s), connectivity 636f (21.2s)
+    tl.fromTo("#seg08-chip-ns", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 14.1);
+    tl.fromTo("#seg08-chip-ns-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 14.1);
+    tl.fromTo("#seg08-chip-ip", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 17.4);
+    tl.fromTo("#seg08-chip-ip-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 17.4);
+    tl.fromTo("#seg08-chip-conn", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 21.2);
+    tl.fromTo("#seg08-chip-conn-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 21.2);
+    // Plugins row: /opt/cni/bin 732f (24.4s), convention note 780f (26.0s)
+    tl.fromTo("#seg08-chip-opt", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 24.4);
+    tl.fromTo("#seg08-chip-opt-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 24.4);
+    tl.fromTo("#seg08-plugins-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 26);
+    tl.fromTo("#seg08-plugins-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 26);
+    // Slim strip at 936f (31.2s)
+    tl.fromTo("#seg08-strip", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 31.2);
+    tl.fromTo("#seg08-strip-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 31.2);
+    // Terminal A: cmd1 975f (32.5s, 28 chars), cmd2 1065f (35.5s, 154 chars),
+    // cmd3 1158f (38.6s, 28 chars), cmd4 1269f (42.3s, 83 chars)
+    tl.fromTo("#seg08-ta-cmd1-in", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.8667, ease: "steps(28)" }, 32.5);
+    tl.fromTo("#seg08-ta-cmd1-caret", { opacity: 1 }, { opacity: 0, duration: 0.05, ease: "none" }, 34.3667);
+    tl.fromTo("#seg08-ta-cmd2-in", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 10.2667, ease: "steps(154)" }, 35.5);
+    tl.fromTo("#seg08-ta-cmd2-caret", { opacity: 1 }, { opacity: 0, duration: 0.05, ease: "none" }, 45.7667);
+    tl.fromTo("#seg08-ta-cmd3-in", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.8667, ease: "steps(28)" }, 38.6);
+    tl.fromTo("#seg08-ta-cmd3-caret", { opacity: 1 }, { opacity: 0, duration: 0.05, ease: "none" }, 40.4667);
+    tl.fromTo("#seg08-ta-cmd4-in", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 5.5333, ease: "steps(83)" }, 42.3);
+    tl.fromTo("#seg08-ta-cmd4-caret", { opacity: 1 }, { opacity: 0, duration: 0.05, ease: "none" }, 47.8333);
+    // Terminal A tar output lines (1300-1342f, 6f apart)
+    tl.fromTo("#seg08-ta-out1", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 43.3333);
+    tl.fromTo("#seg08-ta-out2", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 43.5333);
+    tl.fromTo("#seg08-ta-out3", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 43.7333);
+    tl.fromTo("#seg08-ta-out4", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 43.9333);
+    tl.fromTo("#seg08-ta-out5", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 44.1333);
+    tl.fromTo("#seg08-ta-out6", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 44.3333);
+    tl.fromTo("#seg08-ta-out7", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 44.5333);
+    tl.fromTo("#seg08-ta-out8", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 44.7333);
+    // Terminal B: run cmd 1446f (48.2s, 85 chars), hash 1520f (50.6667s),
+    // ps cmd 1638f (54.6s, 17 chars), header 1670f (55.6667s), row 1700f (56.6667s)
+    tl.fromTo("#seg08-tb-cmd1-in", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 5.6667, ease: "steps(85)" }, 48.2);
+    tl.fromTo("#seg08-tb-cmd1-caret", { opacity: 1 }, { opacity: 0, duration: 0.05, ease: "none" }, 53.8667);
+    tl.fromTo("#seg08-tb-out1", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 50.6667);
+    tl.fromTo("#seg08-tb-cmd2-in", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.1333, ease: "steps(17)" }, 54.6);
+    tl.fromTo("#seg08-tb-cmd2-caret", { opacity: 1 }, { opacity: 0, duration: 0.05, ease: "none" }, 55.7333);
+    tl.fromTo("#seg08-tb-out2", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 55.6667);
+    tl.fromTo("#seg08-tb-out3", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 56.6667);
+    // Terminal C: inspect cmd 1797f (59.9s, 72 chars), IP 1860f (62.0s),
+    // curl cmd 1929f (64.3s, 37 chars), JSON 2000-2120f
+    tl.fromTo("#seg08-tc-cmd1-in", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.8, ease: "steps(72)" }, 59.9);
+    tl.fromTo("#seg08-tc-cmd1-caret", { opacity: 1 }, { opacity: 0, duration: 0.05, ease: "none" }, 64.7);
+    tl.fromTo("#seg08-tc-out1", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 62);
+    tl.fromTo("#seg08-tc-cmd2-in", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4667, ease: "steps(37)" }, 64.3);
+    tl.fromTo("#seg08-tc-cmd2-caret", { opacity: 1 }, { opacity: 0, duration: 0.05, ease: "none" }, 66.7667);
+    tl.fromTo("#seg08-tc-out2", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 66.6667);
+    tl.fromTo("#seg08-tc-out3", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 67.3333);
+    tl.fromTo("#seg08-tc-out4", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 68);
+    tl.fromTo("#seg08-tc-out5", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 68.6667);
+    tl.fromTo("#seg08-tc-out6", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 69.3333);
+    tl.fromTo("#seg08-tc-out7", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 70);
+    tl.fromTo("#seg08-tc-out8", { opacity: 0 }, { opacity: 1, duration: OUT_FADE, ease: EASE }, 70.6667);
+    // Results row: 2127f (70.9s), 2286f (76.2s), 2508f (83.6s)
+    tl.fromTo("#seg08-res1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 70.9);
+    tl.fromTo("#seg08-res1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 70.9);
+    tl.fromTo("#seg08-res2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 76.2);
+    tl.fromTo("#seg08-res2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 76.2);
+    tl.fromTo("#seg08-res3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 83.6);
+    tl.fromTo("#seg08-res3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 83.6);
+    // Note strip at 2562f (85.4s)
+    tl.fromTo("#seg08-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 85.4);
+    tl.fromTo("#seg08-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 85.4);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg08"] = tl;
+  </script>
+</template>
