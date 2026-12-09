@@ -1,0 +1,111 @@
+# sudo systemctl status etcd kube-apiserver kube-scheduler kube-controller-manager kubelet flanneld kube-proxy coredns
+● etcd.service - etcd - Highly-available key value store
+     Loaded: loaded (/etc/systemd/system/etcd.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:27:40 UTC; 1 day 19h ago
+       Docs: https://etcd.io
+   Main PID: 7659 (etcd)
+      Tasks: 9 (limit: 1020)
+     Memory: 48.1M
+        CPU: 20min 12.028s
+     CGroup: /system.slice/etcd.service
+             └─7659 /usr/local/bin/etcd
+
+Dec 08 05:57:13 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T05:57:13.941879Z","caller":"fileutil/purge.go:88","msg":"purged","path":"/var/lib/etcd/member/snap/0000000000000003-000000000002bf32.snap"}
+Dec 08 06:02:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:02:08.638268Z","caller":"mvcc/index.go:194","msg":"compact tree index","revision":198047}
+Dec 08 06:02:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:02:08.643957Z","caller":"mvcc/kvstore_compaction.go:70","msg":"finished scheduled compaction","compact-revision":198047,"took":"5.414466ms","hash":1449983798,"current-db-size-bytes":2084864,"current-db-size":"2.1 MB","current-db-size-in-use-bytes":1089536,"current-db-size-in-use":"1.1 MB"}
+Dec 08 06:02:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:02:08.644009Z","caller":"mvcc/hash.go:157","msg":"storing new hash","hash":1449983798,"revision":198047,"compact-revision":197625}
+Dec 08 06:07:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:07:08.644400Z","caller":"mvcc/index.go:194","msg":"compact tree index","revision":198466}
+Dec 08 06:07:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:07:08.647859Z","caller":"mvcc/kvstore_compaction.go:70","msg":"finished scheduled compaction","compact-revision":198466,"took":"3.203987ms","hash":3933522250,"current-db-size-bytes":2084864,"current-db-size":"2.1 MB","current-db-size-in-use-bytes":1093632,"current-db-size-in-use":"1.1 MB"}
+Dec 08 06:07:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:07:08.647894Z","caller":"mvcc/hash.go:157","msg":"storing new hash","hash":3933522250,"revision":198466,"compact-revision":198047}
+Dec 08 06:12:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:12:08.652114Z","caller":"mvcc/index.go:194","msg":"compact tree index","revision":198887}
+Dec 08 06:12:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:12:08.655695Z","caller":"mvcc/kvstore_compaction.go:70","msg":"finished scheduled compaction","compact-revision":198887,"took":"3.041959ms","hash":830314140,"current-db-size-bytes":2084864,"current-db-size":"2.1 MB","current-db-size-in-use-bytes":1097728,"current-db-size-in-use":"1.1 MB"}
+Dec 08 06:12:08 ip-172-31-39-12 etcd[7659]: {"level":"info","ts":"2026-12-08T06:12:08.655737Z","caller":"mvcc/hash.go:157","msg":"storing new hash","hash":830314140,"revision":198887,"compact-revision":198466}
+
+● kube-apiserver.service - Kubernetes API Server
+     Loaded: loaded (/etc/systemd/system/kube-apiserver.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:32:08 UTC; 13h ago
+       Docs: https://kubernetes.io
+   Main PID: 15637 (kube-apiserver)
+      Tasks: 9 (limit: 1020)
+     Memory: 208.4M
+        CPU: 12min 39.667s
+     CGroup: /system.slice/kube-apiserver.service
+             └─15637 /usr/local/bin/kube-apiserver --service-cluster-ip-range=10.96.0.0/12 --service-account-issuer=https://kubernetes.default.svc.cluster.local --service-account-key-file=/etc/kubernetes/pki/sa.pub --service-account-signing-key-file=/etc/kubernetes/pki/sa.key --etcd-cafile=/etc/etcd/pki/ca.crt --etcd-certfile=/etc/etcd/pki/client.crt --etcd-keyfile=/etc/etcd/pki/client.key --etcd-servers=https://127.0.0.1:2379 --anonymous-auth=false --token-auth-file=/etc/kubernetes/tokens.csv --authorization-mode=Node,RBAC --tls-cert-file=/etc/kubernetes/pki/apiserver.crt --tls-private-key-file=/etc/kubernetes/pki/apiserver.key --client-ca-file=/etc/kubernetes/pki/ca.crt --kubelet-client-certificate=/etc/kubernetes/pki/apiserver-kubelet-client.crt --kubelet-client-key=/etc/kubernetes/pki/apiserver-kubelet-client.key --enable-bootstrap-token-auth=true
+
+Dec 08 06:08:26 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:08:26.245888   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:09:17 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:09:17.597589   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:09:42 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:09:42.684485   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:10:43 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:10:43.583575   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:11:06 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:11:06.515826   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:11:49 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:11:49.137009   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:12:08 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:12:08.926508   15637 cidrallocator.go:277] updated ClusterIP allocator for Service CIDR 10.96.0.0/12
+Dec 08 06:12:10 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:12:10.062093   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:13:08 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:13:08.756759   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:13:15 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:13:15.778367   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+
+● kube-scheduler.service - Kubernetes Scheduler
+     Loaded: loaded (/etc/systemd/system/kube-scheduler.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:32:08 UTC; 13h ago
+       Docs: https://kubernetes.io
+   Main PID: 15647 (kube-scheduler)
+      Tasks: 8 (limit: 1020)
+     Memory: 30.6M
+        CPU: 1min 7.562s
+     CGroup: /system.slice/kube-scheduler.service
+             └─15647 /usr/local/bin/kube-scheduler --kubeconfig=/etc/kubernetes/scheduler.conf
+
+Dec 07 16:32:10 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:10.486005   15647 serving.go:386] Generated self-signed cert in-memory
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: W1207 16:32:11.561617   15647 authentication.go:368] No authentication-kubeconfig provided in order to lookup client-ca-file in configmap/extension-apiserver-authentication in kube-system, so client certificate authentication won't work.
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: W1207 16:32:11.561643   15647 authentication.go:392] No authentication-kubeconfig provided in order to lookup requestheader-client-ca-file in configmap/extension-apiserver-authentication in kube-system, so request-header client certificate authentication won't work.
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: W1207 16:32:11.561660   15647 authorization.go:193] No authorization-kubeconfig provided, so SubjectAccessReview of authorization tokens won't work.
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.577919   15647 server.go:175] "Starting Kubernetes Scheduler" version="v1.34.0"
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.577943   15647 server.go:177] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.580172   15647 secure_serving.go:211] Serving securely on [::]:10259
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.580275   15647 tlsconfig.go:243] "Starting DynamicServingCertificateController"
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.680613   15647 leaderelection.go:257] attempting to acquire leader lease kube-system/kube-scheduler...
+Dec 07 16:32:29 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:29.967986   15647 leaderelection.go:271] successfully acquired lease kube-system/kube-scheduler
+
+● kube-controller-manager.service - Kubernetes Controller Manager
+     Loaded: loaded (/etc/systemd/system/kube-controller-manager.service; enaUnit kubelet.service could not be found.
+Unit flanneld.service could not be found.
+Unit kube-proxy.service could not be found.
+bled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:32:08 UTC; 13h ago
+       Docs: https://kubernetes.io
+   Main PID: 15646 (kube-controller)
+      Tasks: 5 (limit: 1020)
+     Memory: 61.5M
+        CPU: 7min 21.120s
+     CGroup: /system.slice/kube-controller-manager.service
+             └─15646 /usr/local/bin/kube-controller-manager --allocate-node-cidrs=true --client-ca-file=/etc/kubernetes/pki/ca.crt --cluster-cidr=10.244.0.0/16 --cluster-name=kubernetes --cluster-signing-cert-file=/etc/kubernetes/pki/ca.crt --cluster-signing-key-file=/etc/kubernetes/pki/ca.key "--controllers=*,bootstrapsigner,tokencleaner" --kubeconfig=/etc/kubernetes/controller-manager.conf --root-ca-file=/etc/kubernetes/pki/ca.crt --service-account-private-key-file=/etc/kubernetes/pki/sa.key --service-cluster-ip-range=10.96.0.0/12 --use-service-account-credentials=true
+
+Dec 07 16:34:27 ip-172-31-39-12 kube-controller-manager[15646]: I1207 16:34:27.725818   15646 actual_state_of_world.go:541] "Failed to update statusUpdateNeeded field in actual state of world" logger="persistentvolume-attach-detach-controller" err="Failed to set statusUpdateNeeded to needed true, because nodeName=\"ip-172-31-34-27\" does not exist"
+Dec 07 16:34:27 ip-172-31-39-12 kube-controller-manager[15646]: I1207 16:34:27.734631   15646 range_allocator.go:428] "Set node PodCIDR" logger="node-ipam-controller" node="ip-172-31-34-27" podCIDRs=["10.244.1.0/24"]
+Dec 07 16:34:27 ip-172-31-39-12 kube-controller-manager[15646]: I1207 16:34:27.949188   15646 topologycache.go:237] "Can't get CPU or zone information for node" logger="endpointslice-controller" node="ip-172-31-39-226"
+Dec 07 16:34:31 ip-172-31-39-12 kube-controller-manager[15646]: I1207 16:34:31.732915   15646 node_lifecycle_controller.go:873] "Missing timestamp for Node. Assuming now as a timestamp" logger="node-lifecycle-controller" node="ip-172-31-34-27"
+Dec 07 16:42:13 ip-172-31-39-12 kube-controller-manager[15646]: I1207 16:42:13.615836   15646 endpointslice_controller.go:344] "Error syncing endpoint slices for service, retrying" logger="endpointslice-controller" key="default/podinfo" err="EndpointSlice informer cache is out of date"
+Dec 07 16:43:48 ip-172-31-39-12 kube-controller-manager[15646]: I1207 16:43:48.726191   15646 endpointslice_controller.go:344] "Error syncing endpoint slices for service, retrying" logger="endpointslice-controller" key="default/podinfo" err="EndpointSlice informer cache is out of date"
+Dec 07 16:45:21 ip-172-31-39-12 kube-controller-manager[15646]: I1207 16:45:21.805768   15646 endpointslice_controller.go:344] "Error syncing endpoint slices for service, retrying" logger="endpointslice-controller" key="default/podinfo" err="EndpointSlice informer cache is out of date"
+Dec 07 16:45:21 ip-172-31-39-12 kube-controller-manager[15646]: I1207 16:45:21.834188   15646 endpointslice_controller.go:344] "Error syncing endpoint slices for service, retrying" logger="endpointslice-controller" key="default/podinfo" err="EndpointSlice informer cache is out of date"
+Dec 07 18:32:30 ip-172-31-39-12 kube-controller-manager[15646]: I1207 18:32:30.325947   15646 cleaner.go:175] "Cleaning CSR as it is more than approvedExpiration duration old and approved." logger="certificatesigningrequest-cleaner-controller" csr="node-csr-wl7D0Yogkg8dzGcWG5nVXbJE-5Ox0c6AsIykB_Qxd4g" approvedExpiration="1h0m0s"
+Dec 07 18:32:30 ip-172-31-39-12 kube-controller-manager[15646]: I1207 18:32:30.337037   15646 cleaner.go:175] "Cleaning CSR as it is more than approvedExpiration duration old and approved." logger="certificatesigningrequest-cleaner-controller" csr="node-csr-UYg_SKcOElSpLDnwWQgYgFWHCp7_Fiy5vIqhtUmKUeI" approvedExpiration="1h0m0s"
+
+● coredns.service - CoreDNS DNS server
+     Loaded: loaded (/etc/systemd/system/coredns.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:44:25 UTC; 13h ago
+       Docs: https://coredns.io
+   Main PID: 19494 (coredns)
+      Tasks: 8 (limit: 1020)
+     Memory: 16.4M
+        CPU: 44.068s
+     CGroup: /system.slice/coredns.service
+             └─19494 /usr/local/bin/coredns -conf=/etc/coredns/Corefile
+
+Dec 07 16:44:25 ip-172-31-39-12 systemd[1]: Started CoreDNS DNS server.
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: maxprocs: Leaving GOMAXPROCS=2: CPU quota undefined
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: .:53 on 172.31.39.12
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: .:53 on fe80::8ff:c7ff:fe40:dbe9%ens5
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: [INFO] plugin/reload: Running configuration SHA512 = 405162d90450f5019bb8e86175523bd1d408cea37d6a7d602dd1309922cbb072383d79b2f17860ffa2cabe28c0305c7e6870442b37a926be8543d8e8e6ffe320
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: CoreDNS-1.12.2
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: linux/amd64, go1.24.4, 0eb5542
+# exit code: 4
