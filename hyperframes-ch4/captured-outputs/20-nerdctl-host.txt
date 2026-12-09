@@ -1,0 +1,3 @@
+# sudo nerdctl run --net host --rm ghcr.io/stefanprodan/podinfo:latest /home/app/podinfo --version
+7.0.0
+# exit code: 0
