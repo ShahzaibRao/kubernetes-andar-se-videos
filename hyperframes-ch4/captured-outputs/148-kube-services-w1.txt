@@ -1,0 +1,3 @@
+# sudo iptables -t nat -L KUBE-SERVICES -n | grep podinfo
+KUBE-SVC-3ER6RC4LEM6WDEZV  tcp  --  0.0.0.0/0            10.96.238.75         /* default/podinfo cluster IP */ tcp dpt:80
+# exit code: 0
