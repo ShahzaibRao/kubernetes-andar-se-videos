@@ -1,0 +1,14 @@
+# FLANNEL_VERSION=v0.27.2
+# FLANNEL_PLUGIN_VERSION=v1.7.1-flannel2
+# cd ~
+# curl -fsSLO "https://github.com/flannel-io/flannel/releases/download/${FLANNEL_VERSION?}/flannel-${FLANNEL_VERSION?}-linux-amd64.tar.gz"
+# curl -fsSLO "https://github.com/flannel-io/cni-plugin/releases/download/${FLANNEL_PLUGIN_VERSION?}/cni-plugin-flannel-linux-amd64-${FLANNEL_PLUGIN_VERSION?}.tgz"
+# tar xzvof "flannel-${FLANNEL_VERSION?}-linux-amd64.tar.gz"
+# tar xzvof "cni-plugin-flannel-linux-amd64-${FLANNEL_PLUGIN_VERSION?}.tgz"
+# sudo install -m 755 flanneld /usr/local/bin
+# sudo install -m 755 flannel-amd64 /opt/cni/bin/flannel
+flanneld
+mk-docker-opts.sh
+README.md
+flannel-amd64
+# exit code: 0
