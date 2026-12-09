@@ -1,0 +1,7 @@
+# sudo sed -i 's|^ExecStart=/usr/local/bin/kubelet --config-dir=/var/lib/kubelet/config.d/|ExecStart=/usr/local/bin/kubelet --config-dir=/var/lib/kubelet/config.d/ --bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --kubeconfig=/etc/kubernetes/kubelet.conf|' /etc/systemd/system/kubelet.service
+# grep '^ExecStart' /etc/systemd/system/kubelet.service
+# sudo systemctl daemon-reload
+# sudo systemctl restart kubelet
+ExecStart=/usr/local/bin/kubelet --config-dir=/var/lib/kubelet/config.d/ --bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --kubeconfig=/etc/kubernetes/kubelet.conf
+ExecStartPre=-/bin/mkdir -p /var/lib/kubelet/config.d/
+# exit code: 0
