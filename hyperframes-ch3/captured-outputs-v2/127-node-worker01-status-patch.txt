@@ -1,0 +1,3 @@
+# kubectl patch node worker-01 --subresource=status --type=merge -p '{"status":{"capacity":{"cpu":"4","memory":"8Gi","pods":"110"},"allocatable":{"cpu":"4","memory":"8Gi","pods":"110"}}}'
+node/worker-01 patched (no change)
+# exit code: 0
