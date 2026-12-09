@@ -1,0 +1,17 @@
+# sudo tee /etc/systemd/system/kube-scheduler.service > /dev/null <<'EOF'
+[Unit]
+Description=Kubernetes Scheduler
+Documentation=https://kubernetes.io
+After=kube-apiserver.service
+Wants=kube-apiserver.service
+
+[Service]
+ExecStart=/usr/local/bin/kube-scheduler --kubeconfig=/etc/kubernetes/scheduler.conf
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+# exit code: 0
