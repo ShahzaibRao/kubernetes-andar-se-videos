@@ -1,0 +1,8 @@
+# sudo mkdir -p /etc/kubernetes/pki
+cd /etc/kubernetes/pki
+sudo openssl genrsa -out ca.key 2048
+sudo openssl req -x509 -new -nodes -key ca.key -out ca.crt -subj "/CN=kubernetes" -sha256 -days 3650
+ls -l ca.crt ca.key
+-rw-r--r-- 1 root root 1115 Dec  6 10:30 ca.crt
+-rw------- 1 root root 1704 Dec  6 10:30 ca.key
+# exit code: 0
