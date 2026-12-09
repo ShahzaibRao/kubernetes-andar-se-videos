@@ -1,0 +1,157 @@
+<template>
+  <style>
+    /* Scene 05 — Version table (40.6333s = 1219 frames).
+       Port of Remotion SceneVersions (scenes.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530 / #141a22, borders #33414f,
+       blue #7c8cff, blueSoft #a5b4fc, muted #8b98a5.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f);
+       header 0.5s (15f).
+       Reveal frames: 141, 226, 320, 399, 494, 589, 680, 775, 892;
+       note 1004. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .rows {
+      position: absolute;
+      left: 240px;
+      right: 240px;
+      top: 270px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 2px solid #33414f;
+      border-radius: 14px;
+      padding: 7px 28px;
+    }
+    .row.even {
+      background: #1c2530;
+    }
+    .row.odd {
+      background: #141a22;
+    }
+    .row .name {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 700;
+    }
+    .row .ver {
+      color: #a5b4fc;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="scene05" data-width="1920" data-height="1080">
+    <div id="scene05-head" class="clip head" data-start="0" data-duration="40.6333" data-track-index="1">
+      <div id="scene05-head-in">
+        <div class="kicker">VERSION TABLE — LOCK KAR LO</div>
+        <div class="title">Poori Phase 1, ek version set</div>
+      </div>
+    </div>
+
+    <div class="rows">
+      <div id="scene05-row1" class="clip row even" data-start="4.7" data-duration="35.9333" data-track-index="2">
+        <div id="scene05-row1-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">Kubernetes</span><span class="ver">v1.34.0</span></div>
+      </div>
+      <div id="scene05-row2" class="clip row odd" data-start="7.5333" data-duration="33.1" data-track-index="3">
+        <div id="scene05-row2-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">containerd</span><span class="ver">2.2.1</span></div>
+      </div>
+      <div id="scene05-row3" class="clip row even" data-start="10.6667" data-duration="29.9666" data-track-index="4">
+        <div id="scene05-row3-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">runc</span><span class="ver">v1.4.0</span></div>
+      </div>
+      <div id="scene05-row4" class="clip row odd" data-start="13.3" data-duration="27.3333" data-track-index="5">
+        <div id="scene05-row4-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">nerdctl</span><span class="ver">2.2.1</span></div>
+      </div>
+      <div id="scene05-row5" class="clip row even" data-start="16.4667" data-duration="24.1666" data-track-index="6">
+        <div id="scene05-row5-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">CNI plugins</span><span class="ver">v1.9.0</span></div>
+      </div>
+      <div id="scene05-row6" class="clip row odd" data-start="19.6333" data-duration="21" data-track-index="7">
+        <div id="scene05-row6-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">etcd</span><span class="ver">v3.6.4</span></div>
+      </div>
+      <div id="scene05-row7" class="clip row even" data-start="22.6667" data-duration="17.9666" data-track-index="8">
+        <div id="scene05-row7-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">Flannel</span><span class="ver">v0.27.2</span></div>
+      </div>
+      <div id="scene05-row8" class="clip row odd" data-start="25.8333" data-duration="14.8" data-track-index="9">
+        <div id="scene05-row8-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">CoreDNS</span><span class="ver">1.12.2</span></div>
+      </div>
+      <div id="scene05-row9" class="clip row even" data-start="29.7333" data-duration="10.9" data-track-index="10">
+        <div id="scene05-row9-in" style="display:flex; justify-content:space-between; align-items:center; width:100%;"><span class="name">crictl</span><span class="ver">v1.34.0</span></div>
+      </div>
+    </div>
+
+    <div id="scene05-note" class="clip note" data-start="33.4667" data-duration="7.1666" data-track-index="11">
+      <div id="scene05-note-in">Recording ke waqt naya stable aa jaye to beech mein version change mat karo — ek series, ek version set. Warna viewer confuse hoga.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#scene05-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#scene05-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Version rows at frames 141, 226, 320, 399, 494, 589, 680, 775, 892
+    tl.fromTo("#scene05-row1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 4.7);
+    tl.fromTo("#scene05-row1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 4.7);
+    tl.fromTo("#scene05-row2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 7.5333);
+    tl.fromTo("#scene05-row2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 7.5333);
+    tl.fromTo("#scene05-row3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 10.6667);
+    tl.fromTo("#scene05-row3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 10.6667);
+    tl.fromTo("#scene05-row4", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 13.3);
+    tl.fromTo("#scene05-row4-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 13.3);
+    tl.fromTo("#scene05-row5", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 16.4667);
+    tl.fromTo("#scene05-row5-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 16.4667);
+    tl.fromTo("#scene05-row6", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 19.6333);
+    tl.fromTo("#scene05-row6-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 19.6333);
+    tl.fromTo("#scene05-row7", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 22.6667);
+    tl.fromTo("#scene05-row7-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 22.6667);
+    tl.fromTo("#scene05-row8", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 25.8333);
+    tl.fromTo("#scene05-row8-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 25.8333);
+    tl.fromTo("#scene05-row9", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 29.7333);
+    tl.fromTo("#scene05-row9-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 29.7333);
+    // Note strip at frame 1004 (33.4667s)
+    tl.fromTo("#scene05-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 33.4667);
+    tl.fromTo("#scene05-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 33.4667);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene05"] = tl;
+  </script>
+</template>
