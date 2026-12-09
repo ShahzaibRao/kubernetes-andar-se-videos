@@ -1,0 +1,381 @@
+<template>
+  <style>
+    /* Chapter 5 Segment 02 — "Asli app — Deployment + Service" (125.1667s = 3755 frames @30fps; voice 124.656s).
+       Word-sync: word-times/seg02.json primary. Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running/ADDED only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px rise.
+       NO artificial audio cuts (PAUSE RULE 2026-12-07): typing rides Rao's
+       natural pauses; word-times unshifted. Every reveal gets a ding (16). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel.orange { border-color: #f59e0b; }
+    .panel.green { border-color: #22c55e; }
+    .panel.red { border-color: #ef4444; }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.red { border-color: #ef4444; color: #ef4444; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .codeline.added { color: #22c55e; font-weight: 800; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.green { color: #22c55e; font-weight: 800; }
+    .tline.out.hl { color: #f59e0b; font-weight: 800; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .hl.green {
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: inset 4px 0 0 #22c55e;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .big {
+      color: #e5e5f0;
+      font-size: 60px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .big small {
+      display: block;
+      font-size: 28px;
+      font-weight: 600;
+      color: #8b98a5;
+      margin-top: 14px;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 64px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+  </style>
+  <div id="root" data-composition-id="seg02" data-width="1920" data-height="1080">
+    <div id="s02-header-1" class="clip header" data-start="0" data-duration="30.52" data-track-index="1" style=""><div id="s02-header-1-in"><div class="kicker">CHAPTER 5 • CLUSTER</div><div class="title">Asli app — Deployment + Service</div></div></div>
+    <div id="s02-txt-2" class="clip line" data-start="0" data-duration="6.8" data-track-index="3" style="left:80px; top:300px; width:1760px; font-size:30px;"><div id="s02-txt-2-in">Ab asli test karte hain — ek <b>real app</b> chalate hain. Demo app wahi <b>podinfo</b> hai.</div></div>
+    <div id="s02-txt-3" class="clip line" data-start="6.8" data-duration="5.2" data-track-index="3" style="left:80px; top:360px; width:1760px; font-size:30px;"><div id="s02-txt-3-in"><b>Deployment</b> kya hai? Ek kagaz — mujhe <b>3 copies</b> chahiye</div></div>
+    <div id="s02-txt-4" class="clip line muted" data-start="9.46" data-duration="2.54" data-track-index="3" style="left:80px; top:420px; width:1760px; font-size:28px;"><div id="s02-txt-4-in">Kubernetes khud un ko banata hai — aur <b>zinda</b> rakhta hai</div></div>
+    <div id="s02-txt-5" class="clip line" data-start="12" data-duration="8.44" data-track-index="3" style="left:80px; top:480px; width:1760px; font-size:28px;"><div id="s02-txt-5-in">Chapter 4 wala Deployment aur Service <b>dobara</b> banate hain — kubectl apply <b>idempotent</b> hai, duplicate nahi banata</div></div>
+    <div id="s02-txt-6" class="clip line" data-start="20.44" data-duration="10.08" data-track-index="3" style="left:80px; top:540px; width:1760px; font-size:28px;"><div id="s02-txt-6-in"><b>Service</b> kya hai? Pods ka ek stable naam aur IP — Pod mar jaye to bhi naam wahi rehta hai</div></div>
+    <div id="s02-pathbar-7" class="clip pathbar" data-start="30.52" data-duration="32.9" data-track-index="2" style="left:80px; top:16px; width:1760px; height:56px;"><div id="s02-pathbar-7-in">podinfo Deployment + Service — kubectl apply -f - &lt;&lt;EOF  (stdin heredoc, koi file nahi)</div></div>
+    <div id="s02-codeblock-8" class="clip codeblock" data-start="30.52" data-duration="32.9" data-track-index="2" style="left:80px; top:150px; width:1760px; height:722px;"></div>
+    <div id="s02-cl-9" class="clip codeline sect" data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:166px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-9-in">apiVersion: apps/v1</div></div>
+    <div id="s02-cl-10" class="clip codeline sect" data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:189px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-10-in">kind: Deployment</div></div>
+    <div id="s02-cl-11" class="clip codeline " data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:212px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-11-in">metadata:</div></div>
+    <div id="s02-cl-12" class="clip codeline " data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:235px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-12-in">  name: podinfo</div></div>
+    <div id="s02-cl-13" class="clip codeline " data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:258px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-13-in">spec:</div></div>
+    <div id="s02-hl-14" class="clip hl" data-start="33.16" data-duration="30.26" data-track-index="2" style="left:110px; top:279px; width:1700px; height:21px;"></div>
+    <div id="s02-cl-15" class="clip codeline " data-start="33.16" data-duration="30.26" data-track-index="3" style="left:140px; top:281px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-15-in">  replicas: 3</div></div>
+    <div id="s02-cl-16" class="clip codeline " data-start="35.8" data-duration="27.62" data-track-index="3" style="left:140px; top:304px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-16-in">  selector:</div></div>
+    <div id="s02-cl-17" class="clip codeline " data-start="35.8" data-duration="27.62" data-track-index="3" style="left:140px; top:327px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-17-in">    matchLabels:</div></div>
+    <div id="s02-cl-18" class="clip codeline " data-start="35.8" data-duration="27.62" data-track-index="3" style="left:140px; top:350px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-18-in">      app: podinfo</div></div>
+    <div id="s02-cl-19" class="clip codeline " data-start="35.8" data-duration="27.62" data-track-index="3" style="left:140px; top:373px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-19-in">  template:</div></div>
+    <div id="s02-cl-20" class="clip codeline " data-start="35.8" data-duration="27.62" data-track-index="3" style="left:140px; top:396px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-20-in">    metadata:</div></div>
+    <div id="s02-cl-21" class="clip codeline " data-start="35.8" data-duration="27.62" data-track-index="3" style="left:140px; top:419px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-21-in">      labels:</div></div>
+    <div id="s02-cl-22" class="clip codeline " data-start="35.8" data-duration="27.62" data-track-index="3" style="left:140px; top:442px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-22-in">        app: podinfo</div></div>
+    <div id="s02-cl-23" class="clip codeline " data-start="35.8" data-duration="27.62" data-track-index="3" style="left:140px; top:465px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-23-in">    spec:</div></div>
+    <div id="s02-cl-24" class="clip codeline " data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:488px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-24-in">      containers:</div></div>
+    <div id="s02-cl-25" class="clip codeline " data-start="43.62" data-duration="19.8" data-track-index="3" style="left:140px; top:511px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-25-in">        - name: podinfo</div></div>
+    <div id="s02-cl-26" class="clip codeline " data-start="43.62" data-duration="19.8" data-track-index="3" style="left:140px; top:534px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-26-in">          image: ghcr.io/stefanprodan/podinfo:latest</div></div>
+    <div id="s02-cl-27" class="clip codeline " data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:557px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-27-in">          ports:</div></div>
+    <div id="s02-cl-28" class="clip codeline " data-start="43.62" data-duration="19.8" data-track-index="3" style="left:140px; top:580px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-28-in">            - containerPort: 9898</div></div>
+    <div id="s02-cl-29" class="clip codeline sect" data-start="47.1" data-duration="16.32" data-track-index="3" style="left:140px; top:603px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-29-in">---</div></div>
+    <div id="s02-cl-30" class="clip codeline sect" data-start="47.1" data-duration="16.32" data-track-index="3" style="left:140px; top:626px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-30-in">apiVersion: v1</div></div>
+    <div id="s02-cl-31" class="clip codeline sect" data-start="47.1" data-duration="16.32" data-track-index="3" style="left:140px; top:649px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-31-in">kind: Service</div></div>
+    <div id="s02-cl-32" class="clip codeline " data-start="47.1" data-duration="16.32" data-track-index="3" style="left:140px; top:672px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-32-in">metadata:</div></div>
+    <div id="s02-cl-33" class="clip codeline " data-start="47.1" data-duration="16.32" data-track-index="3" style="left:140px; top:695px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-33-in">  name: podinfo</div></div>
+    <div id="s02-cl-34" class="clip codeline " data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:718px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-34-in">spec:</div></div>
+    <div id="s02-cl-35" class="clip codeline " data-start="47.1" data-duration="16.32" data-track-index="3" style="left:140px; top:741px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-35-in">  selector:</div></div>
+    <div id="s02-cl-36" class="clip codeline " data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:764px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-36-in">    app: podinfo</div></div>
+    <div id="s02-cl-37" class="clip codeline " data-start="30.52" data-duration="32.9" data-track-index="3" style="left:140px; top:787px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-37-in">  ports:</div></div>
+    <div id="s02-hl-38" class="clip hl" data-start="47.1" data-duration="16.32" data-track-index="2" style="left:110px; top:808px; width:1700px; height:21px;"></div>
+    <div id="s02-cl-39" class="clip codeline " data-start="47.1" data-duration="16.32" data-track-index="3" style="left:140px; top:810px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-39-in">    - port: 80</div></div>
+    <div id="s02-hl-40" class="clip hl" data-start="47.1" data-duration="16.32" data-track-index="2" style="left:110px; top:831px; width:1700px; height:21px;"></div>
+    <div id="s02-cl-41" class="clip codeline " data-start="47.1" data-duration="16.32" data-track-index="3" style="left:140px; top:833px; width:1640px; height:23px; font-size:16px;"><div id="s02-cl-41-in">      targetPort: 9898</div></div>
+    <div id="s02-txt-42" class="clip line muted" data-start="54.28" data-duration="9.14" data-track-index="3" style="left:110px; top:900px; width:1700px; font-size:26px;"><div id="s02-txt-42-in">Apiserver <b>ClusterIP</b> deta hai • controller-manager <b>EndpointSlice</b> mein 3 Pods ki list rakhta hai</div></div>
+    <div id="s02-term-43" class="clip term" data-start="63.42" data-duration="7.96" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:12px;"><div id="s02-ln-45" class="clip tline cmd" data-start="63.42" data-duration="7.96" data-track-index="4"><span id="s02-ln-45-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s02-ln-45-c" class="caret">&#9612;</span></div><div id="s02-ln-46" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">apiVersion: apps/v1</div><div id="s02-ln-47" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">kind: Deployment</div><div id="s02-ln-48" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">metadata:</div><div id="s02-ln-49" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">  name: podinfo</div><div id="s02-ln-50" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">spec:</div><div id="s02-ln-51" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">  replicas: 3</div><div id="s02-ln-52" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">  selector:</div><div id="s02-ln-53" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">    matchLabels:</div><div id="s02-ln-54" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">      app: podinfo</div><div id="s02-ln-55" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">  template:</div><div id="s02-ln-56" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">    metadata:</div><div id="s02-ln-57" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">      labels:</div><div id="s02-ln-58" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">        app: podinfo</div><div id="s02-ln-59" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">    spec:</div><div id="s02-ln-60" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">      containers:</div><div id="s02-ln-61" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">        - name: podinfo</div><div id="s02-ln-62" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">          image: ghcr.io/stefanprodan/podinfo:latest</div><div id="s02-ln-63" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">          ports:</div><div id="s02-ln-64" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">            - containerPort: 9898</div><div id="s02-ln-65" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">---</div><div id="s02-ln-66" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">apiVersion: v1</div><div id="s02-ln-67" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">kind: Service</div><div id="s02-ln-68" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">metadata:</div><div id="s02-ln-69" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">  name: podinfo</div><div id="s02-ln-70" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">spec:</div><div id="s02-ln-71" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">  selector:</div><div id="s02-ln-72" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">    app: podinfo</div><div id="s02-ln-73" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">  ports:</div><div id="s02-ln-74" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">    - port: 80</div><div id="s02-ln-75" class="clip tline cmd" data-start="65.15" data-duration="6.23" data-track-index="4">      targetPort: 9898</div><div id="s02-ln-76" class="clip tline cmd" data-start="69.04" data-duration="2.34" data-track-index="4">EOF</div><div id="s02-ln-77" class="clip tline out green" data-start="69.04" data-duration="2.34" data-track-index="4">deployment.apps/podinfo unchanged</div><div id="s02-ln-78" class="clip tline out green" data-start="69.04" data-duration="2.34" data-track-index="4">service/podinfo unchanged</div></div></div>
+    <div id="s02-txt-79" class="clip line green" data-start="69.04" data-duration="2.34" data-track-index="3" style="left:80px; top:910px; width:1760px; font-size:28px;"><div id="s02-txt-79-in"><b>unchanged</b> — idempotent, duplicate nahi bana</div></div>
+    <div id="s02-txt-80" class="clip line" data-start="72.88" data-duration="10.64" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s02-txt-80-in"><b>EndpointSlice</b> kya hai? Ek list — Service ke peeche kaun se Pods hain. Ye list controller-manager banata hai.</div></div>
+    <div id="s02-term-81" class="clip term" data-start="83.52" data-duration="19.14" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s02-ln-83" class="clip tline cmd" data-start="83.52" data-duration="19.14" data-track-index="4"><span id="s02-ln-83-t" class="tw" style="--nch:41">$ kubectl get pods -l app=podinfo -o wide</span><span id="s02-ln-83-c" class="caret">&#9612;</span></div><div id="s02-ln-84" class="clip tline out" data-start="86.52" data-duration="16.14" data-track-index="4">NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES</div><div id="s02-ln-85" class="clip tline out green" data-start="86.52" data-duration="16.14" data-track-index="4">podinfo-c4d7d59d-6sjlw   1/1     Running   0          13h   10.244.1.8   ip-172-31-34-27    &lt;none&gt;           &lt;none&gt;</div><div id="s02-ln-86" class="clip tline out green" data-start="86.52" data-duration="16.14" data-track-index="4">podinfo-c4d7d59d-d6j7f   1/1     Running   0          13h   10.244.1.7   ip-172-31-34-27    &lt;none&gt;           &lt;none&gt;</div><div id="s02-ln-87" class="clip tline out green" data-start="86.52" data-duration="16.14" data-track-index="4">podinfo-c4d7d59d-qtzxz   1/1     Running   0          13h   10.244.0.7   ip-172-31-39-226   &lt;none&gt;           &lt;none&gt;</div><div id="s02-ln-89" class="clip tline cmd" data-start="90.46" data-duration="12.2" data-track-index="4"><span id="s02-ln-89-t" class="tw" style="--nch:25">$ kubectl get svc podinfo</span><span id="s02-ln-89-c" class="caret">&#9612;</span></div><div id="s02-ln-90" class="clip tline out" data-start="92.13" data-duration="10.53" data-track-index="4">NAME      TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE</div><div id="s02-ln-91" class="clip tline out hl" data-start="92.13" data-duration="10.53" data-track-index="4">podinfo   ClusterIP   10.96.238.75   &lt;none&gt;        80/TCP    13h</div><div id="s02-ln-93" class="clip tline cmd" data-start="95.66" data-duration="7" data-track-index="4"><span id="s02-ln-93-t" class="tw" style="--nch:66">$ kubectl get endpointslices -l kubernetes.io/service-name=podinfo</span><span id="s02-ln-93-c" class="caret">&#9612;</span></div><div id="s02-ln-94" class="clip tline out" data-start="100.33" data-duration="2.33" data-track-index="4">NAME            ADDRESSTYPE   PORTS   ENDPOINTS                          AGE</div><div id="s02-ln-95" class="clip tline out hl" data-start="100.33" data-duration="2.33" data-track-index="4">podinfo-8wlcq   IPv4          9898    10.244.0.7,10.244.1.8,10.244.1.7   13h</div></div></div>
+    <div id="s02-txt-96" class="clip line" data-start="102.66" data-duration="6.48" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s02-txt-96-in">Teenon Pods <b>Running</b> hain, Service ko ClusterIP mila hai, EndpointSlice mein <b>3 Pods</b> hain</div></div>
+    <div id="s02-txt-97" class="clip line" data-start="109.14" data-duration="4.72" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s02-txt-97-in">Service sirf ek <b>naam</b> hai. Asal list <b>EndpointSlice</b> mein hai.</div></div>
+    <div id="s02-txt-98" class="clip line" data-start="113.86" data-duration="7.56" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s02-txt-98-in">EndpointSlice khaali ho to ClusterIP <b>timeout</b> karta hai — is liye pehle EndpointSlice check karte hain</div></div>
+    <div id="s02-txt-99" class="clip line green" data-start="121.42" data-duration="3.7467" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:30px;"><div id="s02-txt-99-in">Matlab <b>paanchon components</b> apna kaam kar rahe hain</div></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#s02-header-1", "#s02-header-1-in", 0);
+    fadeIn("#s02-txt-2", "#s02-txt-2-in", 0);
+    fadeIn("#s02-txt-3", "#s02-txt-3-in", 6.8);
+    fadeIn("#s02-txt-4", "#s02-txt-4-in", 9.46);
+    fadeIn("#s02-txt-5", "#s02-txt-5-in", 12);
+    fadeIn("#s02-txt-6", "#s02-txt-6-in", 20.44);
+    fadeIn("#s02-pathbar-7", "#s02-pathbar-7-in", 30.52);
+    fadeIn("#s02-codeblock-8", null, 30.52);
+    fadeIn("#s02-cl-9", "#s02-cl-9-in", 30.52);
+    fadeIn("#s02-cl-10", "#s02-cl-10-in", 30.52);
+    fadeIn("#s02-cl-11", "#s02-cl-11-in", 30.52);
+    fadeIn("#s02-cl-12", "#s02-cl-12-in", 30.52);
+    fadeIn("#s02-cl-13", "#s02-cl-13-in", 30.52);
+    fadeIn("#s02-hl-14", null, 33.16);
+    fadeIn("#s02-cl-15", "#s02-cl-15-in", 33.16);
+    fadeIn("#s02-cl-16", "#s02-cl-16-in", 35.8);
+    fadeIn("#s02-cl-17", "#s02-cl-17-in", 35.8);
+    fadeIn("#s02-cl-18", "#s02-cl-18-in", 35.8);
+    fadeIn("#s02-cl-19", "#s02-cl-19-in", 35.8);
+    fadeIn("#s02-cl-20", "#s02-cl-20-in", 35.8);
+    fadeIn("#s02-cl-21", "#s02-cl-21-in", 35.8);
+    fadeIn("#s02-cl-22", "#s02-cl-22-in", 35.8);
+    fadeIn("#s02-cl-23", "#s02-cl-23-in", 35.8);
+    fadeIn("#s02-cl-24", "#s02-cl-24-in", 30.52);
+    fadeIn("#s02-cl-25", "#s02-cl-25-in", 43.62);
+    fadeIn("#s02-cl-26", "#s02-cl-26-in", 43.62);
+    fadeIn("#s02-cl-27", "#s02-cl-27-in", 30.52);
+    fadeIn("#s02-cl-28", "#s02-cl-28-in", 43.62);
+    fadeIn("#s02-cl-29", "#s02-cl-29-in", 47.1);
+    fadeIn("#s02-cl-30", "#s02-cl-30-in", 47.1);
+    fadeIn("#s02-cl-31", "#s02-cl-31-in", 47.1);
+    fadeIn("#s02-cl-32", "#s02-cl-32-in", 47.1);
+    fadeIn("#s02-cl-33", "#s02-cl-33-in", 47.1);
+    fadeIn("#s02-cl-34", "#s02-cl-34-in", 30.52);
+    fadeIn("#s02-cl-35", "#s02-cl-35-in", 47.1);
+    fadeIn("#s02-cl-36", "#s02-cl-36-in", 30.52);
+    fadeIn("#s02-cl-37", "#s02-cl-37-in", 30.52);
+    fadeIn("#s02-hl-38", null, 47.1);
+    fadeIn("#s02-cl-39", "#s02-cl-39-in", 47.1);
+    fadeIn("#s02-hl-40", null, 47.1);
+    fadeIn("#s02-cl-41", "#s02-cl-41-in", 47.1);
+    fadeIn("#s02-txt-42", "#s02-txt-42-in", 54.28);
+    lineFade("#s02-ln-45", 63.42);
+    typeLine("#s02-ln-45-t", "#s02-ln-45-c", 26, 63.42);
+    lineFade("#s02-ln-46", 65.15);
+    lineFade("#s02-ln-47", 65.15);
+    lineFade("#s02-ln-48", 65.15);
+    lineFade("#s02-ln-49", 65.15);
+    lineFade("#s02-ln-50", 65.15);
+    lineFade("#s02-ln-51", 65.15);
+    lineFade("#s02-ln-52", 65.15);
+    lineFade("#s02-ln-53", 65.15);
+    lineFade("#s02-ln-54", 65.15);
+    lineFade("#s02-ln-55", 65.15);
+    lineFade("#s02-ln-56", 65.15);
+    lineFade("#s02-ln-57", 65.15);
+    lineFade("#s02-ln-58", 65.15);
+    lineFade("#s02-ln-59", 65.15);
+    lineFade("#s02-ln-60", 65.15);
+    lineFade("#s02-ln-61", 65.15);
+    lineFade("#s02-ln-62", 65.15);
+    lineFade("#s02-ln-63", 65.15);
+    lineFade("#s02-ln-64", 65.15);
+    lineFade("#s02-ln-65", 65.15);
+    lineFade("#s02-ln-66", 65.15);
+    lineFade("#s02-ln-67", 65.15);
+    lineFade("#s02-ln-68", 65.15);
+    lineFade("#s02-ln-69", 65.15);
+    lineFade("#s02-ln-70", 65.15);
+    lineFade("#s02-ln-71", 65.15);
+    lineFade("#s02-ln-72", 65.15);
+    lineFade("#s02-ln-73", 65.15);
+    lineFade("#s02-ln-74", 65.15);
+    lineFade("#s02-ln-75", 65.15);
+    lineFade("#s02-ln-76", 69.04);
+    lineFade("#s02-ln-77", 69.04);
+    lineFade("#s02-ln-78", 69.04);
+    fadeIn("#s02-term-43", null, 63.42);
+    fadeIn("#s02-txt-79", "#s02-txt-79-in", 69.04);
+    fadeIn("#s02-txt-80", "#s02-txt-80-in", 72.88);
+    lineFade("#s02-ln-83", 83.52);
+    typeLine("#s02-ln-83-t", "#s02-ln-83-c", 41, 83.52);
+    lineFade("#s02-ln-84", 86.52);
+    lineFade("#s02-ln-85", 86.52);
+    lineFade("#s02-ln-86", 86.52);
+    lineFade("#s02-ln-87", 86.52);
+    lineFade("#s02-ln-89", 90.46);
+    typeLine("#s02-ln-89-t", "#s02-ln-89-c", 25, 90.46);
+    lineFade("#s02-ln-90", 92.13);
+    lineFade("#s02-ln-91", 92.13);
+    lineFade("#s02-ln-93", 95.66);
+    typeLine("#s02-ln-93-t", "#s02-ln-93-c", 66, 95.66);
+    lineFade("#s02-ln-94", 100.33);
+    lineFade("#s02-ln-95", 100.33);
+    fadeIn("#s02-term-81", null, 83.52);
+    fadeIn("#s02-txt-96", "#s02-txt-96-in", 102.66);
+    fadeIn("#s02-txt-97", "#s02-txt-97-in", 109.14);
+    fadeIn("#s02-txt-98", "#s02-txt-98-in", 113.86);
+    fadeIn("#s02-txt-99", "#s02-txt-99-in", 121.42);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg02"] = tl;
+  </script>
+</template>
