@@ -1,0 +1,69 @@
+# sudo systemctl status kubelet flanneld kube-proxy
+Warning: Permanently added '13.60.74.243' (ED25519) to the list of known hosts.
+● kubelet.service - Kubernetes Kubelet
+     Loaded: loaded (/etc/systemd/system/kubelet.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:44:43 UTC; 13h ago
+       Docs: https://kubernetes.io
+    Process: 18974 ExecStartPre=/bin/mkdir -p /var/lib/kubelet/config.d/ (code=exited, status=0/SUCCESS)
+   Main PID: 18975 (kubelet)
+      Tasks: 11 (limit: 1020)
+     Memory: 29.8M
+        CPU: 6min 47.829s
+     CGroup: /system.slice/kubelet.service
+             └─18975 /usr/local/bin/kubelet --config-dir=/var/lib/kubelet/config.d/ --bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --kubeconfig=/etc/kubernetes/kubelet.conf
+
+Dec 07 16:45:25 ip-172-31-34-27 kubelet[18975]: I1207 16:45:25.830899   18975 scope.go:117] "RemoveContainer" containerID="81b659d56854fe8295eab580519e1052807cee1cc9cc9cc7379036cdddd33b9f"
+Dec 07 16:45:25 ip-172-31-34-27 kubelet[18975]: I1207 16:45:25.847104   18975 scope.go:117] "RemoveContainer" containerID="81b659d56854fe8295eab580519e1052807cee1cc9cc9cc7379036cdddd33b9f"
+Dec 07 16:45:25 ip-172-31-34-27 kubelet[18975]: E1207 16:45:25.847521   18975 log.go:32] "ContainerStatus from runtime service failed" err="rpc error: code = NotFound desc = an error occurred when try to find container \"81b659d56854fe8295eab580519e1052807cee1cc9cc9cc7379036cdddd33b9f\": not found" containerID="81b659d56854fe8295eab580519e1052807cee1cc9cc9cc7379036cdddd33b9f"
+Dec 07 16:45:25 ip-172-31-34-27 kubelet[18975]: I1207 16:45:25.847555   18975 pod_container_deletor.go:53] "DeleteContainer returned error" containerID={"Type":"containerd","ID":"81b659d56854fe8295eab580519e1052807cee1cc9cc9cc7379036cdddd33b9f"} err="failed to get container status \"81b659d56854fe8295eab580519e1052807cee1cc9cc9cc7379036cdddd33b9f\": rpc error: code = NotFound desc = an error occurred when try to find container \"81b659d56854fe8295eab580519e1052807cee1cc9cc9cc7379036cdddd33b9f\": not found"
+Dec 07 16:45:25 ip-172-31-34-27 kubelet[18975]: I1207 16:45:25.847596   18975 scope.go:117] "RemoveContainer" containerID="b2d4b53c96c500aa8a2d44f946764df3228cd6a4c218ac08cce7e51bd03dc654"
+Dec 07 16:45:25 ip-172-31-34-27 kubelet[18975]: I1207 16:45:25.854860   18975 scope.go:117] "RemoveContainer" containerID="b2d4b53c96c500aa8a2d44f946764df3228cd6a4c218ac08cce7e51bd03dc654"
+Dec 07 16:45:25 ip-172-31-34-27 kubelet[18975]: E1207 16:45:25.855218   18975 log.go:32] "ContainerStatus from runtime service failed" err="rpc error: code = NotFound desc = an error occurred when try to find container \"b2d4b53c96c500aa8a2d44f946764df3228cd6a4c218ac08cce7e51bd03dc654\": not found" containerID="b2d4b53c96c500aa8a2d44f946764df3228cd6a4c218ac08cce7e51bd03dc654"
+Dec 07 16:45:25 ip-172-31-34-27 kubelet[18975]: I1207 16:45:25.855241   18975 pod_container_deletor.go:53] "DeleteContainer returned error" containerID={"Type":"containerd","ID":"b2d4b53c96c500aa8a2d44f946764df3228cd6a4c218ac08cce7e51bd03dc654"} err="failed to get container status \"b2d4b53c96c500aa8a2d44f946764df3228cd6a4c218ac08cce7e51bd03dc654\": rpc error: code = NotFound desc = an error occurred when try to find container \"b2d4b53c96c500aa8a2d44f946764df3228cd6a4c218ac08cce7e51bd03dc654\": not found"
+Dec 07 16:45:27 ip-172-31-34-27 kubelet[18975]: I1207 16:45:27.707773   18975 kubelet_volumes.go:163] "Cleaned up orphaned pod volumes dir" podUID="6ec3346a-713c-4596-a377-6d38e566a990" path="/var/lib/kubelet/pods/6ec3346a-713c-4596-a377-6d38e566a990/volumes"
+Dec 07 16:45:27 ip-172-31-34-27 kubelet[18975]: I1207 16:45:27.708295   18975 kubelet_volumes.go:163] "Cleaned up orphaned pod volumes dir" podUID="90615bfa-0220-4c7d-83dd-2f74ba541d3d" path="/var/lib/kubelet/pods/90615bfa-0220-4c7d-83dd-2f74ba541d3d/volumes"
+
+● flanneld.service - Flannel Network Fabric
+     Loaded: loaded (/etc/systemd/system/flanneld.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:40:45 UTC; 13h ago
+       Docs: https://github.com/flannel-io/flannel
+   Main PID: 15996 (flanneld)
+      Tasks: 9 (limit: 1020)
+     Memory: 20.7M
+        CPU: 5min 36.674s
+     CGroup: /system.slice/flanneld.service
+             └─15996 /usr/local/bin/flanneld --ip-masq --kube-subnet-mgr --kube-api-url=https://control-plane:6443 --kubeconfig-file=/etc/kubernetes/flannel.conf --net-config-path=/etc/flannel/net-conf.json
+
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.603513   15996 iptables.go:211] Changing default FORWARD chain policy to ACCEPT
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.611541   15996 main.go:463] Wrote subnet file to /run/flannel/subnet.env
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.611704   15996 main.go:467] Running backend.
+Dec 07 16:40:45 ip-172-31-34-27 systemd[1]: Started Flannel Network Fabric.
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.617231   15996 vxlan_network.go:65] watching for new subnet leases
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.619457   15996 subnet.go:150] Batch elem [0] is { lease.Event{Type:0, Lease:lease.Lease{EnableIPv4:true, EnableIPv6:false, Subnet:ip.IP4Net{IP:0xaf40000, PrefixLen:0x18}, IPv6Subnet:ip.IP6Net{IP:(*ip.IP6)(nil), PrefixLen:0x0}, Attrs:lease.LeaseAttrs{PublicIP:0xac1f27e2, PublicIPv6:(*ip.IP6)(nil), BackendType:"vxlan", BackendData:json.RawMessage{0x7b, 0x22, 0x56, 0x4e, 0x49, 0x22, 0x3a, 0x31, 0x2c, 0x22, 0x56, 0x74, 0x65, 0x70, 0x4d, 0x41, 0x43, 0x22, 0x3a, 0x22, 0x34, 0x65, 0x3a, 0x38, 0x64, 0x3a, 0x39, 0x61, 0x3a, 0x39, 0x65, 0x3a, 0x61, 0x32, 0x3a, 0x66, 0x33, 0x22, 0x7d}, BackendV6Data:json.RawMessage(nil)}, Expiration:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), Asof:0}} }
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.619715   15996 vxlan_network.go:100] Received Subnet Event with VxLan: BackendType: vxlan, PublicIP: 172.31.39.226, PublicIPv6: (nil), BackendData: {"VNI":1,"VtepMAC":"4e:8d:9a:9e:a2:f3"}, BackendV6Data: (nil)
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.623570   15996 main.go:488] Waiting for all goroutines to exit
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.637390   15996 iptables.go:357] bootstrap done
+Dec 07 16:40:45 ip-172-31-34-27 flanneld[15996]: I1207 16:40:45.651376   15996 iptables.go:357] bootstrap done
+
+● kube-proxy.service - Kubernetes service proxy
+     Loaded: loaded (/etc/systemd/system/kube-proxy.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:43:30 UTC; 13h ago
+       Docs: https://github.com/kubernetes/kubernetes
+   Main PID: 17700 (kube-proxy)
+      Tasks: 6 (limit: 1020)
+     Memory: 11.9M
+        CPU: 13.107s
+     CGroup: /system.slice/kube-proxy.service
+             └─17700 /usr/local/bin/kube-proxy --config=/etc/kubernetes/kube-proxy/config.yaml
+
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.715178   17700 config.go:106] "Starting endpoint slice config controller"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.715187   17700 shared_informer.go:349] "Waiting for caches to sync" controller="endpoint slice config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.715221   17700 config.go:403] "Starting serviceCIDR config controller"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.715228   17700 shared_informer.go:349] "Waiting for caches to sync" controller="serviceCIDR config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.717639   17700 config.go:309] "Starting node config controller"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.717657   17700 shared_informer.go:349] "Waiting for caches to sync" controller="node config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.717665   17700 shared_informer.go:356] "Caches are synced" controller="node config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.815993   17700 shared_informer.go:356] "Caches are synced" controller="service config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.815993   17700 shared_informer.go:356] "Caches are synced" controller="serviceCIDR config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.816011   17700 shared_informer.go:356] "Caches are synced" controller="endpoint slice config"
+# exit code: 0
