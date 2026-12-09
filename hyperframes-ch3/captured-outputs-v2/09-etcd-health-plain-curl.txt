@@ -1,0 +1,5 @@
+# curl http://127.0.0.1:2379/health
+{"health":"true","reason":""}  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100    29  100    29    0     0  36569      0 --:--:-- --:--:-- --:--:-- 29000
+# exit code: 0
