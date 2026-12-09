@@ -1,0 +1,8 @@
+# sudo systemctl daemon-reload
+# sudo systemctl restart kube-apiserver
+# sleep 10
+# kubectl cluster-info
+Kubernetes control plane is running at https://127.0.0.1:6443
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+# exit code: 0
