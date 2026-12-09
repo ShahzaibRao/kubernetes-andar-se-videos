@@ -1,0 +1,349 @@
+<template>
+  <style>
+    /* Scene 02 — Chapter 3 Segment 2: "Yaaddasht: etcd kya hai, Raft aur
+       quorum" (56.5s = 1695 frames @30fps; voice 55.9787s).
+       Word-sync: word-times/seg02-base.json (base, VAD — 142 words;
+       small model missed the first half, only 80 words).
+       Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (healthy/Running only), muted #8b98a5,
+       red #ef4444 (dead only). Entrances: 0.5s ease-in-out fade + 8px
+       rise (Ch1/Ch2 pattern). Every reveal gets a ding (24 total).
+       Note: base transcript has a 3-word pile-up at 8.42s (Configuration/
+       state/metadata) — the 3 KV rows reveal together at 8.42s.
+       V2 CHANGE (2026-12-06): +1 visual — #scene02-sot2 muted line
+       "saara state — yahin hai" at 12.70s, right of the SOURCE OF TRUTH
+       badge. Fixes the ONE static stretch >4s in v1: 9.80->14.48 (4.68s)
+       while Rao says "Ye cluster ka source of truth hai". New gaps:
+       9.80->12.70 (2.90s), 12.70->14.48 (1.78s). Everything else
+       identical to v1 (24 dings -> 25). Rules 1/2/3/6 N/A (no files or
+       commands); Rule 4 N/A (no outputs); Rule 5 N/A (no typewriter). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel .ptitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .panel .psub {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .kvrow {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .pill {
+      border-radius: 999px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      color: #f59e0b;
+      font-size: 26px;
+    }
+    .pill.green {
+      background: #12161d;
+      border: 2px solid #22c55e;
+      color: #22c55e;
+      font-size: 26px;
+    }
+    .line {
+      color: #e5e5f0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .raftbig {
+      color: #f59e0b;
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+    .node {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .dead {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 30px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+      padding: 20px 30px;
+    }
+    .card .ctitle {
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .status {
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .status.red { color: #ef4444; }
+    .status.green { color: #22c55e; }
+    .box {
+      border-radius: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .box.green {
+      background: #12161d;
+      border: 2px solid #22c55e;
+      color: #22c55e;
+      font-size: 28px;
+    }
+    .box.red {
+      background: #12161d;
+      border: 2px solid #ef4444;
+      color: #ef4444;
+      font-size: 26px;
+    }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+  </style>
+  <div id="root" data-composition-id="scene02-v2" data-width="1920" data-height="1080">
+    <!-- Header: "Pehla" 0.46s -->
+    <div id="scene02-header" class="clip header" data-start="0.46" data-duration="56.04" data-track-index="1">
+      <div id="scene02-header-in">
+        <div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div>
+        <div class="title">Yaaddasht &mdash; etcd kya hai, Raft aur quorum</div>
+      </div>
+    </div>
+
+    <!-- etcd KV panel: "etcd ek distributed..." 2.44s -->
+    <div id="scene02-kv" class="clip panel" data-start="2.44" data-duration="54.06" data-track-index="2" style="left:80px; top:150px; width:820px; height:370px;">
+      <div id="scene02-kv-in" style="padding:20px 30px;">
+        <div class="ptitle" style="color:#f59e0b; font-size:36px;">etcd</div>
+      </div>
+    </div>
+    <!-- Subtitle: "Cluster ke saare state..." 5.16s -->
+    <div id="scene02-kvsub" class="clip line muted" data-start="5.16" data-duration="51.34" data-track-index="3" style="left:110px; top:222px; width:760px; height:34px;">
+      <div id="scene02-kvsub-in">distributed key-value store</div>
+    </div>
+    <!-- KV rows: Configuration / state / metadata 8.42s -->
+    <div id="scene02-kvrows" class="clip" data-start="8.42" data-duration="48.08" data-track-index="4" style="left:110px; top:268px; width:760px; height:116px;">
+      <div id="scene02-kvrows-in">
+        <div class="kvrow" style="height:36px; margin-bottom:4px;">Configuration</div>
+        <div class="kvrow" style="height:36px; margin-bottom:4px;">state</div>
+        <div class="kvrow" style="height:36px;">metadata</div>
+      </div>
+    </div>
+    <!-- Source of truth badge: 9.80s -->
+    <div id="scene02-sot" class="clip pill orange" data-start="9.8" data-duration="46.7" data-track-index="3" style="left:110px; top:398px; width:400px; height:44px;">
+      <div id="scene02-sot-in">&#9733; SOURCE OF TRUTH</div>
+    </div>
+    <!-- V2: companion line 12.70s — "saara state — yahin hai" (fills the
+         4.68s static stretch 9.80->14.48; spoken: "Ye cluster ka source
+         of truth hai"). Right of the SOT badge, inside the KV panel. -->
+    <div id="scene02-sot2" class="clip line muted" data-start="12.7" data-duration="43.8" data-track-index="3" style="left:530px; top:406px; width:360px; height:34px;">
+      <div id="scene02-sot2-in">saara state &mdash; yahin hai</div>
+    </div>
+    <!-- CoreOS line: 14.48s -->
+    <div id="scene02-coreos" class="clip line" data-start="14.48" data-duration="42.02" data-track-index="5" style="left:110px; top:458px; width:760px; height:30px;">
+      <div id="scene02-coreos-in">Ye CoreOS ka project hai,</div>
+    </div>
+    <!-- CNCF line: 16.36s -->
+    <div id="scene02-cncf" class="clip line" data-start="16.36" data-duration="40.14" data-track-index="5" style="left:110px; top:492px; width:760px; height:30px;">
+      <div id="scene02-cncf-in">aaj <b>CNCF</b> maintain karta hai</div>
+    </div>
+
+    <!-- Raft panel frame: 17.70s -->
+    <div id="scene02-raft" class="clip panel" data-start="17.7" data-duration="38.8" data-track-index="2" style="left:1020px; top:150px; width:820px; height:370px;">
+      <div id="scene02-raft-in" style="padding:20px 30px;">
+        <div class="psub">etcd</div>
+      </div>
+    </div>
+    <!-- RAFT title: 18.72s -->
+    <div id="scene02-rafttitle" class="clip raftbig" data-start="18.72" data-duration="37.78" data-track-index="6" style="left:1050px; top:215px; width:760px; height:50px;">
+      <div id="scene02-rafttitle-in">RAFT</div>
+    </div>
+    <!-- consensus algorithm: 19.70s -->
+    <div id="scene02-raftcons" class="clip line muted" data-start="19.7" data-duration="36.8" data-track-index="3" style="left:1050px; top:270px; width:760px; height:34px;">
+      <div id="scene02-raftcons-in">consensus algorithm</div>
+    </div>
+    <!-- Node dots: "kai nodes" 22.24s -->
+    <div id="scene02-nodes" class="clip" data-start="22.24" data-duration="34.26" data-track-index="4" style="left:1050px; top:330px; width:760px; height:60px;">
+      <div id="scene02-nodes-in" style="display:flex; align-items:center; gap:70px;">
+        <span class="node"></span><span class="node"></span><span class="node"></span>
+        <span class="line" style="font-size:26px;">kai nodes</span>
+      </div>
+    </div>
+    <!-- Majority line: 24.76s -->
+    <div id="scene02-majority" class="clip line" data-start="24.76" data-duration="31.74" data-track-index="5" style="left:1050px; top:410px; width:760px; height:34px;">
+      <div id="scene02-majority-in">majority healthy = cluster chalta hai</div>
+    </div>
+    <!-- QUORUM badge: 28.70s -->
+    <div id="scene02-quorum" class="clip pill orange" data-start="28.7" data-duration="27.8" data-track-index="3" style="left:1050px; top:458px; width:320px; height:50px;">
+      <div id="scene02-quorum-in">QUORUM &mdash; majority</div>
+    </div>
+
+    <!-- Case A: 1 member — card 30.44s -->
+    <div id="scene02-caseA" class="clip card" data-start="30.44" data-duration="26.06" data-track-index="7" style="left:80px; top:540px; width:560px; height:200px;">
+      <div id="scene02-caseA-in"><div class="ctitle">1 MEMBER</div></div>
+    </div>
+    <div id="scene02-caseA-dot" class="clip node" data-start="30.44" data-duration="26.06" data-track-index="8" style="left:333px; top:610px;">
+      <div id="scene02-caseA-dot-in"></div>
+    </div>
+    <!-- Case A dies: "sab khatam" 33.88s -->
+    <div id="scene02-caseA-dead" class="clip dead" data-start="33.88" data-duration="22.62" data-track-index="8" style="left:333px; top:610px;">
+      <div id="scene02-caseA-dead-in">&#10007;</div>
+    </div>
+    <div id="scene02-caseA-status" class="clip status red" data-start="33.88" data-duration="22.62" data-track-index="9" style="left:110px; top:690px; width:500px; height:36px;">
+      <div id="scene02-caseA-status-in">ek mar jaye to sab khatam</div>
+    </div>
+
+    <!-- Case B: 3 members — card 36.28s -->
+    <div id="scene02-caseB" class="clip card" data-start="36.28" data-duration="20.22" data-track-index="7" style="left:680px; top:540px; width:560px; height:200px;">
+      <div id="scene02-caseB-in"><div class="ctitle">3 MEMBERS</div></div>
+    </div>
+    <div id="scene02-caseB-dots" class="clip" data-start="36.28" data-duration="20.22" data-track-index="8" style="left:810px; top:610px; width:300px; height:54px;">
+      <div id="scene02-caseB-dots-in" style="display:flex; gap:66px;">
+        <span class="node"></span><span class="node"></span><span class="node"></span>
+      </div>
+    </div>
+    <!-- Case B: one dies 38.20s -->
+    <div id="scene02-caseB-dead" class="clip dead" data-start="38.2" data-duration="18.3" data-track-index="8" style="left:930px; top:610px;">
+      <div id="scene02-caseB-dead-in">&#10007;</div>
+    </div>
+    <!-- Case B survives: 38.96s -->
+    <div id="scene02-caseB-ok" class="clip status green" data-start="38.96" data-duration="17.54" data-track-index="9" style="left:710px; top:690px; width:500px; height:36px;">
+      <div id="scene02-caseB-ok-in">ek mar sakta hai &mdash; chalta hai &#10003;</div>
+    </div>
+
+    <!-- Case C: 5 members — card 38.96s -->
+    <div id="scene02-caseC" class="clip card" data-start="38.96" data-duration="17.54" data-track-index="7" style="left:1280px; top:540px; width:560px; height:200px;">
+      <div id="scene02-caseC-in"><div class="ctitle">5 MEMBERS</div></div>
+    </div>
+    <div id="scene02-caseC-dots" class="clip" data-start="38.96" data-duration="17.54" data-track-index="8" style="left:1340px; top:610px; width:440px; height:54px;">
+      <div id="scene02-caseC-dots-in" style="display:flex; gap:46px;">
+        <span class="node"></span><span class="node"></span><span class="node"></span><span class="node"></span><span class="node"></span>
+      </div>
+    </div>
+    <!-- Case C: two die 40.22s -->
+    <div id="scene02-caseC-dead1" class="clip dead" data-start="40.22" data-duration="16.28" data-track-index="8" style="left:1440px; top:610px;">
+      <div id="scene02-caseC-dead1-in">&#10007;</div>
+    </div>
+    <div id="scene02-caseC-dead2" class="clip dead" data-start="40.22" data-duration="16.28" data-track-index="8" style="left:1640px; top:610px;">
+      <div id="scene02-caseC-dead2-in">&#10007;</div>
+    </div>
+    <!-- Case C survives: 40.98s -->
+    <div id="scene02-caseC-ok" class="clip status green" data-start="40.98" data-duration="15.52" data-track-index="9" style="left:1310px; top:690px; width:500px; height:36px;">
+      <div id="scene02-caseC-ok-in">do mar sakte hain &mdash; chalta hai &#10003;</div>
+    </div>
+
+    <!-- Odd number pill: 40.98s -->
+    <div id="scene02-odd" class="clip pill orange" data-start="40.98" data-duration="15.52" data-track-index="3" style="left:640px; top:760px; width:640px; height:45px;">
+      <div id="scene02-odd-in">production mein odd number rakhte hain</div>
+    </div>
+
+    <!-- YAAD RAKHO label: 43.58s -->
+    <div id="scene02-yaad" class="clip ylabel" data-start="43.58" data-duration="12.92" data-track-index="10" style="left:80px; top:820px; width:400px; height:34px;">
+      <div id="scene02-yaad-in">YAAD RAKHO</div>
+    </div>
+    <!-- apiserver -> etcd: 45.76s -->
+    <div id="scene02-api" class="clip box green" data-start="45.76" data-duration="10.74" data-track-index="11" style="left:80px; top:860px; width:820px; height:70px;">
+      <div id="scene02-api-in">kube-apiserver &rarr; etcd &#10003;</div>
+    </div>
+    <!-- Blocked components: 49.42s -->
+    <div id="scene02-blocked" class="clip box red" data-start="49.42" data-duration="7.08" data-track-index="11" style="left:1020px; top:860px; width:820px; height:70px;">
+      <div id="scene02-blocked-in">scheduler &bull; controller-manager &bull; kubelet &#10007; etcd</div>
+    </div>
+    <!-- Pehla darwaza: 52.72s -->
+    <div id="scene02-darwaza" class="clip pill orange" data-start="52.72" data-duration="3.78" data-track-index="3" style="left:610px; top:950px; width:700px; height:56px; font-size:28px;">
+      <div id="scene02-darwaza-in">Yehi access control ka pehla darwaza hai</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const items = [
+      ["#scene02-header", 0.46], ["#scene02-kv", 2.44],
+      ["#scene02-kvsub", 5.16], ["#scene02-kvrows", 8.42],
+      ["#scene02-sot", 9.8], ["#scene02-sot2", 12.7],
+      ["#scene02-coreos", 14.48],
+      ["#scene02-cncf", 16.36], ["#scene02-raft", 17.7],
+      ["#scene02-rafttitle", 18.72], ["#scene02-raftcons", 19.7],
+      ["#scene02-nodes", 22.24], ["#scene02-majority", 24.76],
+      ["#scene02-quorum", 28.7], ["#scene02-caseA", 30.44],
+      ["#scene02-caseA-dot", 30.44], ["#scene02-caseA-dead", 33.88],
+      ["#scene02-caseA-status", 33.88], ["#scene02-caseB", 36.28],
+      ["#scene02-caseB-dots", 36.28], ["#scene02-caseB-dead", 38.2],
+      ["#scene02-caseB-ok", 38.96], ["#scene02-caseC", 38.96],
+      ["#scene02-caseC-dots", 38.96], ["#scene02-caseC-dead1", 40.22],
+      ["#scene02-caseC-dead2", 40.22], ["#scene02-caseC-ok", 40.98],
+      ["#scene02-odd", 40.98], ["#scene02-yaad", 43.58],
+      ["#scene02-api", 45.76], ["#scene02-blocked", 49.42],
+      ["#scene02-darwaza", 52.72]
+    ];
+    for (const [sel, t] of items) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, t);
+      tl.fromTo(sel + "-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, t);
+    }
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene02-v2"] = tl;
+  </script>
+</template>
