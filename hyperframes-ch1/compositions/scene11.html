@@ -1,0 +1,107 @@
+<template>
+  <style>
+    /* Scene 11 — Checklist (26.6667s = 800 frames).
+       Port of Remotion SceneChecklist (scenes.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f);
+       header 0.5s (15f). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.green { border-color: #22c55e; }
+    .notestrip {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="scene11" data-width="1920" data-height="1080">
+    <div id="scene11-head" class="clip head" data-start="0" data-duration="26.6667" data-track-index="1">
+      <div id="scene11-head-in">
+        <div class="kicker">CHAPTER 1 — CHECK</div>
+        <div class="title">Teeno kaam kar liye?</div>
+      </div>
+    </div>
+
+    <div style="position:absolute; left:160px; right:160px; top:300px; display:flex; flex-direction:column; gap:22px;">
+      <div id="scene11-card1" class="clip card green" data-start="2.3667" data-duration="24.3" data-track-index="2">
+        <div id="scene11-card1-in" style="display:flex; align-items:center; gap:20px;"><span style="color:#22c55e; font-size:44px; font-weight:900;">✓</span><span style="color:#e5e5f0; font-size:34px; font-weight:700;">sudoedit se test file edit ki — cat se verify kiya</span></div>
+      </div>
+      <div id="scene11-card2" class="clip card green" data-start="6.9333" data-duration="19.7334" data-track-index="2">
+        <div id="scene11-card2-in" style="display:flex; align-items:center; gap:20px;"><span style="color:#22c55e; font-size:44px; font-weight:900;">✓</span><span style="color:#e5e5f0; font-size:34px; font-weight:700;">systemctl status chala sake (ssh par practice)</span></div>
+      </div>
+      <div id="scene11-card3" class="clip card green" data-start="12.0667" data-duration="14.6" data-track-index="2">
+        <div id="scene11-card3-in" style="display:flex; align-items:center; gap:20px;"><span style="color:#22c55e; font-size:44px; font-weight:900;">✓</span><span style="color:#e5e5f0; font-size:34px; font-weight:700;">journalctl -u se logs, -f se live dekh sake</span></div>
+      </div>
+      <div id="scene11-card4" class="clip card green" data-start="15.9333" data-duration="10.7334" data-track-index="2">
+        <div id="scene11-card4-in" style="display:flex; align-items:center; gap:20px;"><span style="color:#22c55e; font-size:44px; font-weight:900;">✓</span><span style="color:#e5e5f0; font-size:34px; font-weight:700;">daemon-reload ka matlab pata hai — unit file badlo to reload zaroori</span></div>
+      </div>
+    </div>
+
+    <div id="scene11-note" class="clip notestrip" data-start="20.6333" data-duration="6.0334" data-track-index="2">
+      <div id="scene11-note-in">Sab theek hai to agle lessons mein hum command par nahi, concept par focus karen ge.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#scene11-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#scene11-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Card 1 FadeIn 71f (2.3667s)
+    tl.fromTo("#scene11-card1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 2.3667);
+    tl.fromTo("#scene11-card1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 2.3667);
+    // Card 2 FadeIn 208f (6.9333s)
+    tl.fromTo("#scene11-card2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 6.9333);
+    tl.fromTo("#scene11-card2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 6.9333);
+    // Card 3 FadeIn 362f (12.0667s)
+    tl.fromTo("#scene11-card3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 12.0667);
+    tl.fromTo("#scene11-card3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 12.0667);
+    // Card 4 FadeIn 478f (15.9333s)
+    tl.fromTo("#scene11-card4", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 15.9333);
+    tl.fromTo("#scene11-card4-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 15.9333);
+    // NoteStrip FadeIn 619f (20.6333s)
+    tl.fromTo("#scene11-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 20.6333);
+    tl.fromTo("#scene11-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 20.6333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene11"] = tl;
+  </script>
+</template>
