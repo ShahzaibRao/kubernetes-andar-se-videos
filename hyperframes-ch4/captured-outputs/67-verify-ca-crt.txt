@@ -1,0 +1,7 @@
+# ls -l /etc/kubernetes/pki/ca.crt
+# sudo openssl x509 -in /etc/kubernetes/pki/ca.crt -noout -subject -dates
+-rw-r--r-- 1 root root 1115 Dec  7 16:32 /etc/kubernetes/pki/ca.crt
+subject=CN = kubernetes
+notBefore=Dec  6 10:30:31 2026 GMT
+notAfter=Dec  3 10:30:31 2036 GMT
+# exit code: 0
