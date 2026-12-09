@@ -1,0 +1,7 @@
+# cd ~
+# curl -fsSLO https://github.com/kubernetes-sigs/cri-tools/releases/download/v1.34.0/crictl-v1.34.0-linux-amd64.tar.gz
+# sudo tar xzvof crictl-v1.34.0-linux-amd64.tar.gz -C /usr/local/bin
+# crictl --version
+crictl
+crictl version v1.34.0
+# exit code: 0
