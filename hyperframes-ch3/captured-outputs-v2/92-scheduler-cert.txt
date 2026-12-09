@@ -1,0 +1,12 @@
+# cd /etc/kubernetes/pki
+sudo openssl genrsa -out scheduler.key 2048
+sudo openssl req -new -key scheduler.key -out scheduler.csr -subj "/CN=system:kube-scheduler"
+sudo openssl x509 -req -in scheduler.csr -out scheduler.crt \
+  -CA ca.crt -CAkey ca.key \
+  -days 365
+cd
+ls -l /etc/kubernetes/pki/scheduler.crt
+Certificate request self-signature ok
+subject=CN = system:kube-scheduler
+-rw-r--r-- 1 root root 1009 Dec  6 10:32 /etc/kubernetes/pki/scheduler.crt
+# exit code: 0
