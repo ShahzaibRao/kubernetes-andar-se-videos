@@ -1,0 +1,4 @@
+# kubectl get svc podinfo
+NAME      TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+podinfo   ClusterIP   10.96.238.75   <none>        80/TCP    13h
+# exit code: 0
