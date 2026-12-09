@@ -1,0 +1,15 @@
+# kubectl apply -f - <<EOF
+# apiVersion: v1
+# kind: Pod
+# metadata:
+#   name: podinfo-worker-2
+# spec:
+#   nodeName: ip-172-31-34-27
+#   containers:
+#     - name: podinfo
+#       image: ghcr.io/stefanprodan/podinfo:latest
+#       ports:
+#         - containerPort: 9898
+# EOF
+pod/podinfo-worker-2 created
+# exit code: 0
