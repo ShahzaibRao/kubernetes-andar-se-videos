@@ -1,0 +1,23 @@
+# sudo systemctl status kube-scheduler --no-pager
+● kube-scheduler.service - Kubernetes Scheduler
+     Loaded: loaded (/etc/systemd/system/kube-scheduler.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:33:06 UTC; 5s ago
+       Docs: https://kubernetes.io
+   Main PID: 11932 (kube-scheduler)
+      Tasks: 7 (limit: 1020)
+     Memory: 17.2M
+        CPU: 1.174s
+     CGroup: /system.slice/kube-scheduler.service
+             └─11932 /usr/local/bin/kube-scheduler --kubeconfig=/etc/kubernetes/scheduler.conf
+
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.413853   11932 serving.go:386] Generated self-signed cert in-memory
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: W1206 10:33:07.957315   11932 authentication.go:368] No authentication-kubeconfig provided in order to lookup client-ca-file in configmap/extension-apiserver-authentication in kube-system, so client certificate authentication won't work.
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: W1206 10:33:07.957344   11932 authentication.go:392] No authentication-kubeconfig provided in order to lookup requestheader-client-ca-file in configmap/extension-apiserver-authentication in kube-system, so request-header client certificate authentication won't work.
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: W1206 10:33:07.957361   11932 authorization.go:193] No authorization-kubeconfig provided, so SubjectAccessReview of authorization tokens won't work.
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.974025   11932 server.go:175] "Starting Kubernetes Scheduler" version="v1.34.0"
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.974050   11932 server.go:177] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.976302   11932 secure_serving.go:211] Serving securely on [::]:10259
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.976329   11932 tlsconfig.go:243] "Starting DynamicServingCertificateController"
+Dec 06 10:33:08 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:08.076985   11932 leaderelection.go:257] attempting to acquire leader lease kube-system/kube-scheduler...
+Dec 06 10:33:08 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:08.082859   11932 leaderelection.go:271] successfully acquired lease kube-system/kube-scheduler
+# exit code: 0
