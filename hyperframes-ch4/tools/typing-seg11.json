@@ -1,0 +1,107 @@
+[
+ {
+  "label": "kubectl delete pod",
+  "text": "$ kubectl delete pod podinfo-worker-1 client-worker-1",
+  "t": 16.8,
+  "n": 53,
+  "rate": 15
+ },
+ {
+  "label": "kubectl apply -f",
+  "text": "$ kubectl apply -f - <<EOF",
+  "t": 20.5,
+  "n": 26,
+  "rate": 15
+ },
+ {
+  "label": "kubectl wait --for=condition=Ready",
+  "text": "$ kubectl wait --for=condition=Ready pod podinfo-worker-1 client-worker-1 --timeout=300s",
+  "t": 22.8,
+  "n": 88,
+  "rate": 20
+ },
+ {
+  "label": "kubectl get pods",
+  "text": "$ kubectl get pods -o wide",
+  "t": 24.5,
+  "n": 26,
+  "rate": 20
+ },
+ {
+  "label": "PODINFO_IP=$(kubectl get pod",
+  "text": "$ PODINFO_IP=$(kubectl get pod podinfo-worker-1 -o jsonpath='{.status.podIP}')",
+  "t": 26.0,
+  "n": 78,
+  "rate": 20
+ },
+ {
+  "label": "kubectl exec client-worker-1",
+  "text": "$ kubectl exec client-worker-1 -- curl -fsS \"http://${PODINFO_IP}:9898/version\"",
+  "t": 30.0,
+  "n": 79,
+  "rate": 25
+ },
+ {
+  "label": "ip route show",
+  "text": "$ ip route show",
+  "t": 52.4,
+  "n": 15,
+  "rate": 15
+ },
+ {
+  "label": "kubectl delete pod",
+  "text": "$ kubectl delete pod podinfo-worker-2",
+  "t": 127.2,
+  "n": 37,
+  "rate": 15
+ },
+ {
+  "label": "kubectl apply -f",
+  "text": "$ kubectl apply -f - <<EOF",
+  "t": 130.0,
+  "n": 26,
+  "rate": 15
+ },
+ {
+  "label": "kubectl wait --for=condition=Ready",
+  "text": "$ kubectl wait --for=condition=Ready pod podinfo-worker-2 --timeout=300s",
+  "t": 132.0,
+  "n": 72,
+  "rate": 20
+ },
+ {
+  "label": "kubectl get pods",
+  "text": "$ kubectl get pods -o wide",
+  "t": 135.5,
+  "n": 26,
+  "rate": 20
+ },
+ {
+  "label": "PODINFO_IP=$(kubectl get pod",
+  "text": "$ PODINFO_IP=$(kubectl get pod podinfo-worker-2 -o jsonpath='{.status.podIP}')",
+  "t": 140.5,
+  "n": 78,
+  "rate": 15
+ },
+ {
+  "label": "kubectl exec client-worker-1",
+  "text": "$ kubectl exec client-worker-1 -- curl -fsS \"http://${PODINFO_IP}:9898/version\"",
+  "t": 144.0,
+  "n": 79,
+  "rate": 20
+ },
+ {
+  "label": "ip route show",
+  "text": "$ ip route show",
+  "t": 188.3,
+  "n": 15,
+  "rate": 15
+ },
+ {
+  "label": "ip route show",
+  "text": "$ ip route show",
+  "t": 198.3,
+  "n": 15,
+  "rate": 15
+ }
+]
