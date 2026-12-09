@@ -1,0 +1,5 @@
+# scp -o "ProxyCommand nc -X connect -x 198.19.0.1:3128 %h %p" -o StrictHostKeyChecking=no -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -i ~/.ssh/id_ed25519 ubuntu@13.51.207.252:/etc/kubernetes/pki/ca.crt /tmp/ch4-ca.crt
+# scp -o "ProxyCommand nc -X connect -x 198.19.0.1:3128 %h %p" -o StrictHostKeyChecking=no -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -i ~/.ssh/id_ed25519 /tmp/ch4-ca.crt ubuntu@16.171.144.30:/tmp/ca.crt
+# ssh -o "ProxyCommand nc -X connect -x 198.19.0.1:3128 %h %p" -o StrictHostKeyChecking=no -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -i ~/.ssh/id_ed25519 ubuntu@16.171.144.30 'sudo install -m 644 /tmp/ca.crt /etc/kubernetes/pki/ca.crt && rm -f /tmp/ca.crt'
+# rm -f /tmp/ch4-ca.crt
+# exit code: 0
