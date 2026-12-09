@@ -1,0 +1,16 @@
+# kubectl get pods -l app=podinfo
+# kubectl get pods -A
+NAME                      READY   STATUS    RESTARTS   AGE
+podinfo-6b7f4657d-khkwb   1/1     Running   0          7m28s
+podinfo-6b7f4657d-s72j2   1/1     Running   0          7m24s
+podinfo-6b7f4657d-srpxp   1/1     Running   0          6m39s
+NAMESPACE   NAME                      READY   STATUS    RESTARTS   AGE
+default     client-worker-1           1/1     Running   0          13h
+default     nginx-86b74b6649-lmd9n    1/1     Running   0          43h
+default     nginx-86b74b6649-pjpqt    1/1     Running   0          43h
+default     podinfo-6b7f4657d-khkwb   1/1     Running   0          7m28s
+default     podinfo-6b7f4657d-s72j2   1/1     Running   0          7m24s
+default     podinfo-6b7f4657d-srpxp   1/1     Running   0          6m39s
+default     podinfo-worker-1          1/1     Running   0          13h
+default     podinfo-worker-2          1/1     Running   0          13h
+# exit code: 0
