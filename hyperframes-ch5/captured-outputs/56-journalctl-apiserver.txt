@@ -1,0 +1,102 @@
+# sudo journalctl -u kube-apiserver -n 100 --no-pager
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: {"level":"warn","ts":"2026-12-08T06:20:23.446406Z","logger":"etcd-client","caller":"v3@v3.6.4/retry_interceptor.go:65","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0016234a0/127.0.0.1:2379","method":"/etcdserverpb.KV/Txn","attempt":0,"error":"rpc error: code = Canceled desc = latest balancer error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:2379: connect: connection refused\""}
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:23.446523   15637 writers.go:123] "Unhandled Error" err="apiserver was unable to write a JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:23.446550   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &errors.errorString{s:\"http: Handler timeout\"}: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:23.446575   15637 finisher.go:175] "Unhandled Error" err="FinishRequest: post-timeout activity - time-elapsed: 5.468µs, panicked: false, err: context canceled, panic-reason: <nil>" logger="UnhandledError"
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:23.447706   15637 writers.go:136] "Unhandled Error" err="apiserver was unable to write a fallback JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:23.447832   15637 timeout.go:140] "Post-timeout activity" logger="UnhandledError" timeElapsed="1.450992ms" method="PATCH" path="/api/v1/nodes/ip-172-31-34-27/status" result=null
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: {"level":"warn","ts":"2026-12-08T06:20:23.480508Z","logger":"etcd-client","caller":"v3@v3.6.4/retry_interceptor.go:65","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0021792c0/127.0.0.1:2379","method":"/etcdserverpb.KV/Txn","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = latest balancer error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:2379: connect: connection refused\""}
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:23.480863   15637 finisher.go:175] "Unhandled Error" err="FinishRequest: post-timeout activity - time-elapsed: 5.358µs, panicked: false, err: context deadline exceeded, panic-reason: <nil>" logger="UnhandledError"
+Dec 08 06:20:23 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:23.481066   15637 controller.go:195] "Failed to update lease" err="Timeout: request did not complete within requested timeout - context deadline exceeded"
+Dec 08 06:20:26 ip-172-31-39-12 kube-apiserver[15637]: {"level":"warn","ts":"2026-12-08T06:20:26.437558Z","logger":"etcd-client","caller":"v3@v3.6.4/retry_interceptor.go:65","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0021792c0/127.0.0.1:2379","method":"/etcdserverpb.KV/Range","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = latest balancer error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:2379: connect: connection refused\""}
+Dec 08 06:20:26 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:26.437660   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: context.deadlineExceededError{}: context deadline exceeded" logger="UnhandledError"
+Dec 08 06:20:26 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:26.437745   15637 writers.go:123] "Unhandled Error" err="apiserver was unable to write a JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:26 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:26.439508   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &errors.errorString{s:\"http: Handler timeout\"}: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:26 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:26.439555   15637 writers.go:136] "Unhandled Error" err="apiserver was unable to write a fallback JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:26 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:26.440817   15637 timeout.go:140] "Post-timeout activity" logger="UnhandledError" timeElapsed="3.199659ms" method="GET" path="/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-controller-manager" result=null
+Dec 08 06:20:27 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:27.600302   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:20:27 ip-172-31-39-12 kube-apiserver[15637]: {"level":"warn","ts":"2026-12-08T06:20:27.679050Z","logger":"etcd-client","caller":"v3@v3.6.4/retry_interceptor.go:65","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0021792c0/127.0.0.1:2379","method":"/etcdserverpb.KV/Range","attempt":0,"error":"rpc error: code = Canceled desc = latest balancer error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:2379: connect: connection refused\""}
+Dec 08 06:20:27 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:27.679150   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &errors.errorString{s:\"context canceled\"}: context canceled" logger="UnhandledError"
+Dec 08 06:20:27 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:27.679236   15637 writers.go:123] "Unhandled Error" err="apiserver was unable to write a JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:27 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:27.680411   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &errors.errorString{s:\"http: Handler timeout\"}: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:27 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:27.680462   15637 writers.go:136] "Unhandled Error" err="apiserver was unable to write a fallback JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:27 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:27.681674   15637 timeout.go:140] "Post-timeout activity" logger="UnhandledError" timeElapsed="2.355394ms" method="GET" path="/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler" result=null
+Dec 08 06:20:28 ip-172-31-39-12 kube-apiserver[15637]: {"level":"warn","ts":"2026-12-08T06:20:28.518720Z","logger":"etcd-client","caller":"v3@v3.6.4/retry_interceptor.go:65","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0021792c0/127.0.0.1:2379","method":"/etcdserverpb.KV/Range","attempt":0,"error":"rpc error: code = Canceled desc = latest balancer error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:2379: connect: connection refused\""}
+Dec 08 06:20:28 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:28.518823   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &errors.errorString{s:\"context canceled\"}: context canceled" logger="UnhandledError"
+Dec 08 06:20:28 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:28.518904   15637 writers.go:123] "Unhandled Error" err="apiserver was unable to write a JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:28 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:28.520043   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &errors.errorString{s:\"http: Handler timeout\"}: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:28 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:28.520089   15637 writers.go:136] "Unhandled Error" err="apiserver was unable to write a fallback JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:28 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:28.521307   15637 timeout.go:140] "Post-timeout activity" logger="UnhandledError" timeElapsed="2.55508ms" method="GET" path="/apis/coordination.k8s.io/v1/namespaces/kube-node-lease/leases/ip-172-31-39-226" result=null
+Dec 08 06:20:28 ip-172-31-39-12 systemd[1]: Stopping Kubernetes API Server...
+Dec 08 06:20:28 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:28.657659   15637 controller.go:128] Shutting down kubernetes service endpoint reconciler
+Dec 08 06:20:29 ip-172-31-39-12 kube-apiserver[15637]: {"level":"warn","ts":"2026-12-08T06:20:29.076351Z","logger":"etcd-client","caller":"v3@v3.6.4/retry_interceptor.go:65","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0021792c0/127.0.0.1:2379","method":"/etcdserverpb.KV/Range","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = latest balancer error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:2379: connect: connection refused\""}
+Dec 08 06:20:29 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:29.076457   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: context.deadlineExceededError{}: context deadline exceeded" logger="UnhandledError"
+Dec 08 06:20:29 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:29.076516   15637 writers.go:123] "Unhandled Error" err="apiserver was unable to write a JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:29 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:29.077637   15637 status.go:71] "Unhandled Error" err="apiserver received an error that is not an metav1.Status: &errors.errorString{s:\"http: Handler timeout\"}: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:29 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:29.077675   15637 writers.go:136] "Unhandled Error" err="apiserver was unable to write a fallback JSON response: http: Handler timeout" logger="UnhandledError"
+Dec 08 06:20:29 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:20:29.079001   15637 timeout.go:140] "Post-timeout activity" logger="UnhandledError" timeElapsed="2.578802ms" method="GET" path="/apis/coordination.k8s.io/v1/namespaces/kube-node-lease/leases/ip-172-31-34-27" result=null
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:20:39.780645   15637 lease.go:265] Resetting endpoints for master service "kubernetes" to []
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.789457   15637 controller.go:86] Shutting down OpenAPI V3 AggregationController
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.789499   15637 gc_controller.go:91] Shutting down apiserver lease garbage collector
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.789511   15637 system_namespaces_controller.go:76] Shutting down system namespaces controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.789539   15637 remote_available_controller.go:441] Shutting down RemoteAvailability controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.792633   15637 apiapproval_controller.go:201] Shutting down KubernetesAPIApprovalPolicyConformantConditionController
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.793928   15637 storage_flowcontrol.go:172] APF bootstrap ensurer is exiting
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.795030   15637 cluster_authentication_trust_controller.go:482] Shutting down cluster_authentication_trust_controller controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.795511   15637 object_count_tracker.go:141] "StorageObjectCountTracker pruner is exiting"
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.795545   15637 autoregister_controller.go:168] Shutting down autoregister controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.795565   15637 apiservice_controller.go:134] Shutting down APIServiceRegistrationController
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.795640   15637 apf_controller.go:389] Shutting down API Priority and Fairness config worker
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.796744   15637 nonstructuralschema_controller.go:207] Shutting down NonStructuralSchemaConditionController
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.796772   15637 establishing_controller.go:92] Shutting down EstablishingController
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.798742   15637 naming_controller.go:310] Shutting down NamingConditionController
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.798772   15637 controller.go:120] Shutting down OpenAPI V3 controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.798794   15637 controller.go:170] Shutting down OpenAPI controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.798898   15637 controller.go:132] Ending legacy_token_tracking_controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.798907   15637 controller.go:133] Shutting down legacy_token_tracking_controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.798921   15637 customresource_discovery_controller.go:332] Shutting down DiscoveryController
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.800148   15637 crdregistration_controller.go:145] Shutting down crd-autoregister controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.800204   15637 crd_finalizer.go:281] Shutting down CRDFinalizer
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.802060   15637 dynamic_cafile_content.go:175] "Shutting down controller" name="client-ca-bundle::/etc/kubernetes/pki/ca.crt"
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.802298   15637 controller.go:84] Shutting down OpenAPI AggregationController
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.802333   15637 dynamic_cafile_content.go:175] "Shutting down controller" name="client-ca-bundle::/etc/kubernetes/pki/ca.crt"
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.789459   15637 local_available_controller.go:172] Shutting down LocalAvailability controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.802362   15637 repairip.go:246] Shutting down ipallocator-repair-controller
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.802435   15637 tlsconfig.go:258] "Shutting down DynamicServingCertificateController"
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.802459   15637 secure_serving.go:259] Stopped listening on [::]:6443
+Dec 08 06:20:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:39.806378   15637 dynamic_serving_content.go:149] "Shutting down controller" name="serving-cert::/etc/kubernetes/pki/apiserver.crt::/etc/kubernetes/pki/apiserver.key"
+Dec 08 06:20:42 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:42.630833   15637 controller.go:157] Shutting down quota evaluator
+Dec 08 06:20:42 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:42.631441   15637 controller.go:176] quota evaluator worker shutdown
+Dec 08 06:20:42 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:42.631466   15637 controller.go:176] quota evaluator worker shutdown
+Dec 08 06:20:42 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:42.631473   15637 controller.go:176] quota evaluator worker shutdown
+Dec 08 06:20:42 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:42.631480   15637 controller.go:176] quota evaluator worker shutdown
+Dec 08 06:20:42 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:20:42.631487   15637 controller.go:176] quota evaluator worker shutdown
+Dec 08 06:21:23 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:21:23.501209   15637 stats.go:136] "Error getting keys" err="empty key: \"\""
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: E1208 06:21:39.803342   15637 secure_serving.go:240] Failed to shutdown server: context deadline exceeded
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.804177   15637 cacher.go:182] Terminating all watchers from cacher services
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: I1208 06:21:39.806481   15637 cidrallocator.go:210] stopping ServiceCIDR Allocator Controller
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.806747   15637 cacher.go:182] Terminating all watchers from cacher persistentvolumeclaims
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.807367   15637 cacher.go:182] Terminating all watchers from cacher pods
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.807958   15637 cacher.go:182] Terminating all watchers from cacher nodes
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.809941   15637 cacher.go:182] Terminating all watchers from cacher configmaps
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.812340   15637 cacher.go:182] Terminating all watchers from cacher persistentvolumes
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.813076   15637 cacher.go:182] Terminating all watchers from cacher namespaces
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.813907   15637 cacher.go:182] Terminating all watchers from cacher replicationcontrollers
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.817127   15637 cacher.go:182] Terminating all watchers from cacher endpointslices.discovery.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.819396   15637 cacher.go:182] Terminating all watchers from cacher servicecidrs.networking.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.819650   15637 cacher.go:182] Terminating all watchers from cacher runtimeclasses.node.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.820003   15637 cacher.go:182] Terminating all watchers from cacher poddisruptionbudgets.policy
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.823326   15637 cacher.go:182] Terminating all watchers from cacher storageclasses.storage.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.823731   15637 cacher.go:182] Terminating all watchers from cacher volumeattachments.storage.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.824165   15637 cacher.go:182] Terminating all watchers from cacher csinodes.storage.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.824496   15637 cacher.go:182] Terminating all watchers from cacher csidrivers.storage.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.824871   15637 cacher.go:182] Terminating all watchers from cacher csistoragecapacities.storage.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.826278   15637 cacher.go:182] Terminating all watchers from cacher replicasets.apps
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.827819   15637 cacher.go:182] Terminating all watchers from cacher statefulsets.apps
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830200   15637 cacher.go:182] Terminating all watchers from cacher resourceslices.resource.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830546   15637 cacher.go:182] Terminating all watchers from cacher deviceclasses.resource.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830879   15637 cacher.go:182] Terminating all watchers from cacher resourceclaims.resource.k8s.io
+Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: kube-apiserver.service: Deactivated successfully.
+Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: Stopped Kubernetes API Server.
+Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: kube-apiserver.service: Consumed 12min 47.509s CPU time.
+# exit code: 0
