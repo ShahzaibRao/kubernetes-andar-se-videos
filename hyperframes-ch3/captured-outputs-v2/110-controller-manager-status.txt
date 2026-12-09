@@ -1,0 +1,23 @@
+# sudo systemctl status kube-controller-manager --no-pager
+● kube-controller-manager.service - Kubernetes Controller Manager
+     Loaded: loaded (/etc/systemd/system/kube-controller-manager.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:34:14 UTC; 5s ago
+       Docs: https://kubernetes.io
+   Main PID: 12699 (kube-controller)
+      Tasks: 5 (limit: 1020)
+     Memory: 27.9M
+        CPU: 1.105s
+     CGroup: /system.slice/kube-controller-manager.service
+             └─12699 /usr/local/bin/kube-controller-manager --allocate-node-cidrs=true --client-ca-file=/etc/kubernetes/pki/ca.crt --cluster-cidr=10.244.0.0/16 --cluster-name=kubernetes --cluster-signing-cert-file=/etc/kubernetes/pki/ca.crt --cluster-signing-key-file=/etc/kubernetes/pki/ca.key "--controllers=*,bootstrapsigner,tokencleaner" --kubeconfig=/etc/kubernetes/controller-manager.conf --root-ca-file=/etc/kubernetes/pki/ca.crt --service-account-private-key-file=/etc/kubernetes/pki/sa.key --service-cluster-ip-range=10.96.0.0/12 --use-service-account-credentials=true
+
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.321938   12699 resource_quota_monitor.go:227] "QuotaMonitor created object count evaluator" logger="resourcequota-controller" resource="daemonsets.apps"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.321977   12699 resource_quota_monitor.go:227] "QuotaMonitor created object count evaluator" logger="resourcequota-controller" resource="limitranges"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.322028   12699 controllermanager.go:781] "Started controller" controller="resourcequota-controller"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.322237   12699 resource_quota_controller.go:300] "Starting resource quota controller" logger="resourcequota-controller"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.322249   12699 shared_informer.go:349] "Waiting for caches to sync" controller="resource quota"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.322284   12699 resource_quota_monitor.go:308] "QuotaMonitor running" logger="resourcequota-controller"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.565148   12699 controllermanager.go:781] "Started controller" controller="garbage-collector-controller"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.565148   12699 garbagecollector.go:144] "Starting controller" logger="garbage-collector-controller" controller="garbagecollector"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.565210   12699 shared_informer.go:349] "Waiting for caches to sync" controller="garbage collector"
+Dec 06 10:34:19 ip-172-31-39-12 kube-controller-manager[12699]: I1206 10:34:19.565232   12699 graph_builder.go:351] "Running" logger="garbage-collector-controller" component="GraphBuilder"
+# exit code: 0
