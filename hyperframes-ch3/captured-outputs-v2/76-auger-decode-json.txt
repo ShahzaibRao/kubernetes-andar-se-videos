@@ -1,0 +1,39 @@
+# bash --login -c "etcdctl get /registry/namespaces/default | auger decode -o json | jq"
+{
+  "kind": "Namespace",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "default",
+    "uid": "a7a6f304-0b2a-4349-a77b-41ae37720f46",
+    "creationTimestamp": "2026-12-06T10:29:04Z",
+    "labels": {
+      "kubernetes.io/metadata.name": "default"
+    },
+    "managedFields": [
+      {
+        "manager": "kube-apiserver",
+        "operation": "Update",
+        "apiVersion": "v1",
+        "time": "2026-12-06T10:29:04Z",
+        "fieldsType": "FieldsV1",
+        "fieldsV1": {
+          "f:metadata": {
+            "f:labels": {
+              ".": {},
+              "f:kubernetes.io/metadata.name": {}
+            }
+          }
+        }
+      }
+    ]
+  },
+  "spec": {
+    "finalizers": [
+      "kubernetes"
+    ]
+  },
+  "status": {
+    "phase": "Active"
+  }
+}
+# exit code: 0
