@@ -1,0 +1,6 @@
+# SKIPPED — loopback step not performed
+# Reason: node ip-172-31-39-226 already Ready. kubectl describe node (capture 72) shows
+# NetworkReady=true via pre-existing /etc/cni/net.d/nerdctl-bridge.conflist
+# (Chapter 4 §9.6 note: skip loopback when the node comes up Ready directly.)
+  Ready            True    Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletReady                 kubelet is posting ready status
+  Normal   NodeReady                5s               kubelet          Node ip-172-31-39-226 status is now: NodeReady
