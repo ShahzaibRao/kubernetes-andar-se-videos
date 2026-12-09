@@ -1,0 +1,4 @@
+# sudo chown coredns:coredns /etc/kubernetes/coredns.conf
+# ls -l /etc/kubernetes/coredns.conf
+-rw------- 1 coredns coredns 5413 Dec  7 16:43 /etc/kubernetes/coredns.conf
+# exit code: 0
