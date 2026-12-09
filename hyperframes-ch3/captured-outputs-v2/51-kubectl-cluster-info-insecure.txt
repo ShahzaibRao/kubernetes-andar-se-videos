@@ -1,0 +1,5 @@
+# kubectl cluster-info
+Kubernetes control plane is running at https://localhost:6443
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+# exit code: 0
