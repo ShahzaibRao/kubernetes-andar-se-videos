@@ -1,0 +1,26 @@
+# bash --login -c "etcdctl get /registry/namespaces/default | auger decode"
+apiVersion: v1
+kind: Namespace
+metadata:
+  creationTimestamp: "2026-12-06T10:29:04Z"
+  labels:
+    kubernetes.io/metadata.name: default
+  managedFields:
+  - apiVersion: v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:metadata:
+        f:labels:
+          .: {}
+          f:kubernetes.io/metadata.name: {}
+    manager: kube-apiserver
+    operation: Update
+    time: "2026-12-06T10:29:04Z"
+  name: default
+  uid: a7a6f304-0b2a-4349-a77b-41ae37720f46
+spec:
+  finalizers:
+  - kubernetes
+status:
+  phase: Active
+# exit code: 0
