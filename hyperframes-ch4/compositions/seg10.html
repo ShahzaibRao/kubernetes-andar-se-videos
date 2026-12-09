@@ -1,0 +1,645 @@
+<template>
+  <style>
+    /* seg10 — Chapter 4 Segment 10 (375.3s = 11260 frames @30fps; voice 374.808s).
+       Captures 105-113 (+109/111/112-FAILED for the D8 first failure). Word-times seg10.json (739w). Deviations: 146.2-151.1s genuine silence (typing pause, net-conf.json); 158-178s EN chunk (translated framing, technical tokens literal); 245-268s was garbled in the primaries but a fresh small-model re-listen (2026-12-08) recovered 'phir chmod 644 chalate hain' @245.6-248.1 and the full CAP_DAC_OVERRIDE explanation @249.4-266.2 — both shown as spoken. Real first failure shown: scp Permission denied (109-FAILED) + flanneld failed (111/112-FAILED) + sudo-cat relay fix (109). Service start: daemon-reload + enable --now (symlink output from 111-FAILED) + active status (112); clean re-run used restart (111). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg10" data-width="1920" data-height="1080">
+    <div id="seg10-e1" class="clip header" data-start="1.2600" data-duration="10.0000" data-track-index="1" style=""><div id="seg10-e1-in"><div class="kicker">CHAPTER 4 &bull; CLUSTER</div><div class="title">Flannel install: worker-1</div></div></div>
+    <div id="seg10-e2" class="clip line" data-start="1.2600" data-duration="5.6000" data-track-index="3" style="left:80px; top:200px; width:1700px; height:34px;"><div id="seg10-e2-in">Prerequisites control plane par ban gaye &mdash; <b>certificate, kubeconfig, RBAC</b></div></div>
+    <div id="seg10-e3" class="clip line" data-start="6.9000" data-duration="5.7000" data-track-index="3" style="left:80px; top:250px; width:1400px; height:34px;"><div id="seg10-e3-in">Ab worker-1 par Flannel install karte hain &mdash; <b>6 steps</b> hain</div></div>
+    <div id="seg10-e4" class="clip panel" data-start="8.0000" data-duration="14.8000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg10-e4-in"></div></div>
+    <div id="seg10-e5" class="clip stitle" data-start="8.0000" data-duration="14.8000" data-track-index="3" style="left:110px; top:172px; width:1500px; height:34px;"><div id="seg10-e5-in">6 steps &mdash; worker-1 par Flannel install</div></div>
+    <div id="seg10-e6" class="clip line" data-start="12.6000" data-duration="10.2000" data-track-index="3" style="left:110px; top:240px; width:1500px; height:34px;"><div id="seg10-e6-in">1 &nbsp; Download + install &mdash; flanneld + CNI plugin</div></div>
+    <div id="seg10-e7" class="clip line" data-start="14.0000" data-duration="8.8000" data-track-index="3" style="left:110px; top:290px; width:1500px; height:34px;"><div id="seg10-e7-in">2 &nbsp; flanneld.service &mdash; unit file</div></div>
+    <div id="seg10-e8" class="clip line" data-start="15.4000" data-duration="7.4000" data-track-index="3" style="left:110px; top:340px; width:1500px; height:34px;"><div id="seg10-e8-in">3 &nbsp; net-conf.json &mdash; network config</div></div>
+    <div id="seg10-e9" class="clip line" data-start="16.8000" data-duration="6.0000" data-track-index="3" style="left:110px; top:390px; width:1500px; height:34px;"><div id="seg10-e9-in">4 &nbsp; 10-flannel.conflist &mdash; CNI plugin config</div></div>
+    <div id="seg10-e10" class="clip line" data-start="18.2000" data-duration="4.6000" data-track-index="3" style="left:110px; top:440px; width:1500px; height:34px;"><div id="seg10-e10-in">5 &nbsp; kubeconfig copy + chmod 644</div></div>
+    <div id="seg10-e11" class="clip line" data-start="19.6000" data-duration="3.2000" data-track-index="3" style="left:110px; top:490px; width:1500px; height:34px;"><div id="seg10-e11-in">6 &nbsp; Kernel modules + service start + bridge hatayen</div></div>
+    <div id="seg10-e12" class="clip pill orange" data-start="12.6000" data-duration="10.2000" data-track-index="3" style="left:80px; top:560px; width:340px; height:64px; font-size:28px;"><div id="seg10-e12-in">Flannel v0.27.2</div></div>
+    <div id="seg10-e13" class="clip pill orange" data-start="14.0000" data-duration="8.8000" data-track-index="3" style="left:460px; top:560px; width:460px; height:64px; font-size:28px;"><div id="seg10-e13-in">CNI plugin v1.7.1-flannel2</div></div>
+    <div id="seg10-e14" class="clip line" data-start="15.7000" data-duration="7.1000" data-track-index="3" style="left:80px; top:650px; width:1200px; height:34px;"><div id="seg10-e14-in">Pehle version lock karte hain</div></div>
+    <div id="seg10-term15" class="clip term" data-start="22.8000" data-duration="36.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg10-l16" class="clip tline cmd" data-start="22.8000" data-duration="36.0000" data-track-index="4"><span id="seg10-l16-t0" class="tw" style="--nch:25">$ FLANNEL_VERSION=v0.27.2</span><span id="seg10-l16-c" class="caret">&#9612;</span></div>
+<div id="seg10-l17" class="clip tline cmd" data-start="24.0000" data-duration="34.8000" data-track-index="4"><span id="seg10-l17-t0" class="tw" style="--nch:40">$ FLANNEL_PLUGIN_VERSION=v1.7.1-flannel2</span><span id="seg10-l17-c" class="caret">&#9612;</span></div>
+<div id="seg10-l18" class="clip tline cmd" data-start="25.2000" data-duration="33.6000" data-track-index="4"><span id="seg10-l18-t0" class="tw" style="--nch:6">$ cd ~</span><span id="seg10-l18-c" class="caret">&#9612;</span></div>
+<div id="seg10-l19" class="clip tline cmd" data-start="27.5000" data-duration="31.3000" data-track-index="4"><span id="seg10-l19-t0" class="tw" style="--nch:72">$ curl -fsSLO "https://github.com/flannel-io/flannel/releases/download/$</span><span id="seg10-l19-t1" class="tw" style="--nch:68">&nbsp;&nbsp;{FLANNEL_VERSION?}/flannel-${FLANNEL_VERSION?}-linux-amd64.tar.gz"</span><span id="seg10-l19-c" class="caret">&#9612;</span></div>
+<div id="seg10-l20" class="clip tline cmd" data-start="32.0000" data-duration="26.8000" data-track-index="4"><span id="seg10-l20-t0" class="tw" style="--nch:72">$ curl -fsSLO "https://github.com/flannel-io/cni-plugin/releases/downloa</span><span id="seg10-l20-t1" class="tw" style="--nch:74">&nbsp;&nbsp;d/${FLANNEL_PLUGIN_VERSION?}/cni-plugin-flannel-linux-amd64-${FLANNEL_PL</span><span id="seg10-l20-t2" class="tw" style="--nch:21">&nbsp;&nbsp;UGIN_VERSION?}.tgz"</span><span id="seg10-l20-c" class="caret">&#9612;</span></div>
+<div id="seg10-l21" class="clip tline cmd" data-start="37.5000" data-duration="21.3000" data-track-index="4"><span id="seg10-l21-t0" class="tw" style="--nch:60">$ tar xzvof "flannel-${FLANNEL_VERSION?}-linux-amd64.tar.gz"</span><span id="seg10-l21-c" class="caret">&#9612;</span></div>
+<div id="seg10-l22" class="clip tline cmd" data-start="40.0000" data-duration="18.8000" data-track-index="4"><span id="seg10-l22-t0" class="tw" style="--nch:72">$ tar xzvof "cni-plugin-flannel-linux-amd64-${FLANNEL_PLUGIN_VERSION?}.t</span><span id="seg10-l22-t1" class="tw" style="--nch:5">&nbsp;&nbsp;gz"</span><span id="seg10-l22-c" class="caret">&#9612;</span></div>
+<div id="seg10-l23" class="clip tline cmd" data-start="43.5000" data-duration="15.3000" data-track-index="4"><span id="seg10-l23-t0" class="tw" style="--nch:45">$ sudo install -m 755 flanneld /usr/local/bin</span><span id="seg10-l23-c" class="caret">&#9612;</span></div>
+<div id="seg10-l24" class="clip tline cmd" data-start="46.0000" data-duration="12.8000" data-track-index="4"><span id="seg10-l24-t0" class="tw" style="--nch:56">$ sudo install -m 755 flannel-amd64 /opt/cni/bin/flannel</span><span id="seg10-l24-c" class="caret">&#9612;</span></div>
+<div id="seg10-l25" class="clip tline out" data-start="50.2000" data-duration="8.6000" data-track-index="4">flanneld</div>
+<div id="seg10-l26" class="clip tline out" data-start="50.2000" data-duration="8.6000" data-track-index="4">mk-docker-opts.sh</div>
+<div id="seg10-l27" class="clip tline out" data-start="50.2000" data-duration="8.6000" data-track-index="4">README.md</div>
+<div id="seg10-l28" class="clip tline out" data-start="50.2000" data-duration="8.6000" data-track-index="4">flannel-amd64</div>
+</div></div>
+    <div id="seg10-e29" class="clip line" data-start="50.2000" data-duration="8.6000" data-track-index="3" style="left:80px; top:700px; width:1400px; height:34px;"><div id="seg10-e29-in">Download hamesha <b>home directory</b> se chalate hain</div></div>
+    <div id="seg10-e30" class="clip line small" data-start="54.6000" data-duration="4.2000" data-track-index="3" style="left:80px; top:750px; width:1400px; height:34px;"><div id="seg10-e30-in">Kisi root-owned folder mein <b>curl error 23</b> deta hai</div></div>
+    <div id="seg10-e31" class="clip pathbar" data-start="62.9000" data-duration="47.1000" data-track-index="2" style="left:80px; top:16px; width:1760px; height:56px;"><div id="seg10-e31-in">/etc/systemd/system/flanneld.service</div></div>
+    <div id="seg10-e32" class="clip codeblock" data-start="62.9000" data-duration="47.1000" data-track-index="2" style="left:80px; top:170px; width:1760px; height:770px;"><div id="seg10-e32-in"></div></div>
+    <div id="seg10-e33" class="clip pill green" data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:1510px; top:112px; width:300px; height:44px; font-size:22px;"><div id="seg10-e33-in">+ ADDED &mdash; nayi file</div></div>
+    <div id="seg10-cl34" class="clip codeline sect" data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:186px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl34-in">[Unit]</div></div>
+    <div id="seg10-cl35" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:211px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl35-in">Description=Flannel Network Fabric</div></div>
+    <div id="seg10-cl36" class="clip codeline dim" data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:236px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl36-in">Documentation=https://github.com/flannel-io/flannel</div></div>
+    <div id="seg10-cl37" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:261px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl37-in">After=network-online.target</div></div>
+    <div id="seg10-cl38" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:286px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl38-in">Wants=network-online.target</div></div>
+    <div id="seg10-cl39" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:311px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl39-in"></div></div>
+    <div id="seg10-cl40" class="clip codeline sect" data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:336px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl40-in">[Service]</div></div>
+    <div id="seg10-cl41" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:361px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl41-in">Type=notify</div></div>
+    <div id="seg10-cl42" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:386px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl42-in"></div></div>
+    <div id="seg10-cl43" class="clip codeline " data-start="68.7000" data-duration="41.3000" data-track-index="3" style="left:140px; top:411px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl43-in">ExecStart=/usr/local/bin/flanneld \</div></div>
+    <div id="seg10-hl44" class="clip hl" data-start="68.7000" data-duration="41.3000" data-track-index="2" style="left:110px; top:409px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl45" class="clip codeline " data-start="72.9000" data-duration="37.1000" data-track-index="3" style="left:140px; top:436px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl45-in">&nbsp;&nbsp;--ip-masq \</div></div>
+    <div id="seg10-hl46" class="clip hl" data-start="72.9000" data-duration="37.1000" data-track-index="2" style="left:110px; top:434px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl47" class="clip codeline " data-start="72.9000" data-duration="37.1000" data-track-index="3" style="left:140px; top:461px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl47-in">&nbsp;&nbsp;--kube-subnet-mgr \</div></div>
+    <div id="seg10-hl48" class="clip hl" data-start="72.9000" data-duration="37.1000" data-track-index="2" style="left:110px; top:459px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl49" class="clip codeline " data-start="80.1000" data-duration="29.9000" data-track-index="3" style="left:140px; top:486px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl49-in">&nbsp;&nbsp;--kube-api-url=https://control-plane:6443 \</div></div>
+    <div id="seg10-hl50" class="clip hl" data-start="80.1000" data-duration="29.9000" data-track-index="2" style="left:110px; top:484px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl51" class="clip codeline " data-start="85.4000" data-duration="24.6000" data-track-index="3" style="left:140px; top:511px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl51-in">&nbsp;&nbsp;--kubeconfig-file=/etc/kubernetes/flannel.conf \</div></div>
+    <div id="seg10-hl52" class="clip hl" data-start="85.4000" data-duration="24.6000" data-track-index="2" style="left:110px; top:509px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl53" class="clip codeline " data-start="85.4000" data-duration="24.6000" data-track-index="3" style="left:140px; top:536px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl53-in">&nbsp;&nbsp;--net-config-path=/etc/flannel/net-conf.json</div></div>
+    <div id="seg10-hl54" class="clip hl" data-start="85.4000" data-duration="24.6000" data-track-index="2" style="left:110px; top:534px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl55" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:561px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl55-in"></div></div>
+    <div id="seg10-cl56" class="clip codeline dim" data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:586px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl56-in"># This is necessary for flannel to work correctly outside of the cluster</div></div>
+    <div id="seg10-cl57" class="clip codeline dim" data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:611px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl57-in"># Otherwise it complains about missing pod details</div></div>
+    <div id="seg10-cl58" class="clip codeline " data-start="91.1000" data-duration="18.9000" data-track-index="3" style="left:140px; top:636px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl58-in">Environment="NODE_NAME=%H"</div></div>
+    <div id="seg10-hl59" class="clip hl" data-start="91.1000" data-duration="18.9000" data-track-index="2" style="left:110px; top:634px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl60" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:661px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl60-in"></div></div>
+    <div id="seg10-cl61" class="clip codeline " data-start="96.0000" data-duration="14.0000" data-track-index="3" style="left:140px; top:686px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl61-in">Restart=on-failure</div></div>
+    <div id="seg10-hl62" class="clip hl" data-start="96.0000" data-duration="14.0000" data-track-index="2" style="left:110px; top:684px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl63" class="clip codeline " data-start="100.3000" data-duration="9.7000" data-track-index="3" style="left:140px; top:711px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl63-in">RestartSec=3</div></div>
+    <div id="seg10-hl64" class="clip hl" data-start="100.3000" data-duration="9.7000" data-track-index="2" style="left:110px; top:709px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl65" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:736px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl65-in"></div></div>
+    <div id="seg10-cl66" class="clip codeline " data-start="100.3000" data-duration="9.7000" data-track-index="3" style="left:140px; top:761px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl66-in">NoNewPrivileges=true</div></div>
+    <div id="seg10-hl67" class="clip hl" data-start="100.3000" data-duration="9.7000" data-track-index="2" style="left:110px; top:759px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl68" class="clip codeline " data-start="104.0000" data-duration="6.0000" data-track-index="3" style="left:140px; top:786px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl68-in">CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW</div></div>
+    <div id="seg10-hl69" class="clip hl" data-start="104.0000" data-duration="6.0000" data-track-index="2" style="left:110px; top:784px; width:1700px; height:29px;"></div>
+    <div id="seg10-cl70" class="clip codeline " data-start="104.0000" data-duration="6.0000" data-track-index="3" style="left:140px; top:811px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl70-in">AmbientCapabilities=CAP_NET_ADMIN CAP_NET_RAW</div></div>
+    <div id="seg10-cl71" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:836px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl71-in"></div></div>
+    <div id="seg10-cl72" class="clip codeline sect" data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:861px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl72-in">[Install]</div></div>
+    <div id="seg10-cl73" class="clip codeline " data-start="62.9000" data-duration="47.1000" data-track-index="3" style="left:140px; top:886px; width:1640px; height:30px; font-size:18px;"><div id="seg10-cl73-in">WantedBy=multi-user.target</div></div>
+    <div id="seg10-term74" class="clip term" data-start="110.0000" data-duration="6.2000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg10-l75" class="clip tline cmd" data-start="110.5000" data-duration="5.7000" data-track-index="4"><span id="seg10-l75-t0" class="tw" style="--nch:67">$ sudo tee /etc/systemd/system/flanneld.service > /dev/null <<'EOF'</span><span id="seg10-l75-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg10-e76" class="clip line small" data-start="110.0000" data-duration="6.2000" data-track-index="3" style="left:80px; top:560px; width:1500px; height:34px;"><div id="seg10-e76-in">Ye Linux kernel ki privileges hain &mdash; <b>CAP_NET_ADMIN, CAP_NET_RAW</b></div></div>
+    <div id="seg10-e77" class="clip panel" data-start="116.2000" data-duration="29.4000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg10-e77-in"></div></div>
+    <div id="seg10-e78" class="clip stitle" data-start="116.2000" data-duration="29.4000" data-track-index="3" style="left:110px; top:172px; width:1200px; height:34px;"><div id="seg10-e78-in">Flags samajhte hain</div></div>
+    <div id="seg10-e79" class="clip line small" data-start="122.1000" data-duration="23.5000" data-track-index="3" style="left:110px; top:240px; width:1650px; height:34px;"><div id="seg10-e79-in"><b>kube-subnet-mgr</b> &mdash; Pod subnet assignments Kubernetes API se parhta hai, local etcd se nahi</div></div>
+    <div id="seg10-e80" class="clip line small" data-start="126.9000" data-duration="18.7000" data-track-index="3" style="left:110px; top:300px; width:1600px; height:34px;"><div id="seg10-e80-in"><b>kube-api-url</b> &mdash; API server endpoint: https://control-plane:6443</div></div>
+    <div id="seg10-e81" class="clip line small" data-start="132.0000" data-duration="13.6000" data-track-index="3" style="left:110px; top:360px; width:1500px; height:34px;"><div id="seg10-e81-in"><b>kubeconfig-file</b> &mdash; Flannel ke client cert wala kubeconfig</div></div>
+    <div id="seg10-e82" class="clip line small" data-start="132.0000" data-duration="13.6000" data-track-index="3" style="left:110px; top:420px; width:1650px; height:34px;"><div id="seg10-e82-in"><b>ip-masq</b> &mdash; cluster Pod network se bahar jane wale traffic ke liye IP masquerading</div></div>
+    <div id="seg10-e83" class="clip line small" data-start="138.4000" data-duration="7.2000" data-track-index="3" style="left:110px; top:480px; width:1600px; height:34px;"><div id="seg10-e83-in"><b>net-config-path</b> &mdash; network config file: /etc/flannel/net-conf.json</div></div>
+    <div id="seg10-e84" class="clip pathbar" data-start="145.6000" data-duration="37.9000" data-track-index="2" style="left:80px; top:16px; width:1180px; height:56px;"><div id="seg10-e84-in">/etc/flannel/net-conf.json</div></div>
+    <div id="seg10-e85" class="clip codeblock" data-start="145.6000" data-duration="37.9000" data-track-index="2" style="left:80px; top:170px; width:1180px; height:260px;"><div id="seg10-e85-in"></div></div>
+    <div id="seg10-e86" class="clip pill green" data-start="145.6000" data-duration="37.9000" data-track-index="3" style="left:930px; top:112px; width:300px; height:44px; font-size:22px;"><div id="seg10-e86-in">+ ADDED &mdash; nayi file</div></div>
+    <div id="seg10-cl87" class="clip codeline " data-start="146.2000" data-duration="37.3000" data-track-index="3" style="left:140px; top:186px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl87-in">{</div></div>
+    <div id="seg10-cl88" class="clip codeline " data-start="156.0000" data-duration="27.5000" data-track-index="3" style="left:140px; top:215px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl88-in">&nbsp;&nbsp;&nbsp;&nbsp;"Network": "10.244.0.0/16",</div></div>
+    <div id="seg10-hl89" class="clip hl" data-start="156.0000" data-duration="27.5000" data-track-index="2" style="left:110px; top:213px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl90" class="clip codeline " data-start="165.8000" data-duration="17.7000" data-track-index="3" style="left:140px; top:244px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl90-in">&nbsp;&nbsp;&nbsp;&nbsp;"EnableNFTables": false,</div></div>
+    <div id="seg10-hl91" class="clip hl" data-start="165.8000" data-duration="17.7000" data-track-index="2" style="left:110px; top:242px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl92" class="clip codeline " data-start="173.5000" data-duration="10.0000" data-track-index="3" style="left:140px; top:273px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl92-in">&nbsp;&nbsp;&nbsp;&nbsp;"Backend": {</div></div>
+    <div id="seg10-hl93" class="clip hl" data-start="173.5000" data-duration="10.0000" data-track-index="2" style="left:110px; top:271px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl94" class="clip codeline " data-start="173.5000" data-duration="10.0000" data-track-index="3" style="left:140px; top:302px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl94-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"Type": "vxlan"</div></div>
+    <div id="seg10-hl95" class="clip hl" data-start="173.5000" data-duration="10.0000" data-track-index="2" style="left:110px; top:300px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl96" class="clip codeline " data-start="156.0000" data-duration="27.5000" data-track-index="3" style="left:140px; top:331px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl96-in">&nbsp;&nbsp;&nbsp;&nbsp;}</div></div>
+    <div id="seg10-cl97" class="clip codeline " data-start="156.0000" data-duration="27.5000" data-track-index="3" style="left:140px; top:360px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl97-in">}</div></div>
+    <div id="seg10-e98" class="clip line small" data-start="156.0000" data-duration="9.8000" data-track-index="3" style="left:1330px; top:200px; width:510px; height:34px;"><div id="seg10-e98-in">Network 10.244.0.0/16 &mdash; <b>ye hamara CIDR hai</b></div></div>
+    <div id="seg10-e99" class="clip line small" data-start="173.5000" data-duration="9.8000" data-track-index="3" style="left:1330px; top:280px; width:510px; height:34px;"><div id="seg10-e99-in">EnableNFTables false &mdash; environment <b>iptables</b> use karta hai</div></div>
+    <div id="seg10-e100" class="clip line small" data-start="173.5000" data-duration="9.8000" data-track-index="3" style="left:1330px; top:360px; width:510px; height:34px;"><div id="seg10-e100-in">Backend type <b>vxlan</b></div></div>
+    <div id="seg10-term101" class="clip term" data-start="145.6000" data-duration="37.9000" data-track-index="2" style="left:80px; top:480px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg10-l102" class="clip tline cmd" data-start="147.0000" data-duration="36.5000" data-track-index="4"><span id="seg10-l102-t0" class="tw" style="--nch:28">$ sudo mkdir -p /etc/flannel</span><span id="seg10-l102-c" class="caret">&#9612;</span></div>
+<div id="seg10-l103" class="clip tline cmd" data-start="180.5000" data-duration="3.0000" data-track-index="4"><span id="seg10-l103-t0" class="tw" style="--nch:57">$ sudo tee /etc/flannel/net-conf.json > /dev/null <<'EOF'</span><span id="seg10-l103-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg10-e104" class="clip pathbar" data-start="183.5000" data-duration="44.1000" data-track-index="2" style="left:80px; top:16px; width:1180px; height:56px;"><div id="seg10-e104-in">/etc/cni/net.d/10-flannel.conflist</div></div>
+    <div id="seg10-e105" class="clip codeblock" data-start="183.5000" data-duration="44.1000" data-track-index="2" style="left:80px; top:170px; width:1180px; height:580px;"><div id="seg10-e105-in"></div></div>
+    <div id="seg10-e106" class="clip pill green" data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:930px; top:112px; width:300px; height:44px; font-size:22px;"><div id="seg10-e106-in">+ ADDED &mdash; nayi file</div></div>
+    <div id="seg10-cl107" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:186px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl107-in">{</div></div>
+    <div id="seg10-cl108" class="clip codeline " data-start="195.1000" data-duration="32.5000" data-track-index="3" style="left:140px; top:215px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl108-in">&nbsp;&nbsp;"name": "cbr0",</div></div>
+    <div id="seg10-hl109" class="clip hl" data-start="195.1000" data-duration="32.5000" data-track-index="2" style="left:110px; top:213px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl110" class="clip codeline " data-start="195.1000" data-duration="32.5000" data-track-index="3" style="left:140px; top:244px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl110-in">&nbsp;&nbsp;"cniVersion": "1.0.0",</div></div>
+    <div id="seg10-hl111" class="clip hl" data-start="195.1000" data-duration="32.5000" data-track-index="2" style="left:110px; top:242px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl112" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:273px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl112-in">&nbsp;&nbsp;"plugins": [</div></div>
+    <div id="seg10-cl113" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:302px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl113-in">&nbsp;&nbsp;&nbsp;&nbsp;{</div></div>
+    <div id="seg10-cl114" class="clip codeline " data-start="203.1000" data-duration="24.5000" data-track-index="3" style="left:140px; top:331px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl114-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "flannel",</div></div>
+    <div id="seg10-hl115" class="clip hl" data-start="203.1000" data-duration="24.5000" data-track-index="2" style="left:110px; top:329px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl116" class="clip codeline " data-start="203.1000" data-duration="24.5000" data-track-index="3" style="left:140px; top:360px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl116-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"delegate": {</div></div>
+    <div id="seg10-cl117" class="clip codeline " data-start="203.1000" data-duration="24.5000" data-track-index="3" style="left:140px; top:389px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl117-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"hairpinMode": true,</div></div>
+    <div id="seg10-hl118" class="clip hl" data-start="203.1000" data-duration="24.5000" data-track-index="2" style="left:110px; top:387px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl119" class="clip codeline " data-start="203.1000" data-duration="24.5000" data-track-index="3" style="left:140px; top:418px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl119-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"isDefaultGateway": true</div></div>
+    <div id="seg10-hl120" class="clip hl" data-start="203.1000" data-duration="24.5000" data-track-index="2" style="left:110px; top:416px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl121" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:447px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl121-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</div></div>
+    <div id="seg10-cl122" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:476px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl122-in">&nbsp;&nbsp;&nbsp;&nbsp;},</div></div>
+    <div id="seg10-cl123" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:505px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl123-in">&nbsp;&nbsp;&nbsp;&nbsp;{</div></div>
+    <div id="seg10-cl124" class="clip codeline " data-start="210.0000" data-duration="17.6000" data-track-index="3" style="left:140px; top:534px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl124-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "portmap",</div></div>
+    <div id="seg10-hl125" class="clip hl" data-start="210.0000" data-duration="17.6000" data-track-index="2" style="left:110px; top:532px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl126" class="clip codeline " data-start="210.0000" data-duration="17.6000" data-track-index="3" style="left:140px; top:563px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl126-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"capabilities": {</div></div>
+    <div id="seg10-cl127" class="clip codeline " data-start="210.0000" data-duration="17.6000" data-track-index="3" style="left:140px; top:592px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl127-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"portMappings": true</div></div>
+    <div id="seg10-hl128" class="clip hl" data-start="210.0000" data-duration="17.6000" data-track-index="2" style="left:110px; top:590px; width:1120px; height:29px;"></div>
+    <div id="seg10-cl129" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:621px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl129-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</div></div>
+    <div id="seg10-cl130" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:650px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl130-in">&nbsp;&nbsp;&nbsp;&nbsp;}</div></div>
+    <div id="seg10-cl131" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:679px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl131-in">&nbsp;&nbsp;]</div></div>
+    <div id="seg10-cl132" class="clip codeline " data-start="183.5000" data-duration="44.1000" data-track-index="3" style="left:140px; top:708px; width:1060px; height:30px; font-size:20px;"><div id="seg10-cl132-in">}</div></div>
+    <div id="seg10-term133" class="clip term" data-start="210.0000" data-duration="6.0000" data-track-index="2" style="left:80px; top:800px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg10-l134" class="clip tline cmd" data-start="210.5000" data-duration="5.5000" data-track-index="4"><span id="seg10-l134-t0" class="tw" style="--nch:65">$ sudo tee /etc/cni/net.d/10-flannel.conflist > /dev/null <<'EOF'</span><span id="seg10-l134-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg10-e135" class="clip line small" data-start="214.1000" data-duration="13.5000" data-track-index="3" style="left:1330px; top:200px; width:510px; height:34px;"><div id="seg10-e135-in">Ye ek <b>chain</b> hai, single plugin config nahi</div></div>
+    <div id="seg10-e136" class="clip line small" data-start="219.3000" data-duration="8.3000" data-track-index="3" style="left:1330px; top:280px; width:510px; height:34px;"><div id="seg10-e136-in">Flannel bridge aur IPAM internally handle karta hai, phir <b>portmap</b> us ke baad chalta hai</div></div>
+    <div id="seg10-e137" class="clip line" data-start="227.6000" data-duration="5.2000" data-track-index="3" style="left:80px; top:200px; width:1700px; height:34px;"><div id="seg10-e137-in">Ab kubeconfig copy karte hain &mdash; lekin ek <b>bareeki</b> hai, file ki permission</div></div>
+    <div id="seg10-e138" class="clip line" data-start="232.8000" data-duration="3.1000" data-track-index="3" style="left:80px; top:250px; width:1400px; height:34px;"><div id="seg10-e138-in">Pehle copy karte hain, phir permission theek karte hain</div></div>
+    <div id="seg10-term139" class="clip term" data-start="236.0000" data-duration="9.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg10-l140" class="clip tline cmd" data-start="236.5000" data-duration="8.5000" data-track-index="4"><span id="seg10-l140-t0" class="tw" style="--nch:53">$ sudo scp control-plane:/etc/kubernetes/flannel.conf</span><span id="seg10-l140-t1" class="tw" style="--nch:30">&nbsp;&nbsp;/etc/kubernetes/flannel.conf</span><span id="seg10-l140-c" class="caret">&#9612;</span></div>
+<div id="seg10-l141" class="clip tline out err" data-start="243.0000" data-duration="2.0000" data-track-index="4">scp: remote open "/etc/kubernetes/flannel.conf": Permission denied</div>
+</div></div>
+    <div id="seg10-e142" class="clip pill red" data-start="243.0000" data-duration="2.0000" data-track-index="3" style="left:80px; top:560px; width:900px; height:56px; font-size:24px;"><div id="seg10-e142-in">&#10007; scp Permission denied &mdash; file root-owned, mode 600</div></div>
+    <div id="seg10-e143" class="clip panel" data-start="245.0000" data-duration="10.0000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:300px;"><div id="seg10-e143-in"></div></div>
+    <div id="seg10-e144" class="clip stitle" data-start="245.0000" data-duration="10.0000" data-track-index="3" style="left:110px; top:172px; width:1500px; height:34px;"><div id="seg10-e144-in">Fix &mdash; <b>sudo cat</b> se parho, phir relay karo</div></div>
+    <div id="seg10-e145" class="clip line small" data-start="246.0000" data-duration="9.0000" data-track-index="3" style="left:110px; top:240px; width:1650px; height:34px;"><div id="seg10-e145-in">control-plane: sudo cat /etc/kubernetes/flannel.conf &nbsp;&rarr;&nbsp; relay &nbsp;&rarr;&nbsp; worker: sudo install -m 644</div></div>
+    <div id="seg10-e146" class="clip line small mono" data-start="247.0000" data-duration="8.0000" data-track-index="3" style="left:110px; top:300px; width:1650px; height:34px;"><div id="seg10-e146-in">-rw-r--r-- 1 root root 5417 &nbsp; /etc/kubernetes/flannel.conf</div></div>
+    <div id="seg10-term147" class="clip term" data-start="245.5000" data-duration="4.0000" data-track-index="2" style="left:80px; top:480px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg10-l148" class="clip tline cmd" data-start="246.0000" data-duration="3.5000" data-track-index="4"><span id="seg10-l148-t0" class="tw" style="--nch:45">$ sudo chmod 644 /etc/kubernetes/flannel.conf</span><span id="seg10-l148-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg10-e149" class="clip line" data-start="249.4000" data-duration="6.3000" data-track-index="3" style="left:80px; top:620px; width:1760px; height:34px;"><div id="seg10-e149-in">Warna flanneld start nahi hota &mdash; kyunke flanneld unit file mein <b>CapabilityBoundingSet</b> hai</div></div>
+    <div id="seg10-e150" class="clip line" data-start="255.7000" data-duration="6.5000" data-track-index="3" style="left:80px; top:670px; width:1700px; height:34px;"><div id="seg10-e150-in">Sirf <b>CAP_NET_ADMIN</b> aur <b>CAP_NET_RAW</b> &mdash; aur us ke paas CAP_DAC_OVERRIDE nahi hai</div></div>
+    <div id="seg10-e151" class="clip line small" data-start="262.2000" data-duration="4.0000" data-track-index="3" style="left:80px; top:720px; width:1400px; height:34px;"><div id="seg10-e151-in">CAP_DAC_OVERRIDE jo root ko har file parhne deta hai</div></div>
+    <div id="seg10-e152" class="clip line" data-start="268.9000" data-duration="5.3000" data-track-index="3" style="left:80px; top:620px; width:1700px; height:34px;"><div id="seg10-e152-in">Agar file mode 600 ho to flanneld journal mein <b>permission denied</b> de kar mar jata hai</div></div>
+    <div id="seg10-e153" class="clip panel" data-start="271.0000" data-duration="8.5000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:240px;"><div id="seg10-e153-in"></div></div>
+    <div id="seg10-e154" class="clip stitle" data-start="271.0000" data-duration="8.5000" data-track-index="3" style="left:110px; top:172px; width:1600px; height:34px;"><div id="seg10-e154-in">Yehi pehli dafa hua tha &mdash; flanneld fail (captures 111/112-FAILED)</div></div>
+    <div id="seg10-e155" class="clip line red small" data-start="272.5000" data-duration="7.0000" data-track-index="3" style="left:110px; top:240px; width:1650px; height:34px; font-size:22px;"><div id="seg10-e155-in">Active: activating (auto-restart) (Result: exit-code) &mdash; code=exited, status=1/FAILURE</div></div>
+    <div id="seg10-e156" class="clip line red small" data-start="274.5000" data-duration="5.0000" data-track-index="3" style="left:110px; top:300px; width:1650px; height:34px; font-size:22px;"><div id="seg10-e156-in">cat: /run/flannel/subnet.env: No such file or directory</div></div>
+    <div id="seg10-e157" class="clip line green" data-start="274.2000" data-duration="5.3000" data-track-index="3" style="left:80px; top:780px; width:1200px; height:34px;"><div id="seg10-e157-in">Permission <b>644</b> hi rakhni hai</div></div>
+    <div id="seg10-e158" class="clip line" data-start="279.5000" data-duration="4.6000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg10-e158-in">Ab kernel modules load karte hain</div></div>
+    <div id="seg10-e159" class="clip line small" data-start="284.1000" data-duration="4.0000" data-track-index="3" style="left:80px; top:250px; width:1700px; height:34px;"><div id="seg10-e159-in">Kernel module matlab &mdash; Linux ko ek feature load karwana, jo abhi memory mein nahi hai</div></div>
+    <div id="seg10-e160" class="clip line" data-start="288.1000" data-duration="4.5000" data-track-index="3" style="left:80px; top:300px; width:1400px; height:34px;"><div id="seg10-e160-in">Flannel ko do modules chahiye &mdash; <b>br_netfilter</b> aur <b>vxlan</b></div></div>
+    <div id="seg10-term161" class="clip term" data-start="292.6000" data-duration="30.7000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg10-l162" class="clip tline cmd" data-start="292.6000" data-duration="30.7000" data-track-index="4"><span id="seg10-l162-t0" class="tw" style="--nch:28">$ sudo modprobe br_netfilter</span><span id="seg10-l162-c" class="caret">&#9612;</span></div>
+<div id="seg10-l163" class="clip tline cmd" data-start="296.0000" data-duration="27.3000" data-track-index="4"><span id="seg10-l163-t0" class="tw" style="--nch:21">$ sudo modprobe vxlan</span><span id="seg10-l163-c" class="caret">&#9612;</span></div>
+<div id="seg10-l164" class="clip tline cmd" data-start="299.3000" data-duration="24.0000" data-track-index="4"><span id="seg10-l164-t0" class="tw" style="--nch:68">$ echo br_netfilter | sudo tee /etc/modules-load.d/br_netfilter.conf</span><span id="seg10-l164-c" class="caret">&#9612;</span></div>
+<div id="seg10-l165" class="clip tline out" data-start="304.5000" data-duration="18.8000" data-track-index="4">br_netfilter</div>
+<div id="seg10-l166" class="clip tline cmd" data-start="306.0000" data-duration="17.3000" data-track-index="4"><span id="seg10-l166-t0" class="tw" style="--nch:38">$ lsmod | grep -E 'br_netfilter|vxlan'</span><span id="seg10-l166-c" class="caret">&#9612;</span></div>
+<div id="seg10-l167" class="clip tline out" data-start="309.0000" data-duration="14.3000" data-track-index="4">vxlan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 159744&nbsp;&nbsp;0</div>
+<div id="seg10-l168" class="clip tline out" data-start="309.0000" data-duration="14.3000" data-track-index="4">br_netfilter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 32768&nbsp;&nbsp;0</div>
+</div></div>
+    <div id="seg10-e169" class="clip line small" data-start="309.0000" data-duration="5.1000" data-track-index="3" style="left:80px; top:700px; width:1600px; height:34px;"><div id="seg10-e169-in">Reboot ke baad bhi load ho &mdash; is liye <b>/etc/modules-load.d</b> mein likhte hain</div></div>
+    <div id="seg10-e170" class="clip line small" data-start="314.1000" data-duration="9.2000" data-track-index="3" style="left:80px; top:750px; width:1600px; height:34px;"><div id="seg10-e170-in">AWS Ubuntu image mein br_netfilter load nahi hota, is liye flanneld fail hota hai</div></div>
+    <div id="seg10-e171" class="clip line" data-start="323.3000" data-duration="4.3000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg10-e171-in">Service start karte hain</div></div>
+    <div id="seg10-term172" class="clip term" data-start="323.3000" data-duration="12.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg10-l173" class="clip tline cmd" data-start="327.6000" data-duration="7.7000" data-track-index="4"><span id="seg10-l173-t0" class="tw" style="--nch:30">$ sudo systemctl daemon-reload</span><span id="seg10-l173-c" class="caret">&#9612;</span></div>
+<div id="seg10-l174" class="clip tline cmd" data-start="330.5000" data-duration="4.8000" data-track-index="4"><span id="seg10-l174-t0" class="tw" style="--nch:38">$ sudo systemctl enable --now flanneld</span><span id="seg10-l174-c" class="caret">&#9612;</span></div>
+<div id="seg10-l175" class="clip tline out" data-start="333.0000" data-duration="2.3000" data-track-index="4">Created symlink /etc/systemd/system/multi-user.target.wants/flanneld.service → /etc/systemd/system/flanneld.service.</div>
+</div></div>
+    <div id="seg10-e176" class="clip pill green" data-start="334.0000" data-duration="7.0000" data-track-index="3" style="left:80px; top:560px; width:640px; height:56px; font-size:26px;"><div id="seg10-e176-in">&#9679; flanneld &mdash; Active: active (running)</div></div>
+    <div id="seg10-e177" class="clip line small mono" data-start="336.0000" data-duration="5.0000" data-track-index="3" style="left:80px; top:640px; width:1760px; height:34px; font-size:20px;"><div id="seg10-e177-in">FLANNEL_NETWORK=10.244.0.0/16 &nbsp; FLANNEL_SUBNET=10.244.0.1/24 &nbsp; FLANNEL_MTU=8951 &nbsp; FLANNEL_IPMASQ=true</div></div>
+    <div id="seg10-e178" class="clip line muted small" data-start="336.0000" data-duration="5.0000" data-track-index="3" style="left:80px; top:690px; width:1760px; height:34px; font-size:20px;"><div id="seg10-e178-in">Status capture 112 &mdash; clean start daemon-reload + restart se hua (enable --now ne symlink pehle hi bana diya tha)</div></div>
+    <div id="seg10-e179" class="clip line" data-start="338.0000" data-duration="3.0000" data-track-index="3" style="left:80px; top:200px; width:1400px; height:34px;"><div id="seg10-e179-in">Aakhri step &mdash; manual bridge config hatate hain</div></div>
+    <div id="seg10-term180" class="clip term" data-start="341.0000" data-duration="9.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg10-l181" class="clip tline cmd" data-start="341.5000" data-duration="8.5000" data-track-index="4"><span id="seg10-l181-t0" class="tw" style="--nch:39">$ sudo rm /etc/cni/net.d/10-bridge.conf</span><span id="seg10-l181-c" class="caret">&#9612;</span></div>
+<div id="seg10-l182" class="clip tline cmd" data-start="343.0000" data-duration="7.0000" data-track-index="4"><span id="seg10-l182-t0" class="tw" style="--nch:29">$ sudo ls -la /etc/cni/net.d/</span><span id="seg10-l182-c" class="caret">&#9612;</span></div>
+<div id="seg10-l183" class="clip tline out" data-start="344.0000" data-duration="6.0000" data-track-index="4">total 20</div>
+<div id="seg10-l184" class="clip tline out hl" data-start="344.0000" data-duration="6.0000" data-track-index="4">-rw-r--r-- 1 root root&nbsp;&nbsp;&nbsp;&nbsp;292 Dec&nbsp;&nbsp;7 16:38 10-flannel.conflist</div>
+<div id="seg10-l185" class="clip tline out" data-start="344.0000" data-duration="6.0000" data-track-index="4">-rw-r--r-- 1 root root&nbsp;&nbsp;&nbsp;&nbsp;860 Dec&nbsp;&nbsp;5 03:16 nerdctl-bridge.conflist</div>
+</div></div>
+    <div id="seg10-e186" class="clip line" data-start="346.4000" data-duration="6.5000" data-track-index="3" style="left:80px; top:560px; width:1600px; height:34px;"><div id="seg10-e186-in">Containerd CNI config alphabetically <b>pehli file</b> uthata hai</div></div>
+    <div id="seg10-e187" class="clip line small" data-start="352.9000" data-duration="5.9000" data-track-index="3" style="left:80px; top:620px; width:1760px; height:34px;"><div id="seg10-e187-in">10-bridge.conf 10-flannel.conflist se pehle aati hai &mdash; is liye Flannel ke baad bhi naye Pods manual bridge se bante rehte</div></div>
+    <div id="seg10-e188" class="clip line" data-start="358.8000" data-duration="3.9000" data-track-index="3" style="left:80px; top:680px; width:1500px; height:34px;"><div id="seg10-e188-in">Hatane ke baad naye Pods <b>Flannel conflist</b> se bante hain</div></div>
+    <div id="seg10-e189" class="clip line green" data-start="368.7000" data-duration="6.1000" data-track-index="3" style="left:80px; top:760px; width:1700px; height:34px;"><div id="seg10-e189-in">Worker-1 par Flannel install ho gaya &mdash; ab check karte hain ke network kaam karta hai ya nahi</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg10-e1", "#seg10-e1-in", 1.2600);
+    fadeIn("#seg10-e2", "#seg10-e2-in", 1.2600);
+    fadeIn("#seg10-e3", "#seg10-e3-in", 6.9000);
+    fadeIn("#seg10-e4", "#seg10-e4-in", 8.0000);
+    fadeIn("#seg10-e5", "#seg10-e5-in", 8.0000);
+    fadeIn("#seg10-e6", "#seg10-e6-in", 12.6000);
+    fadeIn("#seg10-e7", "#seg10-e7-in", 14.0000);
+    fadeIn("#seg10-e8", "#seg10-e8-in", 15.4000);
+    fadeIn("#seg10-e9", "#seg10-e9-in", 16.8000);
+    fadeIn("#seg10-e10", "#seg10-e10-in", 18.2000);
+    fadeIn("#seg10-e11", "#seg10-e11-in", 19.6000);
+    fadeIn("#seg10-e12", "#seg10-e12-in", 12.6000);
+    fadeIn("#seg10-e13", "#seg10-e13-in", 14.0000);
+    fadeIn("#seg10-e14", "#seg10-e14-in", 15.7000);
+    fadeIn("#seg10-term15", null, 22.8000);
+    tl.fromTo("#seg10-l16-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2500, ease: "steps(25)" }, 22.8000);
+    tl.to("#seg10-l16-c", { opacity: 0, duration: 0.01 }, 24.0500);
+    lineFade("#seg10-l16", 22.8000);
+    tl.fromTo("#seg10-l17-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.0000, ease: "steps(40)" }, 24.0000);
+    tl.to("#seg10-l17-c", { opacity: 0, duration: 0.01 }, 26.0000);
+    lineFade("#seg10-l17", 24.0000);
+    tl.fromTo("#seg10-l18-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.4000, ease: "steps(6)" }, 25.2000);
+    tl.to("#seg10-l18-c", { opacity: 0, duration: 0.01 }, 25.6000);
+    lineFade("#seg10-l18", 25.2000);
+    tl.fromTo("#seg10-l19-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8800, ease: "steps(72)" }, 27.5000);
+    tl.fromTo("#seg10-l19-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.7200, ease: "steps(68)" }, 30.3800);
+    tl.to("#seg10-l19-c", { opacity: 0, duration: 0.01 }, 33.1000);
+    lineFade("#seg10-l19", 27.5000);
+    tl.fromTo("#seg10-l20-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8800, ease: "steps(72)" }, 32.0000);
+    tl.fromTo("#seg10-l20-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.9600, ease: "steps(74)" }, 34.8800);
+    tl.fromTo("#seg10-l20-t2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.8400, ease: "steps(21)" }, 37.8400);
+    tl.to("#seg10-l20-c", { opacity: 0, duration: 0.01 }, 38.6800);
+    lineFade("#seg10-l20", 32.0000);
+    tl.fromTo("#seg10-l21-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.0000, ease: "steps(60)" }, 37.5000);
+    tl.to("#seg10-l21-c", { opacity: 0, duration: 0.01 }, 40.5000);
+    lineFade("#seg10-l21", 37.5000);
+    tl.fromTo("#seg10-l22-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.6000, ease: "steps(72)" }, 40.0000);
+    tl.fromTo("#seg10-l22-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.2500, ease: "steps(5)" }, 43.6000);
+    tl.to("#seg10-l22-c", { opacity: 0, duration: 0.01 }, 43.8500);
+    lineFade("#seg10-l22", 40.0000);
+    tl.fromTo("#seg10-l23-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.2500, ease: "steps(45)" }, 43.5000);
+    tl.to("#seg10-l23-c", { opacity: 0, duration: 0.01 }, 45.7500);
+    lineFade("#seg10-l23", 43.5000);
+    tl.fromTo("#seg10-l24-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8000, ease: "steps(56)" }, 46.0000);
+    tl.to("#seg10-l24-c", { opacity: 0, duration: 0.01 }, 48.8000);
+    lineFade("#seg10-l24", 46.0000);
+    lineFade("#seg10-l25", 50.2000);
+    lineFade("#seg10-l26", 50.2000);
+    lineFade("#seg10-l27", 50.2000);
+    lineFade("#seg10-l28", 50.2000);
+    fadeIn("#seg10-e29", "#seg10-e29-in", 50.2000);
+    fadeIn("#seg10-e30", "#seg10-e30-in", 54.6000);
+    fadeIn("#seg10-e31", "#seg10-e31-in", 62.9000);
+    fadeIn("#seg10-e32", "#seg10-e32-in", 62.9000);
+    fadeIn("#seg10-e33", "#seg10-e33-in", 62.9000);
+    fadeIn("#seg10-cl34", "#seg10-cl34-in", 62.9000);
+    fadeIn("#seg10-cl35", "#seg10-cl35-in", 62.9000);
+    fadeIn("#seg10-cl36", "#seg10-cl36-in", 62.9000);
+    fadeIn("#seg10-cl37", "#seg10-cl37-in", 62.9000);
+    fadeIn("#seg10-cl38", "#seg10-cl38-in", 62.9000);
+    fadeIn("#seg10-cl39", "#seg10-cl39-in", 62.9000);
+    fadeIn("#seg10-cl40", "#seg10-cl40-in", 62.9000);
+    fadeIn("#seg10-cl41", "#seg10-cl41-in", 62.9000);
+    fadeIn("#seg10-cl42", "#seg10-cl42-in", 62.9000);
+    fadeIn("#seg10-cl43", "#seg10-cl43-in", 68.7000);
+    fadeIn("#seg10-hl44", null, 68.7000);
+    fadeIn("#seg10-cl45", "#seg10-cl45-in", 72.9000);
+    fadeIn("#seg10-hl46", null, 72.9000);
+    fadeIn("#seg10-cl47", "#seg10-cl47-in", 72.9000);
+    fadeIn("#seg10-hl48", null, 72.9000);
+    fadeIn("#seg10-cl49", "#seg10-cl49-in", 80.1000);
+    fadeIn("#seg10-hl50", null, 80.1000);
+    fadeIn("#seg10-cl51", "#seg10-cl51-in", 85.4000);
+    fadeIn("#seg10-hl52", null, 85.4000);
+    fadeIn("#seg10-cl53", "#seg10-cl53-in", 85.4000);
+    fadeIn("#seg10-hl54", null, 85.4000);
+    fadeIn("#seg10-cl55", "#seg10-cl55-in", 62.9000);
+    fadeIn("#seg10-cl56", "#seg10-cl56-in", 62.9000);
+    fadeIn("#seg10-cl57", "#seg10-cl57-in", 62.9000);
+    fadeIn("#seg10-cl58", "#seg10-cl58-in", 91.1000);
+    fadeIn("#seg10-hl59", null, 91.1000);
+    fadeIn("#seg10-cl60", "#seg10-cl60-in", 62.9000);
+    fadeIn("#seg10-cl61", "#seg10-cl61-in", 96.0000);
+    fadeIn("#seg10-hl62", null, 96.0000);
+    fadeIn("#seg10-cl63", "#seg10-cl63-in", 100.3000);
+    fadeIn("#seg10-hl64", null, 100.3000);
+    fadeIn("#seg10-cl65", "#seg10-cl65-in", 62.9000);
+    fadeIn("#seg10-cl66", "#seg10-cl66-in", 100.3000);
+    fadeIn("#seg10-hl67", null, 100.3000);
+    fadeIn("#seg10-cl68", "#seg10-cl68-in", 104.0000);
+    fadeIn("#seg10-hl69", null, 104.0000);
+    fadeIn("#seg10-cl70", "#seg10-cl70-in", 104.0000);
+    fadeIn("#seg10-cl71", "#seg10-cl71-in", 62.9000);
+    fadeIn("#seg10-cl72", "#seg10-cl72-in", 62.9000);
+    fadeIn("#seg10-cl73", "#seg10-cl73-in", 62.9000);
+    fadeIn("#seg10-term74", null, 110.0000);
+    tl.fromTo("#seg10-l75-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.3500, ease: "steps(67)" }, 110.5000);
+    tl.to("#seg10-l75-c", { opacity: 0, duration: 0.01 }, 113.8500);
+    lineFade("#seg10-l75", 110.5000);
+    fadeIn("#seg10-e76", "#seg10-e76-in", 110.0000);
+    fadeIn("#seg10-e77", "#seg10-e77-in", 116.2000);
+    fadeIn("#seg10-e78", "#seg10-e78-in", 116.2000);
+    fadeIn("#seg10-e79", "#seg10-e79-in", 122.1000);
+    fadeIn("#seg10-e80", "#seg10-e80-in", 126.9000);
+    fadeIn("#seg10-e81", "#seg10-e81-in", 132.0000);
+    fadeIn("#seg10-e82", "#seg10-e82-in", 132.0000);
+    fadeIn("#seg10-e83", "#seg10-e83-in", 138.4000);
+    fadeIn("#seg10-e84", "#seg10-e84-in", 145.6000);
+    fadeIn("#seg10-e85", "#seg10-e85-in", 145.6000);
+    fadeIn("#seg10-e86", "#seg10-e86-in", 145.6000);
+    fadeIn("#seg10-cl87", "#seg10-cl87-in", 146.2000);
+    fadeIn("#seg10-cl88", "#seg10-cl88-in", 156.0000);
+    fadeIn("#seg10-hl89", null, 156.0000);
+    fadeIn("#seg10-cl90", "#seg10-cl90-in", 165.8000);
+    fadeIn("#seg10-hl91", null, 165.8000);
+    fadeIn("#seg10-cl92", "#seg10-cl92-in", 173.5000);
+    fadeIn("#seg10-hl93", null, 173.5000);
+    fadeIn("#seg10-cl94", "#seg10-cl94-in", 173.5000);
+    fadeIn("#seg10-hl95", null, 173.5000);
+    fadeIn("#seg10-cl96", "#seg10-cl96-in", 156.0000);
+    fadeIn("#seg10-cl97", "#seg10-cl97-in", 156.0000);
+    fadeIn("#seg10-e98", "#seg10-e98-in", 156.0000);
+    fadeIn("#seg10-e99", "#seg10-e99-in", 173.5000);
+    fadeIn("#seg10-e100", "#seg10-e100-in", 173.5000);
+    fadeIn("#seg10-term101", null, 145.6000);
+    tl.fromTo("#seg10-l102-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.8667, ease: "steps(28)" }, 147.0000);
+    tl.to("#seg10-l102-c", { opacity: 0, duration: 0.01 }, 148.8667);
+    lineFade("#seg10-l102", 147.0000);
+    tl.fromTo("#seg10-l103-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8500, ease: "steps(57)" }, 180.5000);
+    tl.to("#seg10-l103-c", { opacity: 0, duration: 0.01 }, 183.3500);
+    lineFade("#seg10-l103", 180.5000);
+    fadeIn("#seg10-e104", "#seg10-e104-in", 183.5000);
+    fadeIn("#seg10-e105", "#seg10-e105-in", 183.5000);
+    fadeIn("#seg10-e106", "#seg10-e106-in", 183.5000);
+    fadeIn("#seg10-cl107", "#seg10-cl107-in", 183.5000);
+    fadeIn("#seg10-cl108", "#seg10-cl108-in", 195.1000);
+    fadeIn("#seg10-hl109", null, 195.1000);
+    fadeIn("#seg10-cl110", "#seg10-cl110-in", 195.1000);
+    fadeIn("#seg10-hl111", null, 195.1000);
+    fadeIn("#seg10-cl112", "#seg10-cl112-in", 183.5000);
+    fadeIn("#seg10-cl113", "#seg10-cl113-in", 183.5000);
+    fadeIn("#seg10-cl114", "#seg10-cl114-in", 203.1000);
+    fadeIn("#seg10-hl115", null, 203.1000);
+    fadeIn("#seg10-cl116", "#seg10-cl116-in", 203.1000);
+    fadeIn("#seg10-cl117", "#seg10-cl117-in", 203.1000);
+    fadeIn("#seg10-hl118", null, 203.1000);
+    fadeIn("#seg10-cl119", "#seg10-cl119-in", 203.1000);
+    fadeIn("#seg10-hl120", null, 203.1000);
+    fadeIn("#seg10-cl121", "#seg10-cl121-in", 183.5000);
+    fadeIn("#seg10-cl122", "#seg10-cl122-in", 183.5000);
+    fadeIn("#seg10-cl123", "#seg10-cl123-in", 183.5000);
+    fadeIn("#seg10-cl124", "#seg10-cl124-in", 210.0000);
+    fadeIn("#seg10-hl125", null, 210.0000);
+    fadeIn("#seg10-cl126", "#seg10-cl126-in", 210.0000);
+    fadeIn("#seg10-cl127", "#seg10-cl127-in", 210.0000);
+    fadeIn("#seg10-hl128", null, 210.0000);
+    fadeIn("#seg10-cl129", "#seg10-cl129-in", 183.5000);
+    fadeIn("#seg10-cl130", "#seg10-cl130-in", 183.5000);
+    fadeIn("#seg10-cl131", "#seg10-cl131-in", 183.5000);
+    fadeIn("#seg10-cl132", "#seg10-cl132-in", 183.5000);
+    fadeIn("#seg10-term133", null, 210.0000);
+    tl.fromTo("#seg10-l134-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.2500, ease: "steps(65)" }, 210.5000);
+    tl.to("#seg10-l134-c", { opacity: 0, duration: 0.01 }, 213.7500);
+    lineFade("#seg10-l134", 210.5000);
+    fadeIn("#seg10-e135", "#seg10-e135-in", 214.1000);
+    fadeIn("#seg10-e136", "#seg10-e136-in", 219.3000);
+    fadeIn("#seg10-e137", "#seg10-e137-in", 227.6000);
+    fadeIn("#seg10-e138", "#seg10-e138-in", 232.8000);
+    fadeIn("#seg10-term139", null, 236.0000);
+    tl.fromTo("#seg10-l140-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.6500, ease: "steps(53)" }, 236.5000);
+    tl.fromTo("#seg10-l140-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.5000, ease: "steps(30)" }, 239.1500);
+    tl.to("#seg10-l140-c", { opacity: 0, duration: 0.01 }, 240.6500);
+    lineFade("#seg10-l140", 236.5000);
+    lineFade("#seg10-l141", 243.0000);
+    fadeIn("#seg10-e142", "#seg10-e142-in", 243.0000);
+    fadeIn("#seg10-e143", "#seg10-e143-in", 245.0000);
+    fadeIn("#seg10-e144", "#seg10-e144-in", 245.0000);
+    fadeIn("#seg10-e145", "#seg10-e145-in", 246.0000);
+    fadeIn("#seg10-e146", "#seg10-e146-in", 247.0000);
+    fadeIn("#seg10-term147", null, 245.5000);
+    tl.fromTo("#seg10-l148-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.2500, ease: "steps(45)" }, 246.0000);
+    tl.to("#seg10-l148-c", { opacity: 0, duration: 0.01 }, 248.2500);
+    lineFade("#seg10-l148", 246.0000);
+    fadeIn("#seg10-e149", "#seg10-e149-in", 249.4000);
+    fadeIn("#seg10-e150", "#seg10-e150-in", 255.7000);
+    fadeIn("#seg10-e151", "#seg10-e151-in", 262.2000);
+    fadeIn("#seg10-e152", "#seg10-e152-in", 268.9000);
+    fadeIn("#seg10-e153", "#seg10-e153-in", 271.0000);
+    fadeIn("#seg10-e154", "#seg10-e154-in", 271.0000);
+    fadeIn("#seg10-e155", "#seg10-e155-in", 272.5000);
+    fadeIn("#seg10-e156", "#seg10-e156-in", 274.5000);
+    fadeIn("#seg10-e157", "#seg10-e157-in", 274.2000);
+    fadeIn("#seg10-e158", "#seg10-e158-in", 279.5000);
+    fadeIn("#seg10-e159", "#seg10-e159-in", 284.1000);
+    fadeIn("#seg10-e160", "#seg10-e160-in", 288.1000);
+    fadeIn("#seg10-term161", null, 292.6000);
+    tl.fromTo("#seg10-l162-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.8667, ease: "steps(28)" }, 292.6000);
+    tl.to("#seg10-l162-c", { opacity: 0, duration: 0.01 }, 294.4667);
+    lineFade("#seg10-l162", 292.6000);
+    tl.fromTo("#seg10-l163-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.4000, ease: "steps(21)" }, 296.0000);
+    tl.to("#seg10-l163-c", { opacity: 0, duration: 0.01 }, 297.4000);
+    lineFade("#seg10-l163", 296.0000);
+    tl.fromTo("#seg10-l164-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.5333, ease: "steps(68)" }, 299.3000);
+    tl.to("#seg10-l164-c", { opacity: 0, duration: 0.01 }, 303.8333);
+    lineFade("#seg10-l164", 299.3000);
+    lineFade("#seg10-l165", 304.5000);
+    tl.fromTo("#seg10-l166-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.5333, ease: "steps(38)" }, 306.0000);
+    tl.to("#seg10-l166-c", { opacity: 0, duration: 0.01 }, 308.5333);
+    lineFade("#seg10-l166", 306.0000);
+    lineFade("#seg10-l167", 309.0000);
+    lineFade("#seg10-l168", 309.0000);
+    fadeIn("#seg10-e169", "#seg10-e169-in", 309.0000);
+    fadeIn("#seg10-e170", "#seg10-e170-in", 314.1000);
+    fadeIn("#seg10-e171", "#seg10-e171-in", 323.3000);
+    fadeIn("#seg10-term172", null, 323.3000);
+    tl.fromTo("#seg10-l173-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.0000, ease: "steps(30)" }, 327.6000);
+    tl.to("#seg10-l173-c", { opacity: 0, duration: 0.01 }, 329.6000);
+    lineFade("#seg10-l173", 327.6000);
+    tl.fromTo("#seg10-l174-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.5333, ease: "steps(38)" }, 330.5000);
+    tl.to("#seg10-l174-c", { opacity: 0, duration: 0.01 }, 333.0333);
+    lineFade("#seg10-l174", 330.5000);
+    lineFade("#seg10-l175", 333.0000);
+    fadeIn("#seg10-e176", "#seg10-e176-in", 334.0000);
+    fadeIn("#seg10-e177", "#seg10-e177-in", 336.0000);
+    fadeIn("#seg10-e178", "#seg10-e178-in", 336.0000);
+    fadeIn("#seg10-e179", "#seg10-e179-in", 338.0000);
+    fadeIn("#seg10-term180", null, 341.0000);
+    tl.fromTo("#seg10-l181-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.6000, ease: "steps(39)" }, 341.5000);
+    tl.to("#seg10-l181-c", { opacity: 0, duration: 0.01 }, 344.1000);
+    lineFade("#seg10-l181", 341.5000);
+    tl.fromTo("#seg10-l182-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.9333, ease: "steps(29)" }, 343.0000);
+    tl.to("#seg10-l182-c", { opacity: 0, duration: 0.01 }, 344.9333);
+    lineFade("#seg10-l182", 343.0000);
+    lineFade("#seg10-l183", 344.0000);
+    lineFade("#seg10-l184", 344.0000);
+    lineFade("#seg10-l185", 344.0000);
+    fadeIn("#seg10-e186", "#seg10-e186-in", 346.4000);
+    fadeIn("#seg10-e187", "#seg10-e187-in", 352.9000);
+    fadeIn("#seg10-e188", "#seg10-e188-in", 358.8000);
+    fadeIn("#seg10-e189", "#seg10-e189-in", 368.7000);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg10"] = tl;
+  </script>
+</template>
