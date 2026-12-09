@@ -1,0 +1,7 @@
+# sudo systemctl is-active etcd kube-apiserver kube-scheduler kube-controller-manager coredns
+active
+active
+active
+active
+active
+# exit code: 0
