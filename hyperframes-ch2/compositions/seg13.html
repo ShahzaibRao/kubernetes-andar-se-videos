@@ -1,0 +1,298 @@
+<template>
+  <style>
+    /* Scene 13 — CRI + pause container (131.6s).
+       Port of Remotion Scene13CRI (Chapter02Part2.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e, red #ef4444.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Timed blocks appear instantly (no tween), per the seg01 pilot.
+       Deviations from Remotion (see script comments):
+       - CRI card subtitle split out as its own FadeIn at frame 135 (4.5s),
+         the ding where Rao says "ek gRPC API hai".
+       - Decorative blue highlight bar under the pause line at frame 3219
+         (107.3s): the ding there has no distinct visual in Remotion. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card.red {
+      border-color: #ef4444;
+    }
+    .card.green {
+      border-color: #22c55e;
+    }
+    .card .t {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .card .s {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .codechip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      padding: 10px 18px;
+      white-space: nowrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #22c55e;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .arrow {
+      color: #7c8cff;
+      font-size: 32px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .arrow.small {
+      font-size: 30px;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+  </style>
+  <div id="root" data-composition-id="seg13" data-width="1920" data-height="1080">
+    <div id="seg13-head" class="clip head" data-start="0" data-duration="131.6" data-track-index="1">
+      <div id="seg13-head-in">
+        <div class="kicker">CHAPTER 2 · LESSON 04</div>
+        <div class="title">Pod ka asal raaz: pause container</div>
+      </div>
+    </div>
+
+    <!-- CRI definition card (Timed 9-3534) -->
+    <div id="seg13-cri" class="clip card blue" data-start="0.3" data-duration="117.5" data-track-index="2" style="position: absolute; left: 96px; top: 290px; width: 1000px;">
+      <div class="t">CRI — Container Runtime Interface</div>
+      <div id="seg13-cri-sub" class="clip" data-start="4.5" data-duration="113.3" data-track-index="3">
+        <div id="seg13-cri-sub-in" class="s">ek gRPC API — kubelet ko container runtime se baat karne ka standard tareeqa</div>
+      </div>
+    </div>
+
+    <!-- Kubernetes ka apna hissa (Timed 321-3534) -->
+    <div id="seg13-own" class="clip card" data-start="10.7" data-duration="107.1" data-track-index="2" style="position: absolute; right: 96px; top: 290px; width: 700px;">
+      <div style="color: #e5e5f0; font-size: 26px; font-weight: 800;">Ye Kubernetes ka apna hissa hai</div>
+      <div style="color: #8b98a5; font-size: 22px; font-weight: 600; margin-top: 6px;">OCI aur CNI Kubernetes-agnostic hain, CRI nahi</div>
+    </div>
+
+    <!-- History timeline (Timed 552-1374) -->
+    <div id="seg13-history" class="clip" data-start="18.4" data-duration="27.4" data-track-index="4" style="position: absolute; left: 96px; right: 96px; top: 470px; display: flex; gap: 14px; align-items: center;">
+      <div id="seg13-hist-1" class="clip card" data-start="18.4" data-duration="27.4" data-track-index="5" style="flex: 1 1 0;">
+        <div id="seg13-hist-1-in">
+          <div style="color: #e5e5f0; font-size: 24px; font-weight: 800;">Pehle: sirf Docker</div>
+          <div style="color: #8b98a5; font-size: 20px; font-weight: 600; margin-top: 6px;">kubelet Docker se tightly coupled tha</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div id="seg13-hist-2" class="clip card blue" data-start="26" data-duration="19.8" data-track-index="5" style="flex: 1 1 0;">
+        <div id="seg13-hist-2-in">
+          <div style="color: #e5e5f0; font-size: 24px; font-weight: 800;">Phir CRI aaya</div>
+          <div style="color: #8b98a5; font-size: 20px; font-weight: 600; margin-top: 6px;">Docker ka implementation dockershim mein gaya</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div id="seg13-hist-3" class="clip card red" data-start="32.1" data-duration="13.7" data-track-index="5" style="flex: 1 1 0;">
+        <div id="seg13-hist-3-in">
+          <div style="color: #e5e5f0; font-size: 24px; font-weight: 800;">v1.20 deprecate</div>
+          <div style="color: #8b98a5; font-size: 20px; font-weight: 600; margin-top: 6px;">v1.24 mein remove kar diya gaya</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div id="seg13-hist-4" class="clip card" data-start="39.2" data-duration="6.6" data-track-index="5" style="flex: 1 1 0;">
+        <div id="seg13-hist-4-in">
+          <div style="color: #e5e5f0; font-size: 24px; font-weight: 800;">cri-dockerd</div>
+          <div style="color: #8b98a5; font-size: 20px; font-weight: 600; margin-top: 6px;">wahi dockershim, doosre naam se</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 services (Timed 1443-3534) -->
+    <div id="seg13-services" class="clip" data-start="48.1" data-duration="69.7" data-track-index="4" style="position: absolute; left: 96px; right: 96px; top: 660px; display: flex; gap: 24px;">
+      <div id="seg13-svc-runtime" class="clip card blue" data-start="48.1" data-duration="69.7" data-track-index="5" style="flex: 1 1 0;">
+        <div id="seg13-svc-runtime-in">
+          <div style="color: #a5b4fc; font-size: 26px; font-weight: 800;">RuntimeService</div>
+          <div style="color: #e5e5f0; font-size: 25px; font-weight: 700; margin-top: 8px;">Pod sandbox aur containers manage karta hai</div>
+          <div style="color: #8b98a5; font-size: 22px; font-weight: 600; margin-top: 4px;">create, start, stop, remove</div>
+        </div>
+      </div>
+      <div id="seg13-svc-image" class="clip card blue" data-start="55.4" data-duration="62.4" data-track-index="5" style="flex: 1 1 0;">
+        <div id="seg13-svc-image-in">
+          <div style="color: #a5b4fc; font-size: 26px; font-weight: 800;">ImageService</div>
+          <div style="color: #e5e5f0; font-size: 25px; font-weight: 700; margin-top: 8px;">Images manage karta hai</div>
+          <div style="color: #8b98a5; font-size: 22px; font-weight: 600; margin-top: 4px;">pull, list, remove</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 CRI calls (Timed 1830-3534) -->
+    <div id="seg13-calls" class="clip" data-start="61" data-duration="56.8" data-track-index="4" style="position: absolute; left: 96px; right: 96px; top: 850px;">
+      <div style="color: #7c8cff; font-size: 24px; font-weight: 800; letter-spacing: 3px;">KUBELET JAB POD BANATA HAI TO YE CALLS KARTA HAI</div>
+      <div style="display: flex; gap: 14px; align-items: center; margin-top: 12px;">
+        <div id="seg13-call-1" class="clip" data-start="67.8" data-duration="50" data-track-index="5" style="flex: 1 1 0;">
+          <div id="seg13-call-1-in"><span class="codechip">1 · RunPodSandbox</span></div>
+        </div>
+        <div class="arrow small">→</div>
+        <div id="seg13-call-2" class="clip" data-start="71.6" data-duration="46.2" data-track-index="5" style="flex: 1 1 0;">
+          <div id="seg13-call-2-in"><span class="codechip">2 · Create + Start</span></div>
+        </div>
+        <div class="arrow small">→</div>
+        <div id="seg13-call-3" class="clip" data-start="75.6" data-duration="42.2" data-track-index="5" style="flex: 1 1 0;">
+          <div id="seg13-call-3-in"><span class="codechip">3 · PullImage</span></div>
+        </div>
+        <div class="arrow small">→</div>
+        <div id="seg13-call-4" class="clip" data-start="77.5" data-duration="40.3" data-track-index="5" style="flex: 1 1 0;">
+          <div id="seg13-call-4-in"><span class="codechip">4 · PodSandboxStatus</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sandbox + pause explanation (Timed 2469-3534 / 2763-3534) -->
+    <div id="seg13-sandbox" class="clip" data-start="82.3" data-duration="35.5" data-track-index="4" style="position: absolute; left: 96px; right: 96px; top: 960px;">
+      <span style="color: #e5e5f0; font-size: 26px; font-weight: 700;">Pod sandbox — woh shared environment jis mein Pod ke containers chalte hain</span>
+    </div>
+    <div id="seg13-pause" class="clip" data-start="92.1" data-duration="25.7" data-track-index="4" style="position: absolute; left: 96px; right: 96px; top: 1010px;">
+      <span style="color: #8b98a5; font-size: 24px; font-weight: 600;">Pause container kyun hai? Linux namespaces ko zinda rehne ke liye ek running process chahiye</span>
+    </div>
+    <!-- Highlight bar for the frame-3219 ding (no distinct visual in Remotion) -->
+    <div id="seg13-pause-hl" class="clip" data-start="107.3" data-duration="10.5" data-track-index="5" style="position: absolute; left: 96px; top: 1054px; width: 420px;">
+      <div id="seg13-pause-hl-in" style="height: 5px; background: #7c8cff; border-radius: 3px;"></div>
+    </div>
+
+    <!-- Pause warning (Timed 3402-3534) -->
+    <div id="seg13-warning" class="clip" data-start="113.4" data-duration="4.4" data-track-index="4" style="position: absolute; left: 96px; right: 96px; bottom: 130px; text-align: center;">
+      <span style="color: #fca5a5; font-size: 26px; font-weight: 700;">Pause container mar jaye to Pod ka shared environment toot jata hai</span>
+    </div>
+
+    <!-- Pod diagram (Timed 3534-3948) -->
+    <div id="seg13-pod" class="clip" data-start="117.8" data-duration="13.8" data-track-index="6" style="position: absolute; left: 96px; right: 96px; top: 300px; height: 620px;">
+      <div style="border: 3px solid #7c8cff; border-radius: 24px; background: rgba(28,37,48,0.5); height: 100%; position: relative;">
+        <div style="position: absolute; left: 28px; top: -24px; background: #0b0e13; padding: 0 16px; color: #a5b4fc; font-size: 28px; font-weight: 800; letter-spacing: 3px;">POD — podinfo-ip-172-31-39-226</div>
+        <div style="position: absolute; left: 40px; top: 50px; right: 40px; display: flex; gap: 24px;">
+          <div class="card blue" style="flex: 1 1 0;">
+            <div style="color: #e5e5f0; font-size: 28px; font-weight: 800;">pause container</div>
+            <div class="mono" style="font-size: 20px; color: #8b98a5; margin-top: 8px;">registry.k8s.io/pause:3.10.1</div>
+            <div style="color: #8b98a5; font-size: 22px; font-weight: 600; margin-top: 8px;">kuch karta nahi — bas namespaces hold karta hai</div>
+          </div>
+          <div class="card green" style="flex: 1 1 0;">
+            <div style="color: #e5e5f0; font-size: 28px; font-weight: 800;">podinfo (app container)</div>
+            <div class="mono" style="font-size: 20px; color: #8b98a5; margin-top: 8px;">ghcr.io/stefanprodan/podinfo:latest</div>
+            <div style="margin-top: 10px;"><span class="pill"><span class="dot"></span>● Running</span></div>
+          </div>
+        </div>
+        <div style="position: absolute; left: 40px; right: 40px; bottom: 40px; display: flex; gap: 16px; align-items: center;">
+          <span style="color: #e5e5f0; font-size: 26px; font-weight: 800;">shared network namespace:</span>
+          <div id="seg13-ns-network" class="clip" data-start="118.667" data-duration="12.933" data-track-index="7">
+            <div id="seg13-ns-network-in"><span class="codechip">network</span></div>
+          </div>
+          <div id="seg13-ns-ipc" class="clip" data-start="120" data-duration="11.6" data-track-index="7">
+            <div id="seg13-ns-ipc-in"><span class="codechip">IPC</span></div>
+          </div>
+          <div id="seg13-ns-uts" class="clip" data-start="121.333" data-duration="10.267" data-track-index="7">
+            <div id="seg13-ns-uts-in"><span class="codechip">UTS</span></div>
+          </div>
+          <span style="color: #8b98a5; font-size: 22px; font-weight: 600;">— alag mount / process namespace</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg13-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg13-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // CRI subtitle at frame 135 (4.5s) — word "ek" at 4.46s in seg13.json
+    tl.fromTo("#seg13-cri-sub", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 4.5);
+    tl.fromTo("#seg13-cri-sub-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 4.5);
+    // History cards: 552, 780, 963, 1176 (frames)
+    tl.fromTo("#seg13-hist-1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 18.4);
+    tl.fromTo("#seg13-hist-1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 18.4);
+    tl.fromTo("#seg13-hist-2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 26);
+    tl.fromTo("#seg13-hist-2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 26);
+    tl.fromTo("#seg13-hist-3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 32.1);
+    tl.fromTo("#seg13-hist-3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 32.1);
+    tl.fromTo("#seg13-hist-4", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 39.2);
+    tl.fromTo("#seg13-hist-4-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 39.2);
+    // Services: RuntimeService 1443, ImageService 1662 (frames)
+    tl.fromTo("#seg13-svc-runtime", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 48.1);
+    tl.fromTo("#seg13-svc-runtime-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 48.1);
+    tl.fromTo("#seg13-svc-image", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 55.4);
+    tl.fromTo("#seg13-svc-image-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 55.4);
+    // CRI call chips: 2034, 2148, 2268, 2325 (frames)
+    tl.fromTo("#seg13-call-1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 67.8);
+    tl.fromTo("#seg13-call-1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 67.8);
+    tl.fromTo("#seg13-call-2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 71.6);
+    tl.fromTo("#seg13-call-2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 71.6);
+    tl.fromTo("#seg13-call-3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 75.6);
+    tl.fromTo("#seg13-call-3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 75.6);
+    tl.fromTo("#seg13-call-4", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 77.5);
+    tl.fromTo("#seg13-call-4-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 77.5);
+    // Pause highlight bar at frame 3219 (107.3s) — added reveal for that ding
+    tl.fromTo("#seg13-pause-hl", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 107.3);
+    tl.fromTo("#seg13-pause-hl-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 107.3);
+    // Shared-namespace chips: network 3560, IPC 3600, UTS 3640 (frames)
+    tl.fromTo("#seg13-ns-network", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 118.667);
+    tl.fromTo("#seg13-ns-network-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 118.667);
+    tl.fromTo("#seg13-ns-ipc", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 120);
+    tl.fromTo("#seg13-ns-ipc-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 120);
+    tl.fromTo("#seg13-ns-uts", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 121.333);
+    tl.fromTo("#seg13-ns-uts-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 121.333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg13"] = tl;
+  </script>
+</template>
