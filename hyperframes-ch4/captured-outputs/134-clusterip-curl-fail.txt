@@ -1,0 +1,11 @@
+# kubectl wait --for=condition=Ready pod -l app=podinfo --timeout=300s
+# CLUSTER_IP=$(kubectl get svc podinfo -o jsonpath='{.spec.clusterIP}')
+# echo "CLUSTER_IP=$CLUSTER_IP"
+# kubectl exec deploy/podinfo -- curl -fsS --max-time 5 "http://${CLUSTER_IP}:80"
+pod/podinfo-c4d7d59d-9ntqp condition met
+pod/podinfo-c4d7d59d-ws59f condition met
+pod/podinfo-c4d7d59d-xk6m6 condition met
+CLUSTER_IP=10.96.238.75
+curl: (28) Connection timed out after 5001 milliseconds
+command terminated with exit code 28
+# exit code: 28
