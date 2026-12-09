@@ -1,0 +1,28 @@
+# sudo systemctl status flanneld --no-pager
+# cat /run/flannel/subnet.env
+● flanneld.service - Flannel Network Fabric
+     Loaded: loaded (/etc/systemd/system/flanneld.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:40:36 UTC; 15s ago
+       Docs: https://github.com/flannel-io/flannel
+   Main PID: 21205 (flanneld)
+      Tasks: 8 (limit: 1020)
+     Memory: 8.4M
+        CPU: 207ms
+     CGroup: /system.slice/flanneld.service
+             └─21205 /usr/local/bin/flanneld --ip-masq --kube-subnet-mgr --kube-api-url=https://control-plane:6443 --kubeconfig-file=/etc/kubernetes/flannel.conf --net-config-path=/etc/flannel/net-conf.json
+
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.947618   21205 iptables.go:211] Changing default FORWARD chain policy to ACCEPT
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.956687   21205 main.go:463] Wrote subnet file to /run/flannel/subnet.env
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.956719   21205 main.go:467] Running backend.
+Dec 07 16:40:36 ip-172-31-39-226 systemd[1]: Started Flannel Network Fabric.
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.964106   21205 vxlan_network.go:65] watching for new subnet leases
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.964157   21205 subnet.go:150] Batch elem [0] is { lease.Event{Type:0, Lease:lease.Lease{EnableIPv4:true, EnableIPv6:false, Subnet:ip.IP4Net{IP:0xaf40100, PrefixLen:0x18}, IPv6Subnet:ip.IP6Net{IP:(*ip.IP6)(nil), PrefixLen:0x0}, Attrs:lease.LeaseAttrs{PublicIP:0xac1f221b, PublicIPv6:(*ip.IP6)(nil), BackendType:"vxlan", BackendData:json.RawMessage{0x7b, 0x22, 0x56, 0x4e, 0x49, 0x22, 0x3a, 0x31, 0x2c, 0x22, 0x56, 0x74, 0x65, 0x70, 0x4d, 0x41, 0x43, 0x22, 0x3a, 0x22, 0x66, 0x65, 0x3a, 0x39, 0x63, 0x3a, 0x31, 0x64, 0x3a, 0x66, 0x38, 0x3a, 0x64, 0x33, 0x3a, 0x63, 0x33, 0x22, 0x7d}, BackendV6Data:json.RawMessage(nil)}, Expiration:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), Asof:0}} }
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.964967   21205 vxlan_network.go:100] Received Subnet Event with VxLan: BackendType: vxlan, PublicIP: 172.31.34.27, PublicIPv6: (nil), BackendData: {"VNI":1,"VtepMAC":"fe:9c:1d:f8:d3:c3"}, BackendV6Data: (nil)
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.966887   21205 main.go:488] Waiting for all goroutines to exit
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.983616   21205 iptables.go:357] bootstrap done
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.994587   21205 iptables.go:357] bootstrap done
+FLANNEL_NETWORK=10.244.0.0/16
+FLANNEL_SUBNET=10.244.0.1/24
+FLANNEL_MTU=8951
+FLANNEL_IPMASQ=true
+# exit code: 0
