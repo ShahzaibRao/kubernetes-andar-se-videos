@@ -1,0 +1,10 @@
+# curl -f -k https://127.0.0.1:6443/api/v1/namespaces/test-curl \
+    -H "Authorization: Bearer iximiuz" | jq '.metadata.labels'
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   833  100   833    0     0  68172      0 --:--:-- --:--:-- --:--:-- 75727
+{
+  "foo": "bar",
+  "kubernetes.io/metadata.name": "test-curl"
+}
+# exit code: 0
