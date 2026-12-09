@@ -1,0 +1,378 @@
+<template>
+  <style>
+    /* seg14 — Chapter 4 Segment 14 (190.7s = 5721 frames @30fps; voice 190.200s).
+       Captures 148-152. Word-times seg14.json (437w). Deviations: opening 'Kube-proxy install ho gaya' confirmed @0.0-5.3 (it was NOT confirmable at the seg13 tail); ending reworded as spoken @182.1-189.5 ('Agla lesson hoga CoreDNS, kyun apne Pods ko service ko naam se kaise identify karte hain'), not the script's 'CoreDNS hai'. 3x curl (151): screen shows the for-loop + 3 hostnames (xk6m6, xk6m6, ws59f) — random pick, not strictly alternating; full JSON format already shown from 150. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg14" data-width="1920" data-height="1080">
+    <div id="seg14-e1" class="clip header" data-start="0.0000" data-duration="10.0000" data-track-index="1" style=""><div id="seg14-e1-in"><div class="kicker">CHAPTER 4 &bull; CLUSTER</div><div class="title">KUBE-SERVICES: rule likha, traffic chala</div></div></div>
+    <div id="seg14-e2" class="clip line" data-start="0.0000" data-duration="5.3000" data-track-index="3" style="left:80px; top:200px; width:1600px; height:34px;"><div id="seg14-e2-in">Kube-proxy install ho gaya &mdash; ab dekhte hain ke us ne <b>kya likha</b></div></div>
+    <div id="seg14-e3" class="clip line small" data-start="5.3000" data-duration="5.1000" data-track-index="3" style="left:80px; top:250px; width:1500px; height:34px;"><div id="seg14-e3-in">Screen par ek worker ka terminal hai &mdash; ab <b>rules</b> dekhte hain</div></div>
+    <div id="seg14-e4" class="clip line small" data-start="10.4000" data-duration="4.5000" data-track-index="3" style="left:80px; top:300px; width:1760px; height:34px;"><div id="seg14-e4-in">KUBE-SERVICES chain matlab &mdash; iptables rules ki ek list, jo har Service ke liye ek entry rakhti hai</div></div>
+    <div id="seg14-e5" class="clip line" data-start="14.9000" data-duration="3.7000" data-track-index="3" style="left:80px; top:350px; width:1200px; height:34px;"><div id="seg14-e5-in">Ab woh list parhte hain</div></div>
+    <div id="seg14-term6" class="clip term" data-start="18.6000" data-duration="11.3000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@worker-1 + worker-2: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg14-l7" class="clip tline cmd" data-start="19.0000" data-duration="10.9000" data-track-index="4"><span id="seg14-l7-t0" class="tw" style="--nch:57">$ sudo iptables -t nat -L KUBE-SERVICES -n | grep podinfo</span><span id="seg14-l7-c" class="caret">&#9612;</span></div>
+<div id="seg14-l8" class="clip tline out hl" data-start="24.0000" data-duration="5.9000" data-track-index="4">KUBE-SVC-3ER6RC4LEM6WDEZV&nbsp;&nbsp;tcp&nbsp;&nbsp;--&nbsp;&nbsp;0.0.0.0/0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10.96.238.75&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; /* default/podinfo cluster IP */ tcp dpt:80</div>
+</div></div>
+    <div id="seg14-e9" class="clip line small" data-start="24.0000" data-duration="5.9000" data-track-index="3" style="left:80px; top:560px; width:1700px; height:34px;"><div id="seg14-e9-in">KUBE-SERVICES chain mein podinfo ki entry dikh rahi hai &mdash; <b>10.96.238.75, tcp dpt:80</b></div></div>
+    <div id="seg14-e10" class="clip line" data-start="29.9000" data-duration="4.3000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg14-e10-in">Iptables mode kaise kaam karta hai?</div></div>
+    <div id="seg14-e11" class="clip line small" data-start="34.2000" data-duration="3.6000" data-track-index="3" style="left:80px; top:250px; width:1760px; height:34px;"><div id="seg14-e11-in">Har Service ko KUBE-SERVICES chain mein entry milti hai jo destination ko us ke Pods mein se ek par <b>rewrite</b> karti hai, random pick karke</div></div>
+    <div id="seg14-e12" class="clip line small" data-start="37.8000" data-duration="4.2000" data-track-index="3" style="left:80px; top:300px; width:1500px; height:34px;"><div id="seg14-e12-in">Ye <b>DNAT</b> hai &mdash; packet ka destination address badal jata hai</div></div>
+    <div id="seg14-e13" class="clip line small" data-start="42.0000" data-duration="10.4000" data-track-index="3" style="left:80px; top:350px; width:1500px; height:34px;"><div id="seg14-e13-in">Pod ko pata bhi nahi chalta ke request <b>ClusterIP</b> par aayi hai</div></div>
+    <div id="seg14-e14" class="clip line" data-start="52.4000" data-duration="6.0000" data-track-index="3" style="left:80px; top:400px; width:1500px; height:34px;"><div id="seg14-e14-in">ClusterIP kisi machine par nahi hai &mdash; woh sirf ek <b>iptables rule</b> hai</div></div>
+    <div id="seg14-e15" class="clip line small" data-start="58.4000" data-duration="3.3000" data-track-index="3" style="left:80px; top:450px; width:1500px; height:34px;"><div id="seg14-e15-in">Kube-proxy woh rule likhta hai, aur <b>har packet</b> us rule se guzarta hai</div></div>
+    <div id="seg14-e16" class="clip line" data-start="61.7000" data-duration="8.6000" data-track-index="3" style="left:80px; top:500px; width:1400px; height:34px;"><div id="seg14-e16-in">Ab check karte hain &mdash; ClusterIP ab <b>jawab deta hai</b></div></div>
+    <div id="seg14-term17" class="clip term" data-start="70.3000" data-duration="16.8000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg14-l18" class="clip tline cmd" data-start="70.8000" data-duration="16.3000" data-track-index="4"><span id="seg14-l18-t0" class="tw" style="--nch:71">$ CLUSTER_IP=$(kubectl get svc podinfo -o jsonpath='{.spec.clusterIP}')</span><span id="seg14-l18-c" class="caret">&#9612;</span></div>
+<div id="seg14-l19" class="clip tline out" data-start="73.5000" data-duration="13.6000" data-track-index="4">CLUSTER_IP=10.96.238.75</div>
+<div id="seg14-l20" class="clip tline cmd" data-start="74.5000" data-duration="12.6000" data-track-index="4"><span id="seg14-l20-t0" class="tw" style="--nch:68">$ kubectl exec deploy/podinfo -- curl -fsS "http://${CLUSTER_IP}:80"</span><span id="seg14-l20-c" class="caret">&#9612;</span></div>
+<div id="seg14-l21" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">{</div>
+<div id="seg14-l22" class="clip tline out hl" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"hostname": "podinfo-c4d7d59d-9ntqp",</div>
+<div id="seg14-l23" class="clip tline out hl" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"version": "7.0.0",</div>
+<div id="seg14-l24" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"revision": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",</div>
+<div id="seg14-l25" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"color": "#1f4e8c",</div>
+<div id="seg14-l26" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"logo": "/ui/cuddle_clap.gif",</div>
+<div id="seg14-l27" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"message": "greetings from podinfo",</div>
+<div id="seg14-l28" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"goos": "linux",</div>
+<div id="seg14-l29" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"goarch": "amd64",</div>
+<div id="seg14-l30" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"runtime": "go1.27.4",</div>
+<div id="seg14-l31" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"num_goroutine": "6",</div>
+<div id="seg14-l32" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">&nbsp;&nbsp;"num_cpu": "2"</div>
+<div id="seg14-l33" class="clip tline out" data-start="78.8000" data-duration="8.3000" data-track-index="4">}</div>
+</div></div>
+    <div id="seg14-e34" class="clip pill green" data-start="78.8000" data-duration="8.3000" data-track-index="3" style="left:80px; top:700px; width:640px; height:56px; font-size:26px;"><div id="seg14-e34-in">&#9679; Jawab aata hai &mdash; podinfo-c4d7d59d-9ntqp, 7.0.0</div></div>
+    <div id="seg14-term35" class="clip term" data-start="87.1000" data-duration="12.2000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg14-l36" class="clip tline cmd" data-start="87.5000" data-duration="11.8000" data-track-index="4"><span id="seg14-l36-t0" class="tw" style="--nch:57">$ for i in 1 2 3; do echo "--- curl $i ---"; kubectl exec</span><span id="seg14-l36-t1" class="tw" style="--nch:70">&nbsp;&nbsp;deploy/podinfo -- curl -fsS "http://${CLUSTER_IP}:80" | head -c 600;</span><span id="seg14-l36-t2" class="tw" style="--nch:12">&nbsp;&nbsp;echo; done</span><span id="seg14-l36-c" class="caret">&#9612;</span></div>
+<div id="seg14-l37" class="clip tline out" data-start="92.0000" data-duration="7.3000" data-track-index="4">--- curl 1 ---</div>
+<div id="seg14-l38" class="clip tline out" data-start="92.0000" data-duration="7.3000" data-track-index="4">&nbsp;&nbsp;"hostname": "podinfo-c4d7d59d-xk6m6",</div>
+<div id="seg14-l39" class="clip tline out" data-start="92.0000" data-duration="7.3000" data-track-index="4">--- curl 2 ---</div>
+<div id="seg14-l40" class="clip tline out" data-start="92.0000" data-duration="7.3000" data-track-index="4">&nbsp;&nbsp;"hostname": "podinfo-c4d7d59d-xk6m6",</div>
+<div id="seg14-l41" class="clip tline out" data-start="92.0000" data-duration="7.3000" data-track-index="4">--- curl 3 ---</div>
+<div id="seg14-l42" class="clip tline out hl" data-start="92.0000" data-duration="7.3000" data-track-index="4">&nbsp;&nbsp;"hostname": "podinfo-c4d7d59d-ws59f",</div>
+</div></div>
+    <div id="seg14-e43" class="clip line small" data-start="87.1000" data-duration="7.8000" data-track-index="3" style="left:80px; top:560px; width:1600px; height:34px;"><div id="seg14-e43-in">Kai baar chalate hain &mdash; har baar <b>alag Pod</b> jawab de sakta hai, random pick</div></div>
+    <div id="seg14-e44" class="clip line muted small" data-start="92.0000" data-duration="2.9000" data-track-index="3" style="left:80px; top:610px; width:1760px; height:34px; font-size:20px;"><div id="seg14-e44-in">Curl 1 aur 2 &mdash; wahi Pod (xk6m6); curl 3 &mdash; alag Pod (ws59f). Random hai, har baar alag zaroori nahi.</div></div>
+    <div id="seg14-e45" class="clip line" data-start="94.9000" data-duration="4.4000" data-track-index="3" style="left:80px; top:660px; width:1400px; height:34px;"><div id="seg14-e45-in">Yehi <b>load balancing</b> hai, iptables mode mein</div></div>
+    <div id="seg14-e46" class="clip line small" data-start="99.3000" data-duration="4.4000" data-track-index="3" style="left:80px; top:710px; width:1760px; height:34px;"><div id="seg14-e46-in">Ye kya prove karta hai? <b>Kube-proxy kaam kar raha hai</b> &mdash; ClusterIP ab jawab deta hai, aur har baar alag Pod se</div></div>
+    <div id="seg14-e47" class="clip line" data-start="103.7000" data-duration="5.3000" data-track-index="3" style="left:80px; top:200px; width:1400px; height:34px;"><div id="seg14-e47-in">Ab Pod delete karke bhi check karte hain</div></div>
+    <div id="seg14-term48" class="clip term" data-start="109.0000" data-duration="16.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg14-l49" class="clip tline cmd" data-start="109.5000" data-duration="15.5000" data-track-index="4">$ kubectl delete pod -l app=podinfo --field-selector=status.phase=Running --grace-period=0 --force 2&gt;/dev/null || kubectl delete pod $(kubectl get pods -l app=podinfo -o jsonpath='{.items[0].metadata.name}')</div>
+<div id="seg14-l50" class="clip tline out" data-start="112.0000" data-duration="13.0000" data-track-index="4">pod "podinfo-c4d7d59d-9ntqp" force deleted from default namespace</div>
+<div id="seg14-l51" class="clip tline out" data-start="112.0000" data-duration="13.0000" data-track-index="4">pod "podinfo-c4d7d59d-ws59f" force deleted from default namespace</div>
+<div id="seg14-l52" class="clip tline out" data-start="112.0000" data-duration="13.0000" data-track-index="4">pod "podinfo-c4d7d59d-xk6m6" force deleted from default namespace</div>
+<div id="seg14-l53" class="clip tline cmd" data-start="113.0000" data-duration="12.0000" data-track-index="4">$ kubectl wait --for=condition=Ready pod -l app=podinfo --timeout=300s</div>
+<div id="seg14-l54" class="clip tline out" data-start="114.5000" data-duration="10.5000" data-track-index="4">pod/podinfo-c4d7d59d-2cz2p condition met</div>
+<div id="seg14-l55" class="clip tline out" data-start="114.5000" data-duration="10.5000" data-track-index="4">pod/podinfo-c4d7d59d-d7btl condition met</div>
+<div id="seg14-l56" class="clip tline out" data-start="114.5000" data-duration="10.5000" data-track-index="4">pod/podinfo-c4d7d59d-sndvz condition met</div>
+<div id="seg14-l57" class="clip tline cmd" data-start="115.0000" data-duration="10.0000" data-track-index="4"><span id="seg14-l57-t0" class="tw" style="--nch:66">$ kubectl get endpointslices -l kubernetes.io/service-name=podinfo</span><span id="seg14-l57-c" class="caret">&#9612;</span></div>
+<div id="seg14-l58" class="clip tline out" data-start="118.7000" data-duration="6.3000" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ADDRESSTYPE&nbsp;&nbsp; PORTS&nbsp;&nbsp; ENDPOINTS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AGE</div>
+<div id="seg14-l59" class="clip tline out hl" data-start="118.7000" data-duration="6.3000" data-track-index="4">podinfo-8wlcq&nbsp;&nbsp; IPv4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;9898&nbsp;&nbsp;&nbsp;&nbsp;10.244.1.6,10.244.1.5,10.244.0.5&nbsp;&nbsp; 97s</div>
+<div id="seg14-l60" class="clip tline cmd" data-start="119.5000" data-duration="5.5000" data-track-index="4">$ CLUSTER_IP=$(kubectl get svc podinfo -o jsonpath='{.spec.clusterIP}')</div>
+<div id="seg14-l61" class="clip tline cmd" data-start="120.5000" data-duration="4.5000" data-track-index="4"><span id="seg14-l61-t0" class="tw" style="--nch:70">$ kubectl exec deploy/podinfo -- curl -fsS "http://${CLUSTER_IP}:80" |</span><span id="seg14-l61-t1" class="tw" style="--nch:19">&nbsp;&nbsp;head -c 600; echo</span><span id="seg14-l61-c" class="caret">&#9612;</span></div>
+<div id="seg14-l62" class="clip tline out hl" data-start="125.0000" data-duration="0.0000" data-track-index="4">&nbsp;&nbsp;"hostname": "podinfo-c4d7d59d-2cz2p",</div>
+<div id="seg14-l63" class="clip tline out" data-start="125.0000" data-duration="0.0000" data-track-index="4">&nbsp;&nbsp;"version": "7.0.0",</div>
+</div></div>
+    <div id="seg14-e64" class="clip pill green" data-start="121.5000" data-duration="3.5000" data-track-index="3" style="left:80px; top:700px; width:780px; height:56px; font-size:24px;"><div id="seg14-e64-in">&#9679; EndpointSlice update &mdash; naye Pods (2cz2p / d7btl / sndvz)</div></div>
+    <div id="seg14-e65" class="clip panel" data-start="125.0000" data-duration="27.7000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:400px;"><div id="seg14-e65-in"></div></div>
+    <div id="seg14-e66" class="clip stitle" data-start="125.0000" data-duration="27.7000" data-track-index="3" style="left:110px; top:172px; width:1400px; height:34px;"><div id="seg14-e66-in">Self-healing ka networking hissa dekhte hain</div></div>
+    <div id="seg14-e67" class="clip line small" data-start="127.0000" data-duration="7.5000" data-track-index="3" style="left:110px; top:240px; width:1600px; height:34px;"><div id="seg14-e67-in">Pod delete hote hi <b>controller-manager</b> naya Pod banata hai</div></div>
+    <div id="seg14-e68" class="clip line small" data-start="131.0000" data-duration="3.5000" data-track-index="3" style="left:110px; top:300px; width:1600px; height:34px;"><div id="seg14-e68-in"><b>EndpointSlice</b> update hota hai, aur kube-proxy rules dobara likhta hai</div></div>
+    <div id="seg14-e69" class="clip line small" data-start="134.5000" data-duration="4.5000" data-track-index="3" style="left:110px; top:360px; width:1650px; height:34px;"><div id="seg14-e69-in">Client ko kuch pata nahi chalta &mdash; woh <b>ClusterIP</b> par hi request bhejta rehta hai</div></div>
+    <div id="seg14-e70" class="clip line small" data-start="139.0000" data-duration="3.8000" data-track-index="3" style="left:110px; top:420px; width:1650px; height:34px;"><div id="seg14-e70-in">Yehi woh chain hai jo <b>3 lessons</b> se ban rahi hai &mdash; controller-manager Pod banata hai, EndpointSlice update hota hai, kube-proxy rule likhta hai, traffic naye Pod tak jata hai</div></div>
+    <div id="seg14-e71" class="clip line" data-start="152.7000" data-duration="3.3000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg14-e71-in">Dependency yaad rakhte hain</div></div>
+    <div id="seg14-e72" class="clip line small" data-start="156.0000" data-duration="2.8000" data-track-index="3" style="left:80px; top:250px; width:1500px; height:34px;"><div id="seg14-e72-in">Kube-proxy ke baghair Service sirf ek <b>naam</b> hai, us par traffic nahi jata</div></div>
+    <div id="seg14-e73" class="clip line small" data-start="158.8000" data-duration="5.2000" data-track-index="3" style="left:80px; top:300px; width:1600px; height:34px;"><div id="seg14-e73-in">Kube-proxy <b>apiserver</b> par dependent hai &mdash; Services aur EndpointSlices watch karne ke liye</div></div>
+    <div id="seg14-e74" class="clip line small" data-start="164.0000" data-duration="5.4000" data-track-index="3" style="left:80px; top:350px; width:1760px; height:34px;"><div id="seg14-e74-in">Kube-proxy band ho to naye rules nahi likhe jate, purane rules rehte hain, lekin naye Pods aur Services kaam nahi karte</div></div>
+    <div id="seg14-e75" class="clip line" data-start="169.4000" data-duration="9.3000" data-track-index="3" style="left:80px; top:400px; width:1500px; height:34px;"><div id="seg14-e75-in">Service ka kaam ho gaya &mdash; ab aakhri problem: <b>naam se nahi chalta</b></div></div>
+    <div id="seg14-e76" class="clip line green" data-start="182.1000" data-duration="8.1000" data-track-index="3" style="left:80px; top:450px; width:1700px; height:34px;"><div id="seg14-e76-in">Agla lesson <b>hoga CoreDNS</b> &mdash; kyun apne Pods ko service ko naam se kaise identify karte hain</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg14-e1", "#seg14-e1-in", 0.0000);
+    fadeIn("#seg14-e2", "#seg14-e2-in", 0.0000);
+    fadeIn("#seg14-e3", "#seg14-e3-in", 5.3000);
+    fadeIn("#seg14-e4", "#seg14-e4-in", 10.4000);
+    fadeIn("#seg14-e5", "#seg14-e5-in", 14.9000);
+    fadeIn("#seg14-term6", null, 18.6000);
+    tl.fromTo("#seg14-l7-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8500, ease: "steps(57)" }, 19.0000);
+    tl.to("#seg14-l7-c", { opacity: 0, duration: 0.01 }, 21.8500);
+    lineFade("#seg14-l7", 19.0000);
+    lineFade("#seg14-l8", 24.0000);
+    fadeIn("#seg14-e9", "#seg14-e9-in", 24.0000);
+    fadeIn("#seg14-e10", "#seg14-e10-in", 29.9000);
+    fadeIn("#seg14-e11", "#seg14-e11-in", 34.2000);
+    fadeIn("#seg14-e12", "#seg14-e12-in", 37.8000);
+    fadeIn("#seg14-e13", "#seg14-e13-in", 42.0000);
+    fadeIn("#seg14-e14", "#seg14-e14-in", 52.4000);
+    fadeIn("#seg14-e15", "#seg14-e15-in", 58.4000);
+    fadeIn("#seg14-e16", "#seg14-e16-in", 61.7000);
+    fadeIn("#seg14-term17", null, 70.3000);
+    tl.fromTo("#seg14-l18-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.5500, ease: "steps(71)" }, 70.8000);
+    tl.to("#seg14-l18-c", { opacity: 0, duration: 0.01 }, 74.3500);
+    lineFade("#seg14-l18", 70.8000);
+    lineFade("#seg14-l19", 73.5000);
+    tl.fromTo("#seg14-l20-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.4000, ease: "steps(68)" }, 74.5000);
+    tl.to("#seg14-l20-c", { opacity: 0, duration: 0.01 }, 77.9000);
+    lineFade("#seg14-l20", 74.5000);
+    lineFade("#seg14-l21", 78.8000);
+    lineFade("#seg14-l22", 78.8000);
+    lineFade("#seg14-l23", 78.8000);
+    lineFade("#seg14-l24", 78.8000);
+    lineFade("#seg14-l25", 78.8000);
+    lineFade("#seg14-l26", 78.8000);
+    lineFade("#seg14-l27", 78.8000);
+    lineFade("#seg14-l28", 78.8000);
+    lineFade("#seg14-l29", 78.8000);
+    lineFade("#seg14-l30", 78.8000);
+    lineFade("#seg14-l31", 78.8000);
+    lineFade("#seg14-l32", 78.8000);
+    lineFade("#seg14-l33", 78.8000);
+    fadeIn("#seg14-e34", "#seg14-e34-in", 78.8000);
+    fadeIn("#seg14-term35", null, 87.1000);
+    tl.fromTo("#seg14-l36-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8500, ease: "steps(57)" }, 87.5000);
+    tl.fromTo("#seg14-l36-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.5000, ease: "steps(70)" }, 90.3500);
+    tl.fromTo("#seg14-l36-t2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.6000, ease: "steps(12)" }, 93.8500);
+    tl.to("#seg14-l36-c", { opacity: 0, duration: 0.01 }, 94.4500);
+    lineFade("#seg14-l36", 87.5000);
+    lineFade("#seg14-l37", 92.0000);
+    lineFade("#seg14-l38", 92.0000);
+    lineFade("#seg14-l39", 92.0000);
+    lineFade("#seg14-l40", 92.0000);
+    lineFade("#seg14-l41", 92.0000);
+    lineFade("#seg14-l42", 92.0000);
+    fadeIn("#seg14-e43", "#seg14-e43-in", 87.1000);
+    fadeIn("#seg14-e44", "#seg14-e44-in", 92.0000);
+    fadeIn("#seg14-e45", "#seg14-e45-in", 94.9000);
+    fadeIn("#seg14-e46", "#seg14-e46-in", 99.3000);
+    fadeIn("#seg14-e47", "#seg14-e47-in", 103.7000);
+    fadeIn("#seg14-term48", null, 109.0000);
+    lineFade("#seg14-l49", 109.5000);
+    lineFade("#seg14-l50", 112.0000);
+    lineFade("#seg14-l51", 112.0000);
+    lineFade("#seg14-l52", 112.0000);
+    lineFade("#seg14-l53", 113.0000);
+    lineFade("#seg14-l54", 114.5000);
+    lineFade("#seg14-l55", 114.5000);
+    lineFade("#seg14-l56", 114.5000);
+    tl.fromTo("#seg14-l57-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.3000, ease: "steps(66)" }, 115.0000);
+    tl.to("#seg14-l57-c", { opacity: 0, duration: 0.01 }, 118.3000);
+    lineFade("#seg14-l57", 115.0000);
+    lineFade("#seg14-l58", 118.7000);
+    lineFade("#seg14-l59", 118.7000);
+    lineFade("#seg14-l60", 119.5000);
+    tl.fromTo("#seg14-l61-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.5000, ease: "steps(70)" }, 120.5000);
+    tl.fromTo("#seg14-l61-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.9500, ease: "steps(19)" }, 124.0000);
+    tl.to("#seg14-l61-c", { opacity: 0, duration: 0.01 }, 124.9500);
+    lineFade("#seg14-l61", 120.5000);
+    lineFade("#seg14-l62", 125.0000);
+    lineFade("#seg14-l63", 125.0000);
+    fadeIn("#seg14-e64", "#seg14-e64-in", 121.5000);
+    fadeIn("#seg14-e65", "#seg14-e65-in", 125.0000);
+    fadeIn("#seg14-e66", "#seg14-e66-in", 125.0000);
+    fadeIn("#seg14-e67", "#seg14-e67-in", 127.0000);
+    fadeIn("#seg14-e68", "#seg14-e68-in", 131.0000);
+    fadeIn("#seg14-e69", "#seg14-e69-in", 134.5000);
+    fadeIn("#seg14-e70", "#seg14-e70-in", 139.0000);
+    fadeIn("#seg14-e71", "#seg14-e71-in", 152.7000);
+    fadeIn("#seg14-e72", "#seg14-e72-in", 156.0000);
+    fadeIn("#seg14-e73", "#seg14-e73-in", 158.8000);
+    fadeIn("#seg14-e74", "#seg14-e74-in", 164.0000);
+    fadeIn("#seg14-e75", "#seg14-e75-in", 169.4000);
+    fadeIn("#seg14-e76", "#seg14-e76-in", 182.1000);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg14"] = tl;
+  </script>
+</template>
