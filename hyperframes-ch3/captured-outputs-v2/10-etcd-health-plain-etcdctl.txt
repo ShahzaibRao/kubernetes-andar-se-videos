@@ -1,0 +1,3 @@
+# etcdctl endpoint health
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 3.066551ms
+# exit code: 0
