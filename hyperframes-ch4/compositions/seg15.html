@@ -1,0 +1,470 @@
+<template>
+  <style>
+    /* seg15 — Chapter 4 Segment 15 (259.8s = 7793 frames @30fps; voice 259.240s).
+       SCRIPT seg15 from SPLIT seg15a.wav [0:259.24] + seg15a.json. Captures 153-159. FAIL curl (153, exit 6) buzz @67.94; cert (154), kubeconfig (155), RBAC (156), install 1.12.2 (157), adduser (158), chown (159). D5: client-worker-1. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg15" data-width="1920" data-height="1080">
+    <div id="seg15-e1" class="clip header" data-start="1.0000" data-duration="24.0000" data-track-index="1" style=""><div id="seg15-e1-in"><div class="kicker">CHAPTER 4 &bull; CLUSTER</div><div class="title">Naam se nahi chalega: CoreDNS</div></div></div>
+    <div id="seg15-e2" class="clip line" data-start="2.3400" data-duration="8.0000" data-track-index="3" style="left:80px; top:200px; width:1400px; height:34px;"><div id="seg15-e2-in">IP se kaam chal raha hai, <b>ClusterIP se bhi</b></div></div>
+    <div id="seg15-e3" class="clip line" data-start="6.5000" data-duration="6.0000" data-track-index="3" style="left:80px; top:250px; width:1200px; height:34px;"><div id="seg15-e3-in">Aakhri problem baaki hai &mdash; <b>Naam</b></div></div>
+    <div id="seg15-e4" class="clip pill orange" data-start="10.5000" data-duration="4.5000" data-track-index="3" style="left:80px; top:310px; width:380px; height:56px; font-size:26px;"><div id="seg15-e4-in">Lesson 12 &mdash; CoreDNS</div></div>
+    <div id="seg15-e5" class="clip panel" data-start="14.0000" data-duration="39.0000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg15-e5-in"></div></div>
+    <div id="seg15-e6" class="clip stitle" data-start="16.0000" data-duration="37.0000" data-track-index="3" style="left:110px; top:172px; width:1600px; height:34px;"><div id="seg15-e6-in">CoreDNS &mdash; flexible, extensible DNS server, <b>Go mein likha</b></div></div>
+    <div id="seg15-e7" class="clip line" data-start="21.0000" data-duration="32.0000" data-track-index="3" style="left:110px; top:240px; width:1600px; height:34px;"><div id="seg15-e7-in">CNCF graduated project &mdash; Kubernetes ka <b>default cluster DNS</b></div></div>
+    <div id="seg15-e8" class="clip line" data-start="28.0000" data-duration="25.0000" data-track-index="3" style="left:110px; top:300px; width:1600px; height:34px;"><div id="seg15-e8-in">Kubernetes API ko watch karta hai &mdash; Services aur Endpoints ke liye</div></div>
+    <div id="seg15-e9" class="clip line" data-start="34.0000" data-duration="19.0000" data-track-index="3" style="left:110px; top:360px; width:1600px; height:34px;"><div id="seg15-e9-in">Phir current cluster state ke hisab se DNS queries ka jawab deta hai</div></div>
+    <div id="seg15-e10" class="clip pill orange" data-start="40.0000" data-duration="13.0000" data-track-index="3" style="left:110px; top:440px; width:900px; height:56px; font-size:24px;"><div id="seg15-e10-in">podinfo.default.svc.cluster.local &nbsp;&rarr;&nbsp; ClusterIP</div></div>
+    <div id="seg15-e11" class="clip line" data-start="50.0000" data-duration="5.6000" data-track-index="3" style="left:110px; top:540px; width:1600px; height:34px;"><div id="seg15-e11-in">Screen par ab client Pod ka terminal hai &mdash; <b>pehle FAIL dekhte hain</b></div></div>
+    <div id="seg15-term12" class="clip term" data-start="55.0000" data-duration="27.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg15-l13" class="clip tline cmd" data-start="58.0000" data-duration="24.0000" data-track-index="4"><span id="seg15-l13-t0" class="tw" style="--nch:56">$ kubectl exec client-worker-1 -- curl -fsS --max-time 5</span><span id="seg15-l13-t1" class="tw" style="--nch:21">&nbsp;&nbsp;"http://podinfo:80"</span><span id="seg15-l13-c" class="caret">&#9612;</span></div>
+<div id="seg15-l14" class="clip tline out err" data-start="67.9400" data-duration="14.0600" data-track-index="4">curl: (6) Could not resolve host: podinfo (Could not contact DNS servers)</div>
+<div id="seg15-l15" class="clip tline out err" data-start="67.9400" data-duration="14.0600" data-track-index="4">command terminated with exit code 6</div>
+</div></div>
+    <div id="seg15-e16" class="clip pill red" data-start="67.9400" data-duration="14.0000" data-track-index="3" style="left:80px; top:560px; width:460px; height:56px; font-size:26px;"><div id="seg15-e16-in">&#10007; FAIL &mdash; exit 6 (no DNS)</div></div>
+    <div id="seg15-e17" class="clip line" data-start="68.5000" data-duration="5.0000" data-track-index="3" style="left:80px; top:640px; width:1200px; height:34px;"><div id="seg15-e17-in">IP yaad rakhna insaan ka kaam nahi hai</div></div>
+    <div id="seg15-e18" class="clip line" data-start="73.0000" data-duration="9.2000" data-track-index="3" style="left:80px; top:690px; width:1500px; height:34px;"><div id="seg15-e18-in">Naam se kaam karna <b>DNS ka kaam</b> hai &mdash; yehi CoreDNS ka kaam hai</div></div>
+    <div id="seg15-e19" class="clip line small" data-start="78.0000" data-duration="5.5000" data-track-index="3" style="left:80px; top:740px; width:1700px; height:34px;"><div id="seg15-e19-in">Har check mein IP copy-paste karna parta hai &mdash; yehi takleef DNS khatam karta hai</div></div>
+    <div id="seg15-e20" class="clip panel" data-start="83.4600" data-duration="24.4000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg15-e20-in"></div></div>
+    <div id="seg15-e21" class="clip stitle" data-start="83.4600" data-duration="24.4000" data-track-index="3" style="left:110px; top:172px; width:1500px; height:34px;"><div id="seg15-e21-in">Ab <b>prerequisites</b> banate hain &mdash; control plane par</div></div>
+    <div id="seg15-e22" class="clip line" data-start="88.0000" data-duration="19.9000" data-track-index="3" style="left:110px; top:240px; width:1500px; height:34px;"><div id="seg15-e22-in">CoreDNS ko bhi API server se authenticate karna hai</div></div>
+    <div id="seg15-e23" class="clip line" data-start="93.0000" data-duration="14.9000" data-track-index="3" style="left:110px; top:300px; width:900px; height:34px;"><div id="seg15-e23-in">Us ki apni identity hai &mdash;</div></div>
+    <div id="seg15-e24" class="clip pill orange" data-start="100.0000" data-duration="7.9000" data-track-index="3" style="left:110px; top:360px; width:360px; height:56px; font-size:28px;"><div id="seg15-e24-in">system:coredns</div></div>
+    <div id="seg15-term25" class="clip term" data-start="107.9000" data-duration="14.8000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/kubernetes/pki</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg15-l26" class="clip tline cmd" data-start="108.5000" data-duration="14.2000" data-track-index="4"><span id="seg15-l26-t0" class="tw" style="--nch:24">$ cd /etc/kubernetes/pki</span><span id="seg15-l26-c" class="caret">&#9612;</span></div>
+<div id="seg15-l27" class="clip tline cmd" data-start="111.0000" data-duration="11.7000" data-track-index="4"><span id="seg15-l27-t0" class="tw" style="--nch:43">$ sudo openssl genrsa -out coredns.key 2048</span><span id="seg15-l27-c" class="caret">&#9612;</span></div>
+<div id="seg15-l28" class="clip tline cmd" data-start="114.0000" data-duration="8.7000" data-track-index="4"><span id="seg15-l28-t0" class="tw" style="--nch:63">$ sudo openssl req -new -key coredns.key -out coredns.csr -subj</span><span id="seg15-l28-t1" class="tw" style="--nch:22">&nbsp;&nbsp;"/CN=system:coredns"</span><span id="seg15-l28-c" class="caret">&#9612;</span></div>
+<div id="seg15-l29" class="clip tline cmd" data-start="117.0000" data-duration="5.7000" data-track-index="4"><span id="seg15-l29-t0" class="tw" style="--nch:68">$ sudo openssl x509 -req -in coredns.csr -out coredns.crt -CA ca.crt</span><span id="seg15-l29-t1" class="tw" style="--nch:25">&nbsp;&nbsp;-CAkey ca.key -days 365</span><span id="seg15-l29-c" class="caret">&#9612;</span></div>
+<div id="seg15-l30" class="clip tline out" data-start="121.5000" data-duration="1.2000" data-track-index="4">Certificate request self-signature ok</div>
+<div id="seg15-l31" class="clip tline out" data-start="121.5000" data-duration="1.2000" data-track-index="4">subject=CN = system:coredns</div>
+</div></div>
+    <div id="seg15-term32" class="clip term" data-start="122.7000" data-duration="25.2000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg15-l33" class="clip tline cmd" data-start="123.5000" data-duration="24.4000" data-track-index="4"><span id="seg15-l33-t0" class="tw" style="--nch:41">$ sudo kubectl config set-cluster default</span><span id="seg15-l33-t1" class="tw" style="--nch:43">&nbsp;&nbsp;--kubeconfig=/etc/kubernetes/coredns.conf</span><span id="seg15-l33-t2" class="tw" style="--nch:71">&nbsp;&nbsp;--certificate-authority=/etc/kubernetes/pki/ca.crt --embed-certs=true</span><span id="seg15-l33-t3" class="tw" style="--nch:33">&nbsp;&nbsp;--server=https://127.0.0.1:6443</span><span id="seg15-l33-c" class="caret">&#9612;</span></div>
+<div id="seg15-l34" class="clip tline cmd" data-start="133.5000" data-duration="14.4000" data-track-index="4"><span id="seg15-l34-t0" class="tw" style="--nch:45">$ sudo kubectl config set-credentials default</span><span id="seg15-l34-t1" class="tw" style="--nch:43">&nbsp;&nbsp;--kubeconfig=/etc/kubernetes/coredns.conf</span><span id="seg15-l34-t2" class="tw" style="--nch:54">&nbsp;&nbsp;--client-certificate=/etc/kubernetes/pki/coredns.crt</span><span id="seg15-l34-t3" class="tw" style="--nch:65">&nbsp;&nbsp;--client-key=/etc/kubernetes/pki/coredns.key --embed-certs=true</span><span id="seg15-l34-c" class="caret">&#9612;</span></div>
+<div id="seg15-l35" class="clip tline cmd" data-start="141.0000" data-duration="6.9000" data-track-index="4"><span id="seg15-l35-t0" class="tw" style="--nch:41">$ sudo kubectl config set-context default</span><span id="seg15-l35-t1" class="tw" style="--nch:61">&nbsp;&nbsp;--kubeconfig=/etc/kubernetes/coredns.conf --cluster=default</span><span id="seg15-l35-t2" class="tw" style="--nch:16">&nbsp;&nbsp;--user=default</span><span id="seg15-l35-c" class="caret">&#9612;</span></div>
+<div id="seg15-l36" class="clip tline cmd" data-start="144.5000" data-duration="3.4000" data-track-index="4"><span id="seg15-l36-t0" class="tw" style="--nch:41">$ sudo kubectl config use-context default</span><span id="seg15-l36-t1" class="tw" style="--nch:43">&nbsp;&nbsp;--kubeconfig=/etc/kubernetes/coredns.conf</span><span id="seg15-l36-c" class="caret">&#9612;</span></div>
+<div id="seg15-l37" class="clip tline out" data-start="146.5000" data-duration="1.4000" data-track-index="4">Cluster "default" set.</div>
+<div id="seg15-l38" class="clip tline out" data-start="146.5000" data-duration="1.4000" data-track-index="4">User "default" set.</div>
+<div id="seg15-l39" class="clip tline out" data-start="146.5000" data-duration="1.4000" data-track-index="4">Context "default" created.</div>
+<div id="seg15-l40" class="clip tline out" data-start="146.5000" data-duration="1.4000" data-track-index="4">Switched to context "default".</div>
+</div></div>
+    <div id="seg15-e41" class="clip line small" data-start="128.0000" data-duration="10.0000" data-track-index="3" style="left:80px; top:700px; width:1500px; height:34px;"><div id="seg15-e41-in">Server https://127.0.0.1:6443 &mdash; CoreDNS <b>control-plane par hi</b> chalta hai</div></div>
+    <div id="seg15-e42" class="clip pathbar" data-start="147.9000" data-duration="32.1000" data-track-index="2" style="left:80px; top:16px; width:1180px; height:56px;"><div id="seg15-e42-in">kubectl apply -f -&nbsp;&nbsp;—&nbsp;&nbsp;ClusterRole + ClusterRoleBinding system:coredns</div></div>
+    <div id="seg15-e43" class="clip codeblock" data-start="147.9000" data-duration="32.1000" data-track-index="2" style="left:80px; top:170px; width:1180px; height:730px;"><div id="seg15-e43-in"></div></div>
+    <div id="seg15-e44" class="clip pill green" data-start="147.9000" data-duration="32.1000" data-track-index="3" style="left:930px; top:112px; width:300px; height:44px; font-size:22px;"><div id="seg15-e44-in">+ ADDED &mdash; nayi file</div></div>
+    <div id="seg15-cl45" class="clip codeline " data-start="148.2000" data-duration="31.8000" data-track-index="3" style="left:140px; top:186px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl45-in">apiVersion: rbac.authorization.k8s.io/v1</div></div>
+    <div id="seg15-cl46" class="clip codeline " data-start="148.2000" data-duration="31.8000" data-track-index="3" style="left:140px; top:215px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl46-in">kind: ClusterRole</div></div>
+    <div id="seg15-cl47" class="clip codeline " data-start="148.2000" data-duration="31.8000" data-track-index="3" style="left:140px; top:244px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl47-in">metadata:</div></div>
+    <div id="seg15-cl48" class="clip codeline " data-start="152.0000" data-duration="28.0000" data-track-index="3" style="left:140px; top:273px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl48-in">&nbsp;&nbsp;name: system:coredns</div></div>
+    <div id="seg15-hl49" class="clip hl" data-start="152.0000" data-duration="28.0000" data-track-index="2" style="left:110px; top:271px; width:1120px; height:29px;"></div>
+    <div id="seg15-cl50" class="clip codeline " data-start="152.5000" data-duration="27.5000" data-track-index="3" style="left:140px; top:302px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl50-in">rules:</div></div>
+    <div id="seg15-cl51" class="clip codeline " data-start="155.0000" data-duration="25.0000" data-track-index="3" style="left:140px; top:331px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl51-in">&nbsp;&nbsp;- apiGroups: [""]</div></div>
+    <div id="seg15-cl52" class="clip codeline " data-start="157.0000" data-duration="23.0000" data-track-index="3" style="left:140px; top:360px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl52-in">&nbsp;&nbsp;&nbsp;&nbsp;resources: ["endpoints", "services", "pods", "namespaces"]</div></div>
+    <div id="seg15-hl53" class="clip hl" data-start="157.0000" data-duration="23.0000" data-track-index="2" style="left:110px; top:358px; width:1120px; height:29px;"></div>
+    <div id="seg15-cl54" class="clip codeline " data-start="160.0000" data-duration="20.0000" data-track-index="3" style="left:140px; top:389px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl54-in">&nbsp;&nbsp;&nbsp;&nbsp;verbs: ["list", "watch"]</div></div>
+    <div id="seg15-hl55" class="clip hl" data-start="160.0000" data-duration="20.0000" data-track-index="2" style="left:110px; top:387px; width:1120px; height:29px;"></div>
+    <div id="seg15-cl56" class="clip codeline " data-start="163.0000" data-duration="17.0000" data-track-index="3" style="left:140px; top:418px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl56-in">&nbsp;&nbsp;- apiGroups: ["discovery.k8s.io"]</div></div>
+    <div id="seg15-cl57" class="clip codeline " data-start="165.0000" data-duration="15.0000" data-track-index="3" style="left:140px; top:447px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl57-in">&nbsp;&nbsp;&nbsp;&nbsp;resources: ["endpointslices"]</div></div>
+    <div id="seg15-cl58" class="clip codeline " data-start="167.0000" data-duration="13.0000" data-track-index="3" style="left:140px; top:476px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl58-in">&nbsp;&nbsp;&nbsp;&nbsp;verbs: ["list", "watch"]</div></div>
+    <div id="seg15-cl59" class="clip codeline sect" data-start="170.0000" data-duration="10.0000" data-track-index="3" style="left:140px; top:505px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl59-in">---</div></div>
+    <div id="seg15-cl60" class="clip codeline " data-start="170.0000" data-duration="10.0000" data-track-index="3" style="left:140px; top:534px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl60-in">apiVersion: rbac.authorization.k8s.io/v1</div></div>
+    <div id="seg15-cl61" class="clip codeline " data-start="171.0000" data-duration="9.0000" data-track-index="3" style="left:140px; top:563px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl61-in">kind: ClusterRoleBinding</div></div>
+    <div id="seg15-cl62" class="clip codeline " data-start="171.0000" data-duration="9.0000" data-track-index="3" style="left:140px; top:592px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl62-in">metadata:</div></div>
+    <div id="seg15-cl63" class="clip codeline " data-start="172.0000" data-duration="8.0000" data-track-index="3" style="left:140px; top:621px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl63-in">&nbsp;&nbsp;name: system:coredns</div></div>
+    <div id="seg15-cl64" class="clip codeline " data-start="173.0000" data-duration="7.0000" data-track-index="3" style="left:140px; top:650px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl64-in">subjects:</div></div>
+    <div id="seg15-cl65" class="clip codeline " data-start="174.0000" data-duration="6.0000" data-track-index="3" style="left:140px; top:679px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl65-in">&nbsp;&nbsp;- apiGroup: rbac.authorization.k8s.io</div></div>
+    <div id="seg15-cl66" class="clip codeline " data-start="175.0000" data-duration="5.0000" data-track-index="3" style="left:140px; top:708px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl66-in">&nbsp;&nbsp;&nbsp;&nbsp;kind: User</div></div>
+    <div id="seg15-cl67" class="clip codeline " data-start="176.0000" data-duration="4.0000" data-track-index="3" style="left:140px; top:737px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl67-in">&nbsp;&nbsp;&nbsp;&nbsp;name: system:coredns</div></div>
+    <div id="seg15-hl68" class="clip hl" data-start="176.0000" data-duration="4.0000" data-track-index="2" style="left:110px; top:735px; width:1120px; height:29px;"></div>
+    <div id="seg15-cl69" class="clip codeline " data-start="177.0000" data-duration="3.0000" data-track-index="3" style="left:140px; top:766px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl69-in">roleRef:</div></div>
+    <div id="seg15-cl70" class="clip codeline " data-start="178.0000" data-duration="2.0000" data-track-index="3" style="left:140px; top:795px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl70-in">&nbsp;&nbsp;apiGroup: rbac.authorization.k8s.io</div></div>
+    <div id="seg15-cl71" class="clip codeline " data-start="178.0000" data-duration="2.0000" data-track-index="3" style="left:140px; top:824px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl71-in">&nbsp;&nbsp;kind: ClusterRole</div></div>
+    <div id="seg15-cl72" class="clip codeline " data-start="179.0000" data-duration="1.0000" data-track-index="3" style="left:140px; top:853px; width:1060px; height:30px; font-size:20px;"><div id="seg15-cl72-in">&nbsp;&nbsp;name: system:coredns</div></div>
+    <div id="seg15-e73" class="clip line small" data-start="148.2000" data-duration="10.0000" data-track-index="3" style="left:1330px; top:200px; width:510px; height:34px;"><div id="seg15-e73-in">CoreDNS ko <b>sirf parhne</b> ki permission chahiye &mdash; kuch banane ki nahi</div></div>
+    <div id="seg15-e74" class="clip line small" data-start="157.0000" data-duration="10.0000" data-track-index="3" style="left:1330px; top:300px; width:510px; height:34px;"><div id="seg15-e74-in">list + watch: endpoints, services, pods, namespaces, endpointslices</div></div>
+    <div id="seg15-term75" class="clip term" data-start="180.0000" data-duration="9.2000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg15-l76" class="clip tline cmd" data-start="180.5000" data-duration="8.7000" data-track-index="4"><span id="seg15-l76-t0" class="tw" style="--nch:26">$ kubectl apply -f - <<EOF</span><span id="seg15-l76-c" class="caret">&#9612;</span></div>
+<div id="seg15-l77" class="clip tline out" data-start="187.0000" data-duration="2.2000" data-track-index="4">clusterrole.rbac.authorization.k8s.io/system:coredns created</div>
+<div id="seg15-l78" class="clip tline out" data-start="187.0000" data-duration="2.2000" data-track-index="4">clusterrolebinding.rbac.authorization.k8s.io/system:coredns created</div>
+</div></div>
+    <div id="seg15-e79" class="clip line small" data-start="183.0000" data-duration="6.2000" data-track-index="3" style="left:80px; top:700px; width:1700px; height:34px;"><div id="seg15-e79-in">Sirf parhne ki permission &mdash; create / update / delete nahi. Yehi <b>least privilege</b> hai</div></div>
+    <div id="seg15-term80" class="clip term" data-start="190.5000" data-duration="15.9000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg15-l81" class="clip tline cmd" data-start="191.6000" data-duration="14.8000" data-track-index="4"><span id="seg15-l81-t0" class="tw" style="--nch:24">$ COREDNS_VERSION=1.12.2</span><span id="seg15-l81-c" class="caret">&#9612;</span></div>
+<div id="seg15-l82" class="clip tline cmd" data-start="194.5000" data-duration="11.9000" data-track-index="4"><span id="seg15-l82-t0" class="tw" style="--nch:6">$ cd ~</span><span id="seg15-l82-c" class="caret">&#9612;</span></div>
+<div id="seg15-l83" class="clip tline cmd" data-start="196.5000" data-duration="9.9000" data-track-index="4"><span id="seg15-l83-t0" class="tw" style="--nch:72">$ curl -fsSLO "https://github.com/coredns/coredns/releases/download/v${C</span><span id="seg15-l83-t1" class="tw" style="--nch:61">&nbsp;&nbsp;OREDNS_VERSION}/coredns_${COREDNS_VERSION}_linux_amd64.tgz"</span><span id="seg15-l83-c" class="caret">&#9612;</span></div>
+<div id="seg15-l84" class="clip tline cmd" data-start="202.5000" data-duration="3.9000" data-track-index="4"><span id="seg15-l84-t0" class="tw" style="--nch:52">$ tar xzf coredns_${COREDNS_VERSION}_linux_amd64.tgz</span><span id="seg15-l84-c" class="caret">&#9612;</span></div>
+<div id="seg15-l85" class="clip tline cmd" data-start="204.0000" data-duration="2.4000" data-track-index="4"><span id="seg15-l85-t0" class="tw" style="--nch:44">$ sudo install -m 755 coredns /usr/local/bin</span><span id="seg15-l85-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg15-e86" class="clip line small" data-start="193.1000" data-duration="11.0000" data-track-index="3" style="left:80px; top:700px; width:1200px; height:34px;"><div id="seg15-e86-in">Version lock <b>1.12.2</b> &mdash; curl, tar, sudo install</div></div>
+    <div id="seg15-term87" class="clip term" data-start="206.4000" data-duration="15.7000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg15-l88" class="clip tline cmd" data-start="211.6000" data-duration="10.5000" data-track-index="4"><span id="seg15-l88-t0" class="tw" style="--nch:68">$ sudo adduser --system --group --disabled-login --disabled-password</span><span id="seg15-l88-t1" class="tw" style="--nch:33">&nbsp;&nbsp;--home /var/lib/coredns coredns</span><span id="seg15-l88-c" class="caret">&#9612;</span></div>
+<div id="seg15-l89" class="clip tline out" data-start="216.5000" data-duration="5.6000" data-track-index="4">Adding system user `coredns' (UID 111) ...</div>
+<div id="seg15-l90" class="clip tline out" data-start="216.5000" data-duration="5.6000" data-track-index="4">Adding new group `coredns' (GID 117) ...</div>
+<div id="seg15-l91" class="clip tline out" data-start="216.5000" data-duration="5.6000" data-track-index="4">Adding new user `coredns' (UID 111) with group `coredns' ...</div>
+<div id="seg15-l92" class="clip tline out" data-start="216.5000" data-duration="5.6000" data-track-index="4">Creating home directory `/var/lib/coredns' ...</div>
+</div></div>
+    <div id="seg15-term93" class="clip term" data-start="222.1000" data-duration="8.9000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg15-l94" class="clip tline cmd" data-start="226.5000" data-duration="4.5000" data-track-index="4"><span id="seg15-l94-t0" class="tw" style="--nch:57">$ sudo chown coredns:coredns /etc/kubernetes/coredns.conf</span><span id="seg15-l94-c" class="caret">&#9612;</span></div>
+<div id="seg15-l95" class="clip tline cmd" data-start="227.5000" data-duration="3.5000" data-track-index="4"><span id="seg15-l95-t0" class="tw" style="--nch:36">$ ls -l /etc/kubernetes/coredns.conf</span><span id="seg15-l95-c" class="caret">&#9612;</span></div>
+<div id="seg15-l96" class="clip tline out" data-start="229.0000" data-duration="2.0000" data-track-index="4">-rw------- 1 coredns coredns 5413 Dec&nbsp;&nbsp;7 16:43 /etc/kubernetes/coredns.conf</div>
+</div></div>
+    <div id="seg15-e97" class="clip panel" data-start="231.0000" data-duration="21.6000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"><div id="seg15-e97-in"></div></div>
+    <div id="seg15-e98" class="clip stitle" data-start="231.0000" data-duration="21.6000" data-track-index="3" style="left:110px; top:172px; width:1200px; height:34px;"><div id="seg15-e98-in">Alag user kyun?</div></div>
+    <div id="seg15-e99" class="clip line" data-start="233.0000" data-duration="19.6000" data-track-index="3" style="left:110px; top:240px; width:1650px; height:34px;"><div id="seg15-e99-in">CoreDNS <b>root ke tor par nahi</b> chalta &mdash; apna system user, apna home, login disabled</div></div>
+    <div id="seg15-e100" class="clip line" data-start="238.0000" data-duration="14.6000" data-track-index="3" style="left:110px; top:300px; width:1400px; height:34px;"><div id="seg15-e100-in">Yehi wohi pattern hai jo <b>etcd</b> ke sath hai</div></div>
+    <div id="seg15-e101" class="clip line" data-start="243.0000" data-duration="9.6000" data-track-index="3" style="left:110px; top:360px; width:1500px; height:34px;"><div id="seg15-e101-in">Har component ka apna user, apni files, apni permissions</div></div>
+    <div id="seg15-e102" class="clip line" data-start="247.0000" data-duration="5.6000" data-track-index="3" style="left:110px; top:420px; width:1500px; height:34px;"><div id="seg15-e102-in">Ek component compromise ho to doosre ki files <b>nahi khol sakta</b></div></div>
+    <div id="seg15-e103" class="clip line green" data-start="252.5800" data-duration="6.6000" data-track-index="3" style="left:80px; top:700px; width:1700px; height:34px;"><div id="seg15-e103-in">Prerequisites tayyar hain &mdash; ab CoreDNS install karte hain aur us ki config likhte hain</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg15-e1", "#seg15-e1-in", 1.0000);
+    fadeIn("#seg15-e2", "#seg15-e2-in", 2.3400);
+    fadeIn("#seg15-e3", "#seg15-e3-in", 6.5000);
+    fadeIn("#seg15-e4", "#seg15-e4-in", 10.5000);
+    fadeIn("#seg15-e5", "#seg15-e5-in", 14.0000);
+    fadeIn("#seg15-e6", "#seg15-e6-in", 16.0000);
+    fadeIn("#seg15-e7", "#seg15-e7-in", 21.0000);
+    fadeIn("#seg15-e8", "#seg15-e8-in", 28.0000);
+    fadeIn("#seg15-e9", "#seg15-e9-in", 34.0000);
+    fadeIn("#seg15-e10", "#seg15-e10-in", 40.0000);
+    fadeIn("#seg15-e11", "#seg15-e11-in", 50.0000);
+    fadeIn("#seg15-term12", null, 55.0000);
+    tl.fromTo("#seg15-l13-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8000, ease: "steps(56)" }, 58.0000);
+    tl.fromTo("#seg15-l13-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.0500, ease: "steps(21)" }, 60.8000);
+    tl.to("#seg15-l13-c", { opacity: 0, duration: 0.01 }, 61.8500);
+    lineFade("#seg15-l13", 58.0000);
+    lineFade("#seg15-l14", 67.9400);
+    lineFade("#seg15-l15", 67.9400);
+    fadeIn("#seg15-e16", "#seg15-e16-in", 67.9400);
+    fadeIn("#seg15-e17", "#seg15-e17-in", 68.5000);
+    fadeIn("#seg15-e18", "#seg15-e18-in", 73.0000);
+    fadeIn("#seg15-e19", "#seg15-e19-in", 78.0000);
+    fadeIn("#seg15-e20", "#seg15-e20-in", 83.4600);
+    fadeIn("#seg15-e21", "#seg15-e21-in", 83.4600);
+    fadeIn("#seg15-e22", "#seg15-e22-in", 88.0000);
+    fadeIn("#seg15-e23", "#seg15-e23-in", 93.0000);
+    fadeIn("#seg15-e24", "#seg15-e24-in", 100.0000);
+    fadeIn("#seg15-term25", null, 107.9000);
+    tl.fromTo("#seg15-l26-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.6000, ease: "steps(24)" }, 108.5000);
+    tl.to("#seg15-l26-c", { opacity: 0, duration: 0.01 }, 110.1000);
+    lineFade("#seg15-l26", 108.5000);
+    tl.fromTo("#seg15-l27-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8667, ease: "steps(43)" }, 111.0000);
+    tl.to("#seg15-l27-c", { opacity: 0, duration: 0.01 }, 113.8667);
+    lineFade("#seg15-l27", 111.0000);
+    tl.fromTo("#seg15-l28-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.1500, ease: "steps(63)" }, 114.0000);
+    tl.fromTo("#seg15-l28-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.1000, ease: "steps(22)" }, 117.1500);
+    tl.to("#seg15-l28-c", { opacity: 0, duration: 0.01 }, 118.2500);
+    lineFade("#seg15-l28", 114.0000);
+    tl.fromTo("#seg15-l29-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.4000, ease: "steps(68)" }, 117.0000);
+    tl.fromTo("#seg15-l29-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2500, ease: "steps(25)" }, 120.4000);
+    tl.to("#seg15-l29-c", { opacity: 0, duration: 0.01 }, 121.6500);
+    lineFade("#seg15-l29", 117.0000);
+    lineFade("#seg15-l30", 121.5000);
+    lineFade("#seg15-l31", 121.5000);
+    fadeIn("#seg15-term32", null, 122.7000);
+    tl.fromTo("#seg15-l33-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.0500, ease: "steps(41)" }, 123.5000);
+    tl.fromTo("#seg15-l33-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.1500, ease: "steps(43)" }, 125.5500);
+    tl.fromTo("#seg15-l33-t2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.5500, ease: "steps(71)" }, 127.7000);
+    tl.fromTo("#seg15-l33-t3", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.6500, ease: "steps(33)" }, 131.2500);
+    tl.to("#seg15-l33-c", { opacity: 0, duration: 0.01 }, 132.9000);
+    lineFade("#seg15-l33", 123.5000);
+    tl.fromTo("#seg15-l34-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.2500, ease: "steps(45)" }, 133.5000);
+    tl.fromTo("#seg15-l34-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.1500, ease: "steps(43)" }, 135.7500);
+    tl.fromTo("#seg15-l34-t2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.7000, ease: "steps(54)" }, 137.9000);
+    tl.fromTo("#seg15-l34-t3", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.2500, ease: "steps(65)" }, 140.6000);
+    tl.to("#seg15-l34-c", { opacity: 0, duration: 0.01 }, 143.8500);
+    lineFade("#seg15-l34", 133.5000);
+    tl.fromTo("#seg15-l35-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.0500, ease: "steps(41)" }, 141.0000);
+    tl.fromTo("#seg15-l35-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.0500, ease: "steps(61)" }, 143.0500);
+    tl.fromTo("#seg15-l35-t2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.8000, ease: "steps(16)" }, 146.1000);
+    tl.to("#seg15-l35-c", { opacity: 0, duration: 0.01 }, 146.9000);
+    lineFade("#seg15-l35", 141.0000);
+    tl.fromTo("#seg15-l36-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.0500, ease: "steps(41)" }, 144.5000);
+    tl.fromTo("#seg15-l36-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.1500, ease: "steps(43)" }, 146.5500);
+    tl.to("#seg15-l36-c", { opacity: 0, duration: 0.01 }, 148.7000);
+    lineFade("#seg15-l36", 144.5000);
+    lineFade("#seg15-l37", 146.5000);
+    lineFade("#seg15-l38", 146.5000);
+    lineFade("#seg15-l39", 146.5000);
+    lineFade("#seg15-l40", 146.5000);
+    fadeIn("#seg15-e41", "#seg15-e41-in", 128.0000);
+    fadeIn("#seg15-e42", "#seg15-e42-in", 147.9000);
+    fadeIn("#seg15-e43", "#seg15-e43-in", 147.9000);
+    fadeIn("#seg15-e44", "#seg15-e44-in", 147.9000);
+    fadeIn("#seg15-cl45", "#seg15-cl45-in", 148.2000);
+    fadeIn("#seg15-cl46", "#seg15-cl46-in", 148.2000);
+    fadeIn("#seg15-cl47", "#seg15-cl47-in", 148.2000);
+    fadeIn("#seg15-cl48", "#seg15-cl48-in", 152.0000);
+    fadeIn("#seg15-hl49", null, 152.0000);
+    fadeIn("#seg15-cl50", "#seg15-cl50-in", 152.5000);
+    fadeIn("#seg15-cl51", "#seg15-cl51-in", 155.0000);
+    fadeIn("#seg15-cl52", "#seg15-cl52-in", 157.0000);
+    fadeIn("#seg15-hl53", null, 157.0000);
+    fadeIn("#seg15-cl54", "#seg15-cl54-in", 160.0000);
+    fadeIn("#seg15-hl55", null, 160.0000);
+    fadeIn("#seg15-cl56", "#seg15-cl56-in", 163.0000);
+    fadeIn("#seg15-cl57", "#seg15-cl57-in", 165.0000);
+    fadeIn("#seg15-cl58", "#seg15-cl58-in", 167.0000);
+    fadeIn("#seg15-cl59", "#seg15-cl59-in", 170.0000);
+    fadeIn("#seg15-cl60", "#seg15-cl60-in", 170.0000);
+    fadeIn("#seg15-cl61", "#seg15-cl61-in", 171.0000);
+    fadeIn("#seg15-cl62", "#seg15-cl62-in", 171.0000);
+    fadeIn("#seg15-cl63", "#seg15-cl63-in", 172.0000);
+    fadeIn("#seg15-cl64", "#seg15-cl64-in", 173.0000);
+    fadeIn("#seg15-cl65", "#seg15-cl65-in", 174.0000);
+    fadeIn("#seg15-cl66", "#seg15-cl66-in", 175.0000);
+    fadeIn("#seg15-cl67", "#seg15-cl67-in", 176.0000);
+    fadeIn("#seg15-hl68", null, 176.0000);
+    fadeIn("#seg15-cl69", "#seg15-cl69-in", 177.0000);
+    fadeIn("#seg15-cl70", "#seg15-cl70-in", 178.0000);
+    fadeIn("#seg15-cl71", "#seg15-cl71-in", 178.0000);
+    fadeIn("#seg15-cl72", "#seg15-cl72-in", 179.0000);
+    fadeIn("#seg15-e73", "#seg15-e73-in", 148.2000);
+    fadeIn("#seg15-e74", "#seg15-e74-in", 157.0000);
+    fadeIn("#seg15-term75", null, 180.0000);
+    tl.fromTo("#seg15-l76-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.7333, ease: "steps(26)" }, 180.5000);
+    tl.to("#seg15-l76-c", { opacity: 0, duration: 0.01 }, 182.2333);
+    lineFade("#seg15-l76", 180.5000);
+    lineFade("#seg15-l77", 187.0000);
+    lineFade("#seg15-l78", 187.0000);
+    fadeIn("#seg15-e79", "#seg15-e79-in", 183.0000);
+    fadeIn("#seg15-term80", null, 190.5000);
+    tl.fromTo("#seg15-l81-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.6000, ease: "steps(24)" }, 191.6000);
+    tl.to("#seg15-l81-c", { opacity: 0, duration: 0.01 }, 193.2000);
+    lineFade("#seg15-l81", 191.6000);
+    tl.fromTo("#seg15-l82-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.4000, ease: "steps(6)" }, 194.5000);
+    tl.to("#seg15-l82-c", { opacity: 0, duration: 0.01 }, 194.9000);
+    lineFade("#seg15-l82", 194.5000);
+    tl.fromTo("#seg15-l83-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.6000, ease: "steps(72)" }, 196.5000);
+    tl.fromTo("#seg15-l83-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.0500, ease: "steps(61)" }, 200.1000);
+    tl.to("#seg15-l83-c", { opacity: 0, duration: 0.01 }, 203.1500);
+    lineFade("#seg15-l83", 196.5000);
+    tl.fromTo("#seg15-l84-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.4667, ease: "steps(52)" }, 202.5000);
+    tl.to("#seg15-l84-c", { opacity: 0, duration: 0.01 }, 205.9667);
+    lineFade("#seg15-l84", 202.5000);
+    tl.fromTo("#seg15-l85-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.9333, ease: "steps(44)" }, 204.0000);
+    tl.to("#seg15-l85-c", { opacity: 0, duration: 0.01 }, 206.9333);
+    lineFade("#seg15-l85", 204.0000);
+    fadeIn("#seg15-e86", "#seg15-e86-in", 193.1000);
+    fadeIn("#seg15-term87", null, 206.4000);
+    tl.fromTo("#seg15-l88-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.4000, ease: "steps(68)" }, 211.6000);
+    tl.fromTo("#seg15-l88-t1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.6500, ease: "steps(33)" }, 215.0000);
+    tl.to("#seg15-l88-c", { opacity: 0, duration: 0.01 }, 216.6500);
+    lineFade("#seg15-l88", 211.6000);
+    lineFade("#seg15-l89", 216.5000);
+    lineFade("#seg15-l90", 216.5000);
+    lineFade("#seg15-l91", 216.5000);
+    lineFade("#seg15-l92", 216.5000);
+    fadeIn("#seg15-term93", null, 222.1000);
+    tl.fromTo("#seg15-l94-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.8000, ease: "steps(57)" }, 226.5000);
+    tl.to("#seg15-l94-c", { opacity: 0, duration: 0.01 }, 230.3000);
+    lineFade("#seg15-l94", 226.5000);
+    tl.fromTo("#seg15-l95-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4000, ease: "steps(36)" }, 227.5000);
+    tl.to("#seg15-l95-c", { opacity: 0, duration: 0.01 }, 229.9000);
+    lineFade("#seg15-l95", 227.5000);
+    lineFade("#seg15-l96", 229.0000);
+    fadeIn("#seg15-e97", "#seg15-e97-in", 231.0000);
+    fadeIn("#seg15-e98", "#seg15-e98-in", 231.0000);
+    fadeIn("#seg15-e99", "#seg15-e99-in", 233.0000);
+    fadeIn("#seg15-e100", "#seg15-e100-in", 238.0000);
+    fadeIn("#seg15-e101", "#seg15-e101-in", 243.0000);
+    fadeIn("#seg15-e102", "#seg15-e102-in", 247.0000);
+    fadeIn("#seg15-e103", "#seg15-e103-in", 252.5800);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg15"] = tl;
+  </script>
+</template>
