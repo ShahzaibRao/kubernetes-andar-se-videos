@@ -1,0 +1,23 @@
+# sudo systemctl status kube-proxy --no-pager
+● kube-proxy.service - Kubernetes service proxy
+     Loaded: loaded (/etc/systemd/system/kube-proxy.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:43:27 UTC; 5s ago
+       Docs: https://github.com/kubernetes/kubernetes
+   Main PID: 23195 (kube-proxy)
+      Tasks: 7 (limit: 1020)
+     Memory: 12.3M
+        CPU: 243ms
+     CGroup: /system.slice/kube-proxy.service
+             └─23195 /usr/local/bin/kube-proxy --config=/etc/kubernetes/kube-proxy/config.yaml
+
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.627792   23195 config.go:106] "Starting endpoint slice config controller"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.627814   23195 shared_informer.go:349] "Waiting for caches to sync" controller="endpoint slice config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.627837   23195 config.go:403] "Starting serviceCIDR config controller"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.627843   23195 shared_informer.go:349] "Waiting for caches to sync" controller="serviceCIDR config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.629815   23195 config.go:309] "Starting node config controller"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.638627   23195 shared_informer.go:349] "Waiting for caches to sync" controller="node config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.638652   23195 shared_informer.go:356] "Caches are synced" controller="node config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.727132   23195 shared_informer.go:356] "Caches are synced" controller="service config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.728201   23195 shared_informer.go:356] "Caches are synced" controller="endpoint slice config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.728201   23195 shared_informer.go:356] "Caches are synced" controller="serviceCIDR config"
+# exit code: 0
