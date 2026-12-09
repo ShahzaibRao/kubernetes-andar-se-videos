@@ -1,0 +1,10 @@
+# sudo mkdir -p /etc/kubernetes/kube-proxy
+# sudo tee /etc/kubernetes/kube-proxy/config.yaml > /dev/null <<'EOF'
+# apiVersion: kubeproxy.config.k8s.io/v1alpha1
+# kind: KubeProxyConfiguration
+# mode: iptables
+# clusterCIDR: 10.244.0.0/16
+# clientConnection:
+#   kubeconfig: /etc/kubernetes/kube-proxy.conf
+# EOF
+# exit code: 0
