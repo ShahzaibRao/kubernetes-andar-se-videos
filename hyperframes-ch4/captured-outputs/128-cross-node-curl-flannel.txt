@@ -1,0 +1,8 @@
+# PODINFO_IP=$(kubectl get pod podinfo-worker-2 -o jsonpath='{.status.podIP}')
+# echo "PODINFO_IP=$PODINFO_IP"
+# kubectl exec client-worker-1 -- curl -fsS "http://${PODINFO_IP}:9898/version"
+PODINFO_IP=10.244.1.2
+{
+  "commit": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",
+  "version": "7.0.0"
+}# exit code: 0
