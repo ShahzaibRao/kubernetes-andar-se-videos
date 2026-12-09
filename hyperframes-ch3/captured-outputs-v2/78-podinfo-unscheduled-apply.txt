@@ -1,0 +1,13 @@
+# kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: podinfo-unscheduled
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: podinfo
+      image: ghcr.io/stefanprodan/podinfo:latest
+EOF
+pod/podinfo-unscheduled created
+# exit code: 0
