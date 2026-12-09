@@ -1,0 +1,3 @@
+# kubectl delete replicaset podinfo
+replicaset.apps "podinfo" deleted from default namespace
+# exit code: 0
