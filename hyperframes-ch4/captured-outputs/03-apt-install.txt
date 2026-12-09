@@ -1,0 +1,11 @@
+# sudo apt install -y iptables jq
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+iptables is already the newest version (1.8.7-1ubuntu5.2).
+jq is already the newest version (1.6-2.1ubuntu3.3).
+0 upgraded, 0 newly installed, 0 to remove and 16 not upgraded.
+# exit code: 0
