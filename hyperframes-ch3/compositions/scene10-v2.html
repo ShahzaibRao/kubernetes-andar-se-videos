@@ -1,0 +1,605 @@
+<template>
+  <style>
+    /* Scene 10 v2 — Chapter 3 Segment 10 (rework of v1 for Rao's 6 rules, 2026-12-06). Duration 188.7667s = 5663 frames @30fps (voice 188.2453s = v1 141.312s + 46.93s Rule-5 gaps). Rule 2: EVERY command shows FULL input + FULL output from captured-outputs-v2 (verbatim, never invented): /registry keys = all 189 keys scrolling in terminal (blank lines as 8px spacers), namespaces = all 6 keys, default value = raw protobuf bytes with control bytes as \xNN escapes, env = 4 lines, health = captured line, tar = 4 lines, auger version = all 6 captured lines, decode YAML = 24 lines, decode JSON = 37 lines. Rule 5: silence gaps at every typing moment + 3 read pauses; see word-times/seg10-v2-gaps.json. 58 dings (50 v1 remapped + 8 new output reveals), 1 whoosh at t=0, no buzz. Flat palette locked. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    /* top-level clips only: nested terminal lines stay in flow inside .term-body */
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel .ptitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.err { color: #ef4444; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .blobbar {
+      height: 16px;
+      background: #2a3441;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .jsonline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .jsonline .jk { color: #f59e0b; font-weight: 800; }
+    .oline { color: #d7dee8; font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 600; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .oline .jk { color: #f59e0b; font-weight: 800; }
+    .out1line { color: #d7dee8; font-family: "JetBrains Mono", monospace; font-size: 17px; line-height: 24px; height: 24px; white-space: nowrap; }
+    .out1line.ns { color: #f59e0b; font-weight: 800; }
+    .out1spacer { height: 8px; }
+    .blobline { color: #d7dee8; font-family: "JetBrains Mono", monospace; font-size: 18px; line-height: 1.45; white-space: pre-wrap; word-break: break-all; }
+    #s10v2-jsonout .oline { font-size: 14px; line-height: 1.4; }
+    #s10v2-term5 .oline { font-size: 17px; line-height: 1.4; }
+  </style>
+  <div id="root" data-composition-id="scene10-v2" data-width="1920" data-height="1080">
+    <div id="s10v2-header" class="clip header" data-start="0" data-duration="188.7666" data-track-index="2"><div id="s10v2-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">Data kahan gaya: /registry aur protobuf</div></div></div>
+    <div id="s10v2-q" class="clip line" data-start="3.52" data-duration="45.6267" data-track-index="2" style="left:80px; top:165px; width:1760px; height:34px;"><div id="s10v2-q-in">Ye namespace <b>abhi banaya hai</b> — woh etcd mein kahan gaya?</div></div>
+    <div id="s10v2-pill-ns" class="clip pill orange" data-start="4.54" data-duration="44.6067" data-track-index="2" style="left:1250px; top:158px; width:320px; height:50px;"><div id="s10v2-pill-ns-in">namespace</div></div>
+<div id="s10v2-termA" class="clip term" data-start="7.94" data-duration="14.0333" data-track-index="2" style="left:80px; top:225px; width:1760px; height:620px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="s10v2-cmd1" class="clip tline cmd" data-start="7.94" data-duration="14.0333" data-track-index="2"><span id="s10v2-cmd1-t" class="tw" style="--nch:44">$ etcdctl get --prefix /registry --keys-only</span><span id="s10v2-cmd1-c" class="caret">&#9612;</span></div><div id="s10v2-out1" class="clip" data-start="10.8733" data-duration="11.1" data-track-index="2" style="overflow:hidden; height:480px; margin-top:8px;"><div id="s10v2-out1-inner">
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.admissionregistration.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.apiextensions.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.apps</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.authentication.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.authorization.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.autoscaling</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.batch</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.certificates.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.coordination.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.discovery.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.events.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.flowcontrol.apiserver.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.networking.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.node.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.policy</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.rbac.authorization.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.resource.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.scheduling.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v1.storage.k8s.io</div><div class="out1spacer"></div>
+<div class="out1line">/registry/apiregistration.k8s.io/apiservices/v2.autoscaling</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/cluster-admin</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:basic-user</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:attachdetach-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:certificate-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:clusterrole-aggregation-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:cronjob-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:daemon-set-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:deployment-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:disruption-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:endpoint-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:endpointslice-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:endpointslicemirroring-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:ephemeral-volume-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:expand-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:generic-garbage-collector</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:horizontal-pod-autoscaler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:job-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:legacy-service-account-token-cleaner</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:namespace-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:node-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:persistent-volume-binder</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:pod-garbage-collector</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:pv-protection-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:pvc-protection-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:replicaset-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:replication-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:resource-claim-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:resourcequota-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:root-ca-cert-publisher</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:route-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:selinux-warning-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:service-account-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:service-cidrs-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:service-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:statefulset-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:ttl-after-finished-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:ttl-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:validatingadmissionpolicy-status-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:controller:volumeattributesclass-protection-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:discovery</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:kube-controller-manager</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:kube-dns</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:kube-scheduler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:monitoring</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:node</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:node-proxier</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:public-info-viewer</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:service-account-issuer-discovery</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterrolebindings/system:volume-scheduler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/admin</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/cluster-admin</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/edit</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:aggregate-to-admin</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:aggregate-to-edit</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:aggregate-to-view</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:auth-delegator</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:basic-user</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:certificates.k8s.io:certificatesigningrequests:nodeclient</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:certificates.k8s.io:certificatesigningrequests:selfnodeclient</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:certificates.k8s.io:kube-apiserver-client-approver</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:certificates.k8s.io:kube-apiserver-client-kubelet-approver</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:certificates.k8s.io:kubelet-serving-approver</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:certificates.k8s.io:legacy-unknown-approver</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:attachdetach-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:certificate-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:clusterrole-aggregation-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:cronjob-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:daemon-set-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:deployment-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:disruption-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:endpoint-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:endpointslice-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:endpointslicemirroring-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:ephemeral-volume-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:expand-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:generic-garbage-collector</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:horizontal-pod-autoscaler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:job-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:legacy-service-account-token-cleaner</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:namespace-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:node-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:persistent-volume-binder</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:pod-garbage-collector</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:pv-protection-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:pvc-protection-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:replicaset-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:replication-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:resource-claim-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:resourcequota-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:root-ca-cert-publisher</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:route-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:selinux-warning-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:service-account-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:service-cidrs-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:service-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:statefulset-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:ttl-after-finished-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:ttl-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:validatingadmissionpolicy-status-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:controller:volumeattributesclass-protection-controller</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:discovery</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:heapster</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:kube-aggregator</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:kube-controller-manager</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:kube-dns</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:kube-scheduler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:kubelet-api-admin</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:monitoring</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:node</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:node-bootstrapper</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:node-problem-detector</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:node-proxier</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:persistent-volume-provisioner</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:public-info-viewer</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:service-account-issuer-discovery</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/system:volume-scheduler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/clusterroles/view</div><div class="out1spacer"></div>
+<div class="out1line">/registry/configmaps/kube-system/extension-apiserver-authentication</div><div class="out1spacer"></div>
+<div class="out1line">/registry/configmaps/kube-system/kube-apiserver-legacy-service-account-token-tracking</div><div class="out1spacer"></div>
+<div class="out1line">/registry/endpointslices/default/kubernetes</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/catch-all</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/exempt</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/global-default</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/kube-controller-manager</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/kube-scheduler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/kube-system-service-accounts</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/probes</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/service-accounts</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/system-leader-election</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/system-node-high</div><div class="out1spacer"></div>
+<div class="out1line">/registry/flowschemas/system-nodes</div><div class="out1spacer"></div>
+<div class="out1line">/registry/ipaddresses/10.96.0.1</div><div class="out1spacer"></div>
+<div class="out1line">/registry/leases/kube-system/apiserver-d7cqgbwfrkshzan3yvej7dcdoy</div><div class="out1spacer"></div>
+<div class="out1line">/registry/masterleases/172.31.39.12</div><div class="out1spacer"></div>
+<div class="out1line ns">/registry/namespaces/default</div><div class="out1spacer"></div>
+<div class="out1line ns">/registry/namespaces/kube-node-lease</div><div class="out1spacer"></div>
+<div class="out1line ns">/registry/namespaces/kube-public</div><div class="out1spacer"></div>
+<div class="out1line ns">/registry/namespaces/kube-system</div><div class="out1spacer"></div>
+<div class="out1line ns">/registry/namespaces/test-curl</div><div class="out1spacer"></div>
+<div class="out1line ns">/registry/namespaces/test-kubectl</div><div class="out1spacer"></div>
+<div class="out1line">/registry/priorityclasses/system-cluster-critical</div><div class="out1spacer"></div>
+<div class="out1line">/registry/priorityclasses/system-node-critical</div><div class="out1spacer"></div>
+<div class="out1line">/registry/prioritylevelconfigurations/catch-all</div><div class="out1spacer"></div>
+<div class="out1line">/registry/prioritylevelconfigurations/exempt</div><div class="out1spacer"></div>
+<div class="out1line">/registry/prioritylevelconfigurations/global-default</div><div class="out1spacer"></div>
+<div class="out1line">/registry/prioritylevelconfigurations/leader-election</div><div class="out1spacer"></div>
+<div class="out1line">/registry/prioritylevelconfigurations/node-high</div><div class="out1spacer"></div>
+<div class="out1line">/registry/prioritylevelconfigurations/system</div><div class="out1spacer"></div>
+<div class="out1line">/registry/prioritylevelconfigurations/workload-high</div><div class="out1spacer"></div>
+<div class="out1line">/registry/prioritylevelconfigurations/workload-low</div><div class="out1spacer"></div>
+<div class="out1line">/registry/ranges/servicenodeports</div><div class="out1spacer"></div>
+<div class="out1line">/registry/rolebindings/kube-public/system:controller:bootstrap-signer</div><div class="out1spacer"></div>
+<div class="out1line">/registry/rolebindings/kube-system/system::extension-apiserver-authentication-reader</div><div class="out1spacer"></div>
+<div class="out1line">/registry/rolebindings/kube-system/system::leader-locking-kube-controller-manager</div><div class="out1spacer"></div>
+<div class="out1line">/registry/rolebindings/kube-system/system::leader-locking-kube-scheduler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/rolebindings/kube-system/system:controller:bootstrap-signer</div><div class="out1spacer"></div>
+<div class="out1line">/registry/rolebindings/kube-system/system:controller:cloud-provider</div><div class="out1spacer"></div>
+<div class="out1line">/registry/rolebindings/kube-system/system:controller:token-cleaner</div><div class="out1spacer"></div>
+<div class="out1line">/registry/roles/kube-public/system:controller:bootstrap-signer</div><div class="out1spacer"></div>
+<div class="out1line">/registry/roles/kube-system/extension-apiserver-authentication-reader</div><div class="out1spacer"></div>
+<div class="out1line">/registry/roles/kube-system/system::leader-locking-kube-controller-manager</div><div class="out1spacer"></div>
+<div class="out1line">/registry/roles/kube-system/system::leader-locking-kube-scheduler</div><div class="out1spacer"></div>
+<div class="out1line">/registry/roles/kube-system/system:controller:bootstrap-signer</div><div class="out1spacer"></div>
+<div class="out1line">/registry/roles/kube-system/system:controller:cloud-provider</div><div class="out1spacer"></div>
+<div class="out1line">/registry/roles/kube-system/system:controller:token-cleaner</div><div class="out1spacer"></div>
+<div class="out1line">/registry/servicecidrs/kubernetes</div><div class="out1spacer"></div>
+<div class="out1line">/registry/services/endpoints/default/kubernetes</div><div class="out1spacer"></div>
+<div class="out1line">/registry/services/specs/default/kubernetes</div><div class="out1spacer"></div>
+</div></div></div></div>
+<div id="s10v2-termB" class="clip term" data-start="21.9733" data-duration="9.9667" data-track-index="2" style="left:80px; top:225px; width:1760px; height:620px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s10v2-cmd2" class="clip tline cmd" data-start="21.9733" data-duration="9.9667" data-track-index="2"><span id="s10v2-cmd2-t" class="tw" style="--nch:55">$ etcdctl get --prefix /registry/namespaces --keys-only</span><span id="s10v2-cmd2-c" class="caret">&#9612;</span></div><div id="s10v2-out2" class="clip" data-start="25.64" data-duration="6.3" data-track-index="2" style="margin-top:10px;">
+<div class="oline">/registry/namespaces/default</div>
+<div class="oline">/registry/namespaces/kube-node-lease</div>
+<div class="oline">/registry/namespaces/kube-public</div>
+<div class="oline">/registry/namespaces/kube-system</div>
+<div class="oline">/registry/namespaces/test-curl</div>
+<div class="oline">/registry/namespaces/test-kubectl</div>
+</div></div></div>
+<div id="s10v2-termC" class="clip term" data-start="31.94" data-duration="17.2067" data-track-index="2" style="left:80px; top:225px; width:1760px; height:620px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s10v2-cmd3" class="clip tline cmd" data-start="31.94" data-duration="17.2067" data-track-index="2"><span id="s10v2-cmd3-t" class="tw" style="--nch:61">$ etcdctl get /registry/namespaces/default --print-value-only</span><span id="s10v2-cmd3-c" class="caret">&#9612;</span></div><div id="s10v2-blobout" class="clip" data-start="36.0067" data-duration="13.14" data-track-index="2" style="margin-top:10px;">
+<div class="blobline">k8s\x00</div>
+<div class="blobline">\x0f</div>
+<div class="blobline">\x02v1\x12\x09Namespace\x12\x86\x02</div>
+<div class="blobline">\xeb\x01</div>
+<div class="blobline">\x07default\x12\x00\x1a\x00&quot;\x00*$a7a6f304-0b2a-4349-a77b-41ae37720f462\x008\x00B\x08\x08\xf0\xf1\xd4\xd8\x06\x10\x00Z&amp;</div>
+<div class="blobline">\x1bkubernetes.io/metadata.name\x12\x07default\x8a\x01}</div>
+<div class="blobline">\x0ekube-apiserver\x12\x06Update\x1a\x02v1&quot;\x08\x08\xf0\xf1\xd4\xd8\x06\x10\x002\x08FieldsV1:I</div>
+<div class="blobline">G{&quot;f:metadata&quot;:{&quot;f:labels&quot;:{&quot;.&quot;:{},&quot;f:kubernetes.io/metadata.name&quot;:{}}}}B\x00\x12\x0c</div>
+<div class="blobline"></div>
+<div class="blobline">kubernetes\x1a\x08</div>
+<div class="blobline">\x06Active\x1a\x00&quot;\x00</div>
+</div></div></div>
+<div id="s10v2-dekho1" class="clip line" data-start="18.8033" data-duration="3.17" data-track-index="2" style="left:80px; top:875px; width:1100px; height:34px;"><div id="s10v2-dekho1-in">Dekho — saare objects ke <b>keys</b> dikh rahe hain</div></div><div id="s10v2-count1" class="clip pill" data-start="10.8733" data-duration="11.1" data-track-index="2" style="left:1250px; top:870px; width:590px; height:50px;"><div id="s10v2-count1-in">189 keys &bull; /registry</div></div>
+<div id="s10v2-value" class="clip line" data-start="45.0467" data-duration="4.1" data-track-index="2" style="left:80px; top:875px; width:1150px; height:34px;"><div id="s10v2-value-in">Dekho, <b>value</b> dikh rahi hai</div></div><div id="s10v2-blobcap" class="clip pill" data-start="36.0067" data-duration="13.14" data-track-index="2" style="left:1250px; top:870px; width:590px; height:50px;"><div id="s10v2-blobcap-in">protobuf blob — raw bytes</div></div>
+<div id="s10v2-mushkil" class="clip line muted" data-start="47.3667" data-duration="1.78" data-track-index="2" style="left:80px; top:920px; width:1150px; height:34px;"><div id="s10v2-mushkil-in">lekin parhna mushkil hai</div></div>
+    <div id="s10v2-trap" class="clip pill orange" data-start="49.1467" data-duration="28.2733" data-track-index="2" style="left:80px; top:165px; width:560px; height:56px;"><div id="s10v2-trap-in">! TRAP — YAAD RAKHO</div></div>
+    <div id="s10v2-term2" class="clip term" data-start="50.6867" data-duration="26.7333" data-track-index="2" style="left:80px; top:240px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">    <div id="s10v2-err" class="clip tline err" data-start="50.6867" data-duration="26.7333" data-track-index="2">error reading server preface: EOF</div></div></div>
+    <div id="s10v2-matlab" class="clip line" data-start="53.5067" data-duration="23.9133" data-track-index="2" style="left:80px; top:395px; width:1760px; height:34px;"><div id="s10v2-matlab-in">to is ka matlab hai:</div></div>
+    <div id="s10v2-tls" class="clip line" data-start="54.6267" data-duration="22.7933" data-track-index="2" style="left:80px; top:440px; width:1760px; height:34px;"><div id="s10v2-tls-in">etcdctl <b>TLS ke baghair</b> ja raha hai</div></div>
+    <div id="s10v2-cert" class="clip line" data-start="57.4867" data-duration="19.9333" data-track-index="2" style="left:80px; top:485px; width:1760px; height:34px;"><div id="s10v2-cert-in">ya <b>client cert</b> nahi de raha</div></div>
+<div id="s10v2-term3" class="clip term" data-start="60.4867" data-duration="16.9333" data-track-index="2" style="left:80px; top:545px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="s10v2-env" class="clip tline cmd" data-start="60.4867" data-duration="16.9333" data-track-index="2"><span id="s10v2-env-t" class="tw" style="--nch:20">$ env | grep ETCDCTL</span><span id="s10v2-env-c" class="caret">&#9612;</span></div><div id="s10v2-envout" class="clip" data-start="61.82" data-duration="15.6" data-track-index="2" style="margin-top:8px;">
+<div class="oline">ETCDCTL_ENDPOINTS=https://127.0.0.1:2379</div>
+<div class="oline">ETCDCTL_KEY=/etc/etcd/pki/client.key</div>
+<div class="oline">ETCDCTL_CACERT=/etc/etcd/pki/ca.crt</div>
+<div class="oline">ETCDCTL_CERT=/etc/etcd/pki/client.crt</div>
+</div><div id="s10v2-src" class="clip tline cmd" data-start="69.76" data-duration="7.66" data-track-index="2"><span id="s10v2-src-t" class="tw" style="--nch:18">$ source ~/.bashrc</span><span id="s10v2-src-c" class="caret">&#9612;</span></div></div></div>
+    <div id="s10v2-vars" class="clip line" data-start="66.16" data-duration="11.26" data-track-index="2" style="left:1200px; top:560px; width:640px; height:34px;"><div id="s10v2-vars-in">Agar <b>khaali</b> aaye to vars load karo</div></div>
+    <div id="s10v2-shell" class="clip line" data-start="74.02" data-duration="3.4" data-track-index="2" style="left:1200px; top:615px; width:640px; height:34px;"><div id="s10v2-shell-in">ya <b>nayi shell</b> kholo</div></div>
+    <div id="s10v2-dobara" class="clip line" data-start="75.1" data-duration="2.32" data-track-index="2" style="left:1200px; top:670px; width:640px; height:34px;"><div id="s10v2-dobara-in">Phir <b>dobara</b> chalao</div></div>
+    <div id="s10v2-baat" class="clip ylabel" data-start="77.42" data-duration="25.3467" data-track-index="2" style="left:80px; top:165px; width:600px; height:34px;"><div id="s10v2-baat-in">AUR EK BAAT</div></div>
+    <div id="s10v2-bashrc" class="clip line" data-start="79.82" data-duration="22.9467" data-track-index="2" style="left:80px; top:215px; width:1760px; height:34px;"><div id="s10v2-bashrc-in"><b>source ~/.bashrc</b> interactive shell mein chalta hai</div></div>
+    <div id="s10v2-terminal" class="clip line" data-start="82.2" data-duration="20.5667" data-track-index="2" style="left:80px; top:265px; width:1760px; height:34px;"><div id="s10v2-terminal-in">Terminal mein khuli shell <b>interactive</b> hoti hai</div></div>
+    <div id="s10v2-wahan" class="clip line" data-start="84.98" data-duration="17.7867" data-track-index="2" style="left:80px; top:315px; width:1760px; height:34px;"><div id="s10v2-wahan-in">wahan source se <b>vars lag jate hain</b></div></div>
+    <div id="s10v2-box-int" class="clip panel" data-start="84.98" data-duration="17.7867" data-track-index="2" style="left:80px; top:660px; width:860px; height:100px;"><div style="display:flex; align-items:center; justify-content:center; height:100%;"><div class="stitle" style="font-size:30px;">interactive shell &rarr; <b style="color:#f59e0b;">.bashrc</b></div></div></div>
+    <div id="s10v2-agar" class="clip line" data-start="87.74" data-duration="15.0267" data-track-index="2" style="left:80px; top:365px; width:1760px; height:34px;"><div id="s10v2-agar-in">Agar tum commands kisi <b>script</b> ya <b>one-liner ssh</b> se chala rahe ho,</div></div>
+    <div id="s10v2-chip-ssh" class="clip pill" data-start="90.12" data-duration="12.6467" data-track-index="2" style="left:1200px; top:360px; width:560px; height:50px;"><div id="s10v2-chip-ssh-in" class="mono" style="font-size:24px;">ssh — one-liner</div></div>
+<div id="s10v2-term4" class="clip term" data-start="92.24" data-duration="10.5267" data-track-index="2" style="left:80px; top:430px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s10v2-bashlogin" class="clip tline cmd" data-start="92.24" data-duration="10.5267" data-track-index="2"><span id="s10v2-bashlogin-t" class="tw" style="--nch:43">$ bash --login -c &quot;etcdctl endpoint health&quot;</span><span id="s10v2-bashlogin-c" class="caret">&#9612;</span></div><div id="s10v2-healthout" class="clip" data-start="95.1067" data-duration="7.66" data-track-index="2" style="margin-top:8px;"><div class="oline" style="color:#22c55e; font-size:18px;">https://127.0.0.1:2379 is healthy: successfully committed proposal: took = 9.261195ms</div></div></div></div>
+    <div id="s10v2-login" class="clip line" data-start="98.4867" data-duration="4.28" data-track-index="2" style="left:80px; top:600px; width:1760px; height:34px;"><div id="s10v2-login-in"><b>Login shell</b> .profile se vars parhta hai</div></div>
+    <div id="s10v2-box-login" class="clip panel" data-start="98.4867" data-duration="4.28" data-track-index="2" style="left:980px; top:660px; width:860px; height:100px;"><div style="display:flex; align-items:center; justify-content:center; height:100%;"><div class="stitle" style="font-size:30px;">login shell &rarr; <b style="color:#f59e0b;">.profile</b></div></div></div>
+    <div id="s10v2-chip-vars" class="clip pill green" data-start="100.2867" data-duration="2.48" data-track-index="2" style="left:980px; top:790px; width:320px; height:50px;"><div id="s10v2-chip-vars-in">&#10003; vars loaded</div></div>
+    <div id="s10v2-panel-pb" class="clip panel" data-start="102.7667" data-duration="45.56" data-track-index="2" style="left:80px; top:160px; width:1760px; height:100px;"><div style="display:flex; align-items:center; height:100%; padding:0 30px;"><div class="ptitle" style="font-size:36px;">Objects <b style="color:#f59e0b;">protobuf</b> mein store hote hain</div></div></div>
+    <div id="s10v2-pill-json" class="clip pill orange" data-start="104.9467" data-duration="43.38" data-track-index="2" style="left:80px; top:280px; width:420px; height:56px;"><div id="s10v2-pill-json-in">plain JSON nahi</div></div>
+    <div id="s10v2-seedha" class="clip line" data-start="106.5867" data-duration="41.74" data-track-index="2" style="left:80px; top:360px; width:1760px; height:34px;"><div id="s10v2-seedha-in">Is liye <b>seedha parhna</b> mushkil hai</div></div>
+    <div id="s10v2-auger-head" class="clip panel" data-start="109.5867" data-duration="38.74" data-track-index="2" style="left:80px; top:430px; width:1760px; height:80px;"><div style="display:flex; align-items:center; height:100%; padding:0 30px;"><div class="ptitle" style="font-size:32px;">auger se decode karo</div></div></div>
+    <div id="s10v2-pill-v103" class="clip pill orange" data-start="111.5667" data-duration="36.76" data-track-index="2" style="left:1300px; top:445px; width:460px; height:56px;"><div id="s10v2-pill-v103-in">version 1.0.3</div></div>
+<div id="s10v2-term5" class="clip term" data-start="115.5667" data-duration="32.76" data-track-index="2" style="left:80px; top:540px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:19px;"><div id="s10v2-cd" class="clip tline cmd" data-start="115.5667" data-duration="32.76" data-track-index="2"><span id="s10v2-cd-t" class="tw" style="--nch:6">$ cd ~</span><span id="s10v2-cd-c" class="caret">&#9612;</span></div><div id="s10v2-curl" class="clip tline cmd" data-start="117.9667" data-duration="30.36" data-track-index="2"><span id="s10v2-curl-ta" class="tw" style="--nch:65">$ curl -fsSLO https://github.com/etcd-io/auger/releases/download/</span><span id="s10v2-curl-tb" class="tw" style="--nch:37">v1.0.3/auger_1.0.3_linux_amd64.tar.gz</span><span id="s10v2-curl-c" class="caret">&#9612;</span></div><div id="s10v2-tar" class="clip tline cmd" data-start="124.8667" data-duration="23.46" data-track-index="2"><span id="s10v2-tar-t" class="tw" style="--nch:42">$ tar xzvof auger_1.0.3_linux_amd64.tar.gz</span><span id="s10v2-tar-c" class="caret">&#9612;</span></div><div id="s10v2-tarout" class="clip" data-start="127.6667" data-duration="20.66" data-track-index="2" style="margin-top:6px;">
+<div class="oline">LICENSE</div>
+<div class="oline">README.md</div>
+<div class="oline">auger</div>
+<div class="oline">augerctl</div>
+</div><div id="s10v2-sudoinst" class="clip tline cmd" data-start="130.4667" data-duration="17.86" data-track-index="2"><span id="s10v2-sudoinst-t" class="tw" style="--nch:42">$ sudo install -m 755 auger /usr/local/bin</span><span id="s10v2-sudoinst-c" class="caret">&#9612;</span></div><div id="s10v2-augerver" class="clip tline cmd" data-start="136.7167" data-duration="11.61" data-track-index="2"><span id="s10v2-augerver-t" class="tw" style="--nch:15">$ auger version</span><span id="s10v2-augerver-c" class="caret">&#9612;</span></div></div></div>
+<div id="s10v2-verpanel" class="clip panel" data-start="137.7167" data-duration="10.61" data-track-index="2" style="left:1200px; top:540px; width:640px; height:300px;"><div style="padding:18px 24px;"><div class="ptitle" style="font-size:28px;">auger version</div><div style="margin-top:10px;">
+<div class="oline" style="font-size:18px;">Version:  1.0.3</div>
+<div class="oline" style="font-size:18px;">BuildTime:  2025-03-10T07:23:55Z</div>
+<div class="oline" style="font-size:18px;">GitCommit:  f53d2787b69d14d5f0e1e9bb55892098f3be97b6</div>
+<div class="oline" style="font-size:18px;">GoVersion:  go1.24.1</div>
+<div class="oline" style="font-size:18px;">Compiler:  gc</div>
+<div class="oline" style="font-size:18px;">OS/Arch:  linux/amd64</div>
+</div></div></div>
+    <div id="s10v2-pill-aver" class="clip pill" data-start="140.9667" data-duration="7.36" data-track-index="2" style="left:80px; top:935px; width:420px; height:56px;"><div id="s10v2-pill-aver-in">auger — v1.0.3 &#10003;</div></div>
+    <div id="s10v2-installed" class="clip line green" data-start="142.4667" data-duration="5.86" data-track-index="2" style="left:540px; top:947px; width:900px; height:34px;"><div id="s10v2-installed-in">&#10003; install complete — auger ready</div></div>
+    <div id="s10v2-chip-next" class="clip pill orange" data-start="145.4667" data-duration="2.86" data-track-index="2" style="left:80px; top:995px; width:520px; height:56px;"><div id="s10v2-chip-next-in">ab decode karte hain &rarr;</div></div>
+<div id="s10v2-term6a" class="clip term" data-start="148.3267" data-duration="11.6" data-track-index="2" style="left:80px; top:160px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:19px;"><div id="s10v2-dec1" class="clip tline cmd" data-start="148.3267" data-duration="11.6" data-track-index="2"><span id="s10v2-dec1-t" class="tw" style="--nch:57">$ etcdctl get /registry/namespaces/default | auger decode</span><span id="s10v2-dec1-c" class="caret">&#9612;</span></div><div id="s10v2-yamlout" class="clip" data-start="152.1267" data-duration="7.8" data-track-index="2" style="margin-top:8px;">
+<div class="oline"><span class="jk">apiVersion:</span> v1</div>
+<div class="oline"><span class="jk">kind:</span> Namespace</div>
+<div class="oline"><span class="jk">metadata:</span></div>
+<div class="oline"><span class="jk">  creationTimestamp:</span> &quot;2026-12-06T10:29:04Z&quot;</div>
+<div class="oline"><span class="jk">  labels:</span></div>
+<div class="oline"><span class="jk">    kubernetes.io/metadata.name:</span> default</div>
+<div class="oline"><span class="jk">  managedFields:</span></div>
+<div class="oline">  - apiVersion: v1</div>
+<div class="oline"><span class="jk">    fieldsType:</span> FieldsV1</div>
+<div class="oline"><span class="jk">    fieldsV1:</span></div>
+<div class="oline"><span class="jk">      f:</span>metadata:</div>
+<div class="oline"><span class="jk">        f:</span>labels:</div>
+<div class="oline">          .: {}</div>
+<div class="oline"><span class="jk">          f:</span>kubernetes.io/metadata.name: {}</div>
+<div class="oline"><span class="jk">    manager:</span> kube-apiserver</div>
+<div class="oline"><span class="jk">    operation:</span> Update</div>
+<div class="oline"><span class="jk">    time:</span> &quot;2026-12-06T10:29:04Z&quot;</div>
+<div class="oline"><span class="jk">  name:</span> default</div>
+<div class="oline"><span class="jk">  uid:</span> a7a6f304-0b2a-4349-a77b-41ae37720f46</div>
+<div class="oline"><span class="jk">spec:</span></div>
+<div class="oline"><span class="jk">  finalizers:</span></div>
+<div class="oline">  - kubernetes</div>
+<div class="oline"><span class="jk">status:</span></div>
+<div class="oline"><span class="jk">  phase:</span> Active</div>
+</div></div></div>
+<div id="s10v2-term6b" class="clip term" data-start="159.9267" data-duration="14.3367" data-track-index="2" style="left:80px; top:160px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:16px;"><div id="s10v2-dec2" class="clip tline cmd" data-start="159.9267" data-duration="14.3367" data-track-index="2"><span id="s10v2-dec2-t" class="tw" style="--nch:70">$ etcdctl get /registry/namespaces/default | auger decode -o json | jq</span><span id="s10v2-dec2-c" class="caret">&#9612;</span></div><div id="s10v2-jsonout" class="clip" data-start="164.5933" data-duration="9.67" data-track-index="2" style="margin-top:8px;">
+<div class="oline">{</div>
+<div class="oline">  <span class="jk">&quot;kind&quot;</span>: &quot;Namespace&quot;,</div>
+<div class="oline">  <span class="jk">&quot;apiVersion&quot;</span>: &quot;v1&quot;,</div>
+<div class="oline">  <span class="jk">&quot;metadata&quot;</span>: {</div>
+<div class="oline">    <span class="jk">&quot;name&quot;</span>: &quot;default&quot;,</div>
+<div class="oline">    <span class="jk">&quot;uid&quot;</span>: &quot;a7a6f304-0b2a-4349-a77b-41ae37720f46&quot;,</div>
+<div class="oline">    <span class="jk">&quot;creationTimestamp&quot;</span>: &quot;2026-12-06T10:29:04Z&quot;,</div>
+<div class="oline">    <span class="jk">&quot;labels&quot;</span>: {</div>
+<div class="oline">      <span class="jk">&quot;kubernetes.io/metadata.name&quot;</span>: &quot;default&quot;</div>
+<div class="oline">    },</div>
+<div class="oline">    <span class="jk">&quot;managedFields&quot;</span>: [</div>
+<div class="oline">      {</div>
+<div class="oline">        <span class="jk">&quot;manager&quot;</span>: &quot;kube-apiserver&quot;,</div>
+<div class="oline">        <span class="jk">&quot;operation&quot;</span>: &quot;Update&quot;,</div>
+<div class="oline">        <span class="jk">&quot;apiVersion&quot;</span>: &quot;v1&quot;,</div>
+<div class="oline">        <span class="jk">&quot;time&quot;</span>: &quot;2026-12-06T10:29:04Z&quot;,</div>
+<div class="oline">        <span class="jk">&quot;fieldsType&quot;</span>: &quot;FieldsV1&quot;,</div>
+<div class="oline">        <span class="jk">&quot;fieldsV1&quot;</span>: {</div>
+<div class="oline">          <span class="jk">&quot;f:metadata&quot;</span>: {</div>
+<div class="oline">            <span class="jk">&quot;f:labels&quot;</span>: {</div>
+<div class="oline">              <span class="jk">&quot;.&quot;</span>: {},</div>
+<div class="oline">              <span class="jk">&quot;f:kubernetes.io/metadata.name&quot;</span>: {}</div>
+<div class="oline">            }</div>
+<div class="oline">          }</div>
+<div class="oline">        }</div>
+<div class="oline">      }</div>
+<div class="oline">    ]</div>
+<div class="oline">  },</div>
+<div class="oline">  <span class="jk">&quot;spec&quot;</span>: {</div>
+<div class="oline">    <span class="jk">&quot;finalizers&quot;</span>: [</div>
+<div class="oline">      &quot;kubernetes&quot;</div>
+<div class="oline">    ]</div>
+<div class="oline">  },</div>
+<div class="oline">  <span class="jk">&quot;status&quot;</span>: {</div>
+<div class="oline">    <span class="jk">&quot;phase&quot;</span>: &quot;Active&quot;</div>
+<div class="oline">  }</div>
+<div class="oline">}</div>
+</div></div></div>
+<div id="s10v2-dekho" class="clip line" data-start="174.2633" data-duration="14.5033" data-track-index="2" style="left:80px; top:410px; width:1760px; height:34px;"><div id="s10v2-dekho-in">Dekho, <b>ab parha ja raha hai</b></div></div>
+<div id="s10v2-strip-blob" class="clip panel" data-start="174.2633" data-duration="14.5033" data-track-index="2" style="left:80px; top:460px; width:520px; height:200px;"><div style="padding:18px 24px;"><div class="ptitle" style="font-size:28px;">protobuf blob</div><div style="margin-top:14px;"><div class="blobbar" style="width:92%"></div><div class="blobbar" style="width:64%"></div><div class="blobbar" style="width:81%"></div></div><div class="line muted" style="margin-top:12px; font-size:22px;">parhna mushkil</div></div></div><div id="s10v2-strip-arrow" class="clip line" data-start="174.2633" data-duration="14.5033" data-track-index="2" style="left:620px; top:545px; width:240px; height:40px; text-align:center;"><div id="s10v2-strip-arrow-in" style="color:#f59e0b; font-size:26px; font-weight:800;">auger decode &rarr;</div></div><div id="s10v2-strip-json" class="clip panel" data-start="174.2633" data-duration="14.5033" data-track-index="2" style="left:880px; top:460px; width:960px; height:200px;"><div style="padding:18px 24px;"><div class="ptitle" style="font-size:28px;">JSON — ab parha ja raha hai</div><div style="margin-top:12px;" class="mono"><div class="jsonline"><span class="jk">kind:</span> Namespace</div><div class="jsonline"><span class="jk">metadata:</span></div><div class="jsonline">&nbsp;&nbsp;<span class="jk">name:</span> default</div></div></div></div>
+    <div id="s10v2-box-kubectl" class="clip panel" data-start="176.0133" data-duration="12.7533" data-track-index="2" style="left:80px; top:700px; width:860px; height:110px;"><div style="padding:16px 30px;"><div class="ptitle" style="font-size:28px;">kubectl kehta hai</div><div class="line green" style="margin-top:8px; font-size:26px;">namespace ban gaya hai &#10003;</div></div></div>
+    <div id="s10v2-box-etcd" class="clip panel" data-start="179.1133" data-duration="9.6533" data-track-index="2" style="left:980px; top:700px; width:860px; height:110px;"><div style="padding:16px 30px;"><div class="ptitle" style="font-size:28px;">etcd kehta hai</div></div></div>
+    <div id="s10v2-path-chip" class="clip chip mono" data-start="180.4933" data-duration="8.2733" data-track-index="2" style="left:980px; top:830px; width:860px; height:50px;"><div id="s10v2-path-chip-in">/registry/namespaces/test-curl</div></div>
+    <div id="s10v2-blob-pill" class="clip pill" data-start="182.7733" data-duration="5.9933" data-track-index="2" style="left:980px; top:895px; width:400px; height:50px;"><div id="s10v2-blob-pill-in">protobuf blob</div></div>
+    <div id="s10v2-closing" class="clip pill orange" data-start="184.6133" data-duration="4.1533" data-track-index="2" style="left:460px; top:970px; width:1000px; height:64px; font-size:28px;"><div id="s10v2-closing-in">Dono ek hi sach hain — do zubaanon mein</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at, rate) {
+      rate = rate || 15;
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / rate, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / rate);
+    }
+    fadeIn("#s10v2-header", "#s10v2-header-in", 0);
+    fadeIn("#s10v2-q", "#s10v2-q-in", 3.52);
+    fadeIn("#s10v2-pill-ns", "#s10v2-pill-ns-in", 4.54);
+    fadeIn("#s10v2-termA", null, 7.94);
+    fadeIn("#s10v2-dekho1", "#s10v2-dekho1-in", 18.8033);
+    fadeIn("#s10v2-value", "#s10v2-value-in", 45.0467);
+    fadeIn("#s10v2-mushkil", "#s10v2-mushkil-in", 47.3667);
+    fadeIn("#s10v2-trap", "#s10v2-trap-in", 49.1467);
+    fadeIn("#s10v2-term2", null, 50.6867);
+    fadeIn("#s10v2-matlab", "#s10v2-matlab-in", 53.5067);
+    fadeIn("#s10v2-tls", "#s10v2-tls-in", 54.6267);
+    fadeIn("#s10v2-cert", "#s10v2-cert-in", 57.4867);
+    fadeIn("#s10v2-term3", null, 60.4867);
+    fadeIn("#s10v2-vars", "#s10v2-vars-in", 66.16);
+    fadeIn("#s10v2-shell", "#s10v2-shell-in", 74.02);
+    fadeIn("#s10v2-dobara", "#s10v2-dobara-in", 75.1);
+    fadeIn("#s10v2-baat", "#s10v2-baat-in", 77.42);
+    fadeIn("#s10v2-bashrc", "#s10v2-bashrc-in", 79.82);
+    fadeIn("#s10v2-terminal", "#s10v2-terminal-in", 82.2);
+    fadeIn("#s10v2-wahan", "#s10v2-wahan-in", 84.98);
+    fadeIn("#s10v2-box-int", null, 84.98);
+    fadeIn("#s10v2-agar", "#s10v2-agar-in", 87.74);
+    fadeIn("#s10v2-chip-ssh", "#s10v2-chip-ssh-in", 90.12);
+    fadeIn("#s10v2-term4", null, 92.24);
+    fadeIn("#s10v2-login", "#s10v2-login-in", 98.4867);
+    fadeIn("#s10v2-box-login", null, 98.4867);
+    fadeIn("#s10v2-chip-vars", "#s10v2-chip-vars-in", 100.2867);
+    fadeIn("#s10v2-panel-pb", null, 102.7667);
+    fadeIn("#s10v2-pill-json", "#s10v2-pill-json-in", 104.9467);
+    fadeIn("#s10v2-seedha", "#s10v2-seedha-in", 106.5867);
+    fadeIn("#s10v2-auger-head", null, 109.5867);
+    fadeIn("#s10v2-pill-v103", "#s10v2-pill-v103-in", 111.5667);
+    fadeIn("#s10v2-term5", null, 115.5667);
+    fadeIn("#s10v2-pill-aver", "#s10v2-pill-aver-in", 140.9667);
+    fadeIn("#s10v2-installed", "#s10v2-installed-in", 142.4667);
+    fadeIn("#s10v2-chip-next", "#s10v2-chip-next-in", 145.4667);
+    fadeIn("#s10v2-term6a", null, 148.3267);
+    fadeIn("#s10v2-dekho", "#s10v2-dekho-in", 174.2633);
+    fadeIn("#s10v2-strip-blob", null, 174.2633);
+    fadeIn("#s10v2-strip-arrow", "#s10v2-strip-arrow-in", 174.2633);
+    fadeIn("#s10v2-strip-json", null, 174.2633);
+    fadeIn("#s10v2-box-kubectl", null, 176.0133);
+    fadeIn("#s10v2-box-etcd", null, 179.1133);
+    fadeIn("#s10v2-path-chip", "#s10v2-path-chip-in", 180.4933);
+    fadeIn("#s10v2-blob-pill", "#s10v2-blob-pill-in", 182.7733);
+    fadeIn("#s10v2-closing", "#s10v2-closing-in", 184.6133);
+    fadeIn("#s10v2-termB", null, 21.9733);
+    fadeIn("#s10v2-termC", null, 31.94);
+    fadeIn("#s10v2-count1", "#s10v2-count1-in", 10.8733);
+    fadeIn("#s10v2-blobcap", "#s10v2-blobcap-in", 36.0067);
+    fadeIn("#s10v2-out1", null, 10.8733);
+    fadeIn("#s10v2-out2", null, 25.64);
+    fadeIn("#s10v2-blobout", null, 36.0067);
+    fadeIn("#s10v2-envout", null, 61.82);
+    fadeIn("#s10v2-healthout", null, 95.1067);
+    fadeIn("#s10v2-tarout", null, 127.6667);
+    fadeIn("#s10v2-verpanel", null, 137.7167);
+    fadeIn("#s10v2-yamlout", null, 152.1267);
+    fadeIn("#s10v2-jsonout", null, 164.5933);
+    fadeIn("#s10v2-term6b", null, 159.9267);
+    lineFade("#s10v2-cmd1", 7.94);
+    lineFade("#s10v2-cmd2", 21.9733);
+    lineFade("#s10v2-cmd3", 31.94);
+    lineFade("#s10v2-err", 50.6867);
+    lineFade("#s10v2-env", 60.4867);
+    lineFade("#s10v2-src", 69.76);
+    lineFade("#s10v2-bashlogin", 92.24);
+    lineFade("#s10v2-cd", 115.5667);
+    lineFade("#s10v2-curl", 117.9667);
+    lineFade("#s10v2-tar", 124.8667);
+    lineFade("#s10v2-sudoinst", 130.4667);
+    lineFade("#s10v2-augerver", 136.7167);
+    lineFade("#s10v2-dec1", 148.3267);
+    lineFade("#s10v2-dec2", 159.9267);
+    typeLine("#s10v2-cmd1-t", "#s10v2-cmd1-c", 44, 7.94, 15);
+    typeLine("#s10v2-cmd2-t", "#s10v2-cmd2-c", 55, 21.9733, 15);
+    typeLine("#s10v2-cmd3-t", "#s10v2-cmd3-c", 61, 31.94, 15);
+    typeLine("#s10v2-env-t", "#s10v2-env-c", 20, 60.4867, 15);
+    typeLine("#s10v2-src-t", "#s10v2-src-c", 18, 69.76, 15);
+    typeLine("#s10v2-bashlogin-t", "#s10v2-bashlogin-c", 43, 92.24, 15);
+    typeLine("#s10v2-cd-t", "#s10v2-cd-c", 6, 115.5667, 15);
+    typeLine("#s10v2-curl-ta", "#s10v2-curl-c", 65, 117.9667, 30);
+    typeLine("#s10v2-curl-tb", "#s10v2-curl-c", 37, 120.1334, 30);
+    typeLine("#s10v2-tar-t", "#s10v2-tar-c", 42, 124.8667, 15);
+    typeLine("#s10v2-sudoinst-t", "#s10v2-sudoinst-c", 42, 130.4667, 15);
+    typeLine("#s10v2-augerver-t", "#s10v2-augerver-c", 15, 136.7167, 15);
+    typeLine("#s10v2-dec1-t", "#s10v2-dec1-c", 57, 148.3267, 15);
+    typeLine("#s10v2-dec2-t", "#s10v2-dec2-c", 70, 159.9267, 15);
+    tl.to("#s10v2-out1-inner", { y: -5568, duration: 11.1, ease: "none" }, 10.8733);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene10-v2"] = tl;
+  </script>
+</template>
