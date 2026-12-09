@@ -1,0 +1,300 @@
+<template>
+  <style>
+    /* Scene 02 — Manager kaun, mazdoor kaun (74.2s).
+       Port of Remotion Scene02Manager (Chapter02.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Reveal frames (local): manager 210, mazdoor 302, containerd=manager
+       344, Docker/CNCF 477, jobs 677/837/972/1132/1312, KYA 1513,
+       KAISE 1541, handoff 1992/2072/2117. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .toprow {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 260px;
+      display: flex;
+      gap: 24px;
+    }
+    .bigcard {
+      flex: 0 0 852px;
+      height: 200px;
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .bigtitle {
+      color: #e5e5f0;
+      font-size: 34px;
+      font-weight: 800;
+    }
+    .bigsub {
+      color: #8b98a5;
+      font-size: 26px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    .innerline {
+      color: #a5b4fc;
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+    .jobs {
+      position: absolute;
+      left: 96px;
+      width: 1150px;
+      top: 490px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .jobcard {
+      flex: 0 0 568px;
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .jobcard .jobtitle {
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .jobcard .jobsub {
+      color: #8b98a5;
+      font-size: 22px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .rightcol {
+      position: absolute;
+      right: 96px;
+      width: 560px;
+      top: 490px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .vs-card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .vs-card.blue {
+      border-color: #7c8cff;
+    }
+    .vs-card.green {
+      border-color: #22c55e;
+    }
+    .vs-card .vs-title {
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .vs-card.blue .vs-title {
+      color: #a5b4fc;
+    }
+    .vs-card.green .vs-title {
+      color: #86efac;
+    }
+    .vs-card .vs-body {
+      color: #e5e5f0;
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .handoff {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 890px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .strip-card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+      color: #e5e5f0;
+      font-weight: 700;
+    }
+    .strip-card.red {
+      border-color: #ef4444;
+      flex: 0 0 600px;
+      font-size: 24px;
+    }
+    .strip-card.blue {
+      border-color: #7c8cff;
+      flex: 0 0 540px;
+      font-size: 26px;
+    }
+    .strip-card.green {
+      border-color: #22c55e;
+      flex: 0 0 540px;
+      font-size: 26px;
+    }
+  </style>
+  <div id="root" data-composition-id="seg02" data-width="1920" data-height="1080">
+    <div id="seg02-head" class="clip head" data-start="0" data-duration="74.2" data-track-index="1">
+      <div id="seg02-head-in">
+        <div class="kicker">LESSON 03 · CONTAINERD</div>
+        <div class="title">Manager kaun, mazdoor kaun</div>
+      </div>
+    </div>
+
+    <div class="toprow">
+      <div id="seg02-card-manager" class="clip bigcard" data-start="7" data-duration="67.2" data-track-index="2">
+        <div id="seg02-card-manager-in">
+          <div class="bigtitle">MANAGER — decide karta hai</div>
+          <div class="bigsub">kya karna hai — kaunsa container, kaunsi image</div>
+          <div id="seg02-manager-docker" class="clip innerline" data-start="15.9" data-duration="58.3" data-track-index="3">
+            <div id="seg02-manager-docker-in">Docker se nikla tha — ab CNCF maintain karta hai</div>
+          </div>
+        </div>
+      </div>
+      <div id="seg02-card-mazdoor" class="clip bigcard" data-start="10.0667" data-duration="64.1333" data-track-index="2">
+        <div id="seg02-card-mazdoor-in">
+          <div class="bigtitle">MAZDOOR — asal kaam karta hai</div>
+          <div class="bigsub">process banata hai, isolation karta hai</div>
+          <div id="seg02-mazdoor-is" class="clip innerline" data-start="11.4667" data-duration="62.7333" data-track-index="3">
+            <div id="seg02-mazdoor-is-in">containerd woh manager hai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="jobs">
+      <div id="seg02-job1" class="clip jobcard" data-start="22.5667" data-duration="51.6333" data-track-index="4">
+        <div id="seg02-job1-in">
+          <div class="jobtitle">1 · container lifecycle</div>
+          <div class="jobsub">banana, start, stop, delete</div>
+        </div>
+      </div>
+      <div id="seg02-job2" class="clip jobcard" data-start="27.9" data-duration="46.3" data-track-index="4">
+        <div id="seg02-job2-in">
+          <div class="jobtitle">2 · image management</div>
+          <div class="jobsub">registry se pull, store</div>
+        </div>
+      </div>
+      <div id="seg02-job3" class="clip jobcard" data-start="32.4" data-duration="41.8" data-track-index="4">
+        <div id="seg02-job3-in">
+          <div class="jobtitle">3 · storage management</div>
+          <div class="jobsub">filesystem, volume mounts</div>
+        </div>
+      </div>
+      <div id="seg02-job4" class="clip jobcard" data-start="37.7333" data-duration="36.4667" data-track-index="4">
+        <div id="seg02-job4-in">
+          <div class="jobtitle">4 · network management</div>
+          <div class="jobsub">CNI plugins ke sath</div>
+        </div>
+      </div>
+      <div id="seg02-job5" class="clip jobcard" data-start="43.7333" data-duration="30.4667" data-track-index="4">
+        <div id="seg02-job5-in">
+          <div class="jobtitle">5 · runtime management</div>
+          <div class="jobsub">runc se baat karna</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rightcol">
+      <div id="seg02-kya" class="clip vs-card blue" data-start="50.4333" data-duration="23.7667" data-track-index="5">
+        <div id="seg02-kya-in">
+          <div class="vs-title">containerd = KYA</div>
+          <div class="vs-body">kaunsa container, kaunsi image, kaunsa network, kaunsa storage</div>
+        </div>
+      </div>
+      <div id="seg02-kaise" class="clip vs-card green" data-start="51.3667" data-duration="22.8333" data-track-index="5">
+        <div id="seg02-kaise-in">
+          <div class="vs-title">runc = KAISE</div>
+          <div class="vs-body">process kaise banega, isolation kaise hogi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="handoff">
+      <div id="seg02-handoff1" class="clip strip-card red" data-start="66.4" data-duration="7.8" data-track-index="6">
+        <div id="seg02-handoff1-in">containerd — process start NAHI karta</div>
+      </div>
+      <div id="seg02-handoff2" class="clip strip-card blue" data-start="69.0667" data-duration="5.1333" data-track-index="6">
+        <div id="seg02-handoff2-in">→ OCI runtime (runc) ko deta hai</div>
+      </div>
+      <div id="seg02-handoff3" class="clip strip-card green" data-start="70.5667" data-duration="3.6333" data-track-index="6">
+        <div id="seg02-handoff3-in">✓ Mazdoor ka kaam mazdoor kare ga</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg02-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg02-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Manager card 210 (7.0s); Docker/CNCF line 477 (15.9s)
+    tl.fromTo("#seg02-card-manager", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 7);
+    tl.fromTo("#seg02-card-manager-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 7);
+    tl.fromTo("#seg02-manager-docker", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 15.9);
+    tl.fromTo("#seg02-manager-docker-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 15.9);
+    // Mazdoor card 302 (10.0667s); containerd=manager line 344 (11.4667s)
+    tl.fromTo("#seg02-card-mazdoor", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 10.0667);
+    tl.fromTo("#seg02-card-mazdoor-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 10.0667);
+    tl.fromTo("#seg02-mazdoor-is", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 11.4667);
+    tl.fromTo("#seg02-mazdoor-is-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 11.4667);
+    // Job cards: 677, 837, 972, 1132, 1312
+    tl.fromTo("#seg02-job1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 22.5667);
+    tl.fromTo("#seg02-job1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 22.5667);
+    tl.fromTo("#seg02-job2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 27.9);
+    tl.fromTo("#seg02-job2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 27.9);
+    tl.fromTo("#seg02-job3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 32.4);
+    tl.fromTo("#seg02-job3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 32.4);
+    tl.fromTo("#seg02-job4", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 37.7333);
+    tl.fromTo("#seg02-job4-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 37.7333);
+    tl.fromTo("#seg02-job5", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 43.7333);
+    tl.fromTo("#seg02-job5-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 43.7333);
+    // KYA 1513 (50.4333s); KAISE 1541 (51.3667s)
+    tl.fromTo("#seg02-kya", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 50.4333);
+    tl.fromTo("#seg02-kya-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 50.4333);
+    tl.fromTo("#seg02-kaise", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 51.3667);
+    tl.fromTo("#seg02-kaise-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 51.3667);
+    // Handoff strip: 1992 (66.4s), 2072 (69.0667s), 2117 (70.5667s)
+    tl.fromTo("#seg02-handoff1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 66.4);
+    tl.fromTo("#seg02-handoff1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 66.4);
+    tl.fromTo("#seg02-handoff2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 69.0667);
+    tl.fromTo("#seg02-handoff2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 69.0667);
+    tl.fromTo("#seg02-handoff3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 70.5667);
+    tl.fromTo("#seg02-handoff3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 70.5667);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg02"] = tl;
+  </script>
+</template>
