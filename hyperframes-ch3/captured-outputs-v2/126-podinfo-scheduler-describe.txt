@@ -1,0 +1,28 @@
+# kubectl describe pod podinfo-scheduler
+Name:             podinfo-scheduler
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             worker-01/
+Labels:           <none>
+Annotations:      <none>
+Status:           Pending
+IP:               
+IPs:              <none>
+Containers:
+  podinfo:
+    Image:        ghcr.io/stefanprodan/podinfo:latest
+    Port:         <none>
+    Host Port:    <none>
+    Environment:  <none>
+    Mounts:       <none>
+Conditions:
+  Type           Status
+  PodScheduled   True 
+Volumes:         <none>
+QoS Class:       BestEffort
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:          <none>
+# exit code: 0
