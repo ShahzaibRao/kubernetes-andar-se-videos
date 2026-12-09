@@ -1,0 +1,314 @@
+<template>
+  <style>
+    /* seg08 — Chapter 5 Segment 08 (144.7s = 4341 frames @30fps; voice 144.190s).
+       Captures 47-52. Word-times seg08.json (292w; tail 122-144s recovered from the 120-144s clip, both models agree). Deviations: none material — content matches the script. Buzz @63.0 on the Timeout error reveal (the predicted symptom). journalctl -n 100 (capture 49, 102 lines, 54x 'connection refused'): 2 representative grpc lines shown VERBATIM + count note naming the full capture — the lines are ~400 chars each and repeat identically. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg08" data-width="1920" data-height="1080">
+    <div id="seg08-e1" class="clip header" data-start="0.0000" data-duration="8.0000" data-track-index="1" style=""><div id="seg08-e1-in"><div class="kicker">CHAPTER 5 &bull; CLUSTER</div><div class="title">Etcd band: Timeout, refused nahi</div></div></div>
+    <div id="seg08-e2" class="clip line" data-start="0.0000" data-duration="3.5000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg08-e2-in">Ab teesra test &mdash; <b>etcd</b></div></div>
+    <div id="seg08-e3" class="clip line small" data-start="5.4400" data-duration="7.0000" data-track-index="3" style="left:80px; top:250px; width:1760px; height:34px;"><div id="seg08-e3-in">Etcd kya hai? Cluster ki <b>yaaddasht</b> &mdash; saara state yahin likha hota hai</div></div>
+    <div id="seg08-e4" class="clip line" data-start="9.2000" data-duration="5.3000" data-track-index="3" style="left:80px; top:300px; width:1500px; height:34px;"><div id="seg08-e4-in">Etcd band karte hain, <b>control-plane</b> machine par</div></div>
+    <div id="seg08-e5" class="clip line small" data-start="12.5000" data-duration="6.0000" data-track-index="3" style="left:80px; top:350px; width:1760px; height:34px;"><div id="seg08-e5-in">Predict karte hain: kubectl <b>error</b> deta hai, apiserver etcd tak nahi pahunch sakta</div></div>
+    <div id="seg08-e6" class="clip line small" data-start="14.4600" data-duration="5.2000" data-track-index="3" style="left:80px; top:400px; width:1600px; height:34px;"><div id="seg08-e6-in">Chalte Pods chalte rehte hain, lekin cluster mein <b>kuch naya nahi banta</b></div></div>
+    <div id="seg08-e7" class="clip panel" data-start="19.7000" data-duration="16.1000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:300px;"><div id="seg08-e7-in"></div></div>
+    <div id="seg08-e8" class="clip stitle" data-start="19.7000" data-duration="16.1000" data-track-index="3" style="left:110px; top:172px; width:1500px; height:34px;"><div id="seg08-e8-in">Pehle ye dekhte hain &mdash; ek flag <b>zaroori</b> hai</div></div>
+    <div id="seg08-e9" class="clip line mono" data-start="24.1400" data-duration="11.6000" data-track-index="3" style="left:110px; top:240px; width:1400px; height:34px; font-size:30px;"><div id="seg08-e9-in">--job-mode=ignore-dependencies</div></div>
+    <div id="seg08-e10" class="clip line" data-start="28.0000" data-duration="7.8000" data-track-index="3" style="left:110px; top:300px; width:1400px; height:34px;"><div id="seg08-e10-in">Is se <b>sirf etcd</b> band hota hai, apiserver nahi</div></div>
+    <div id="seg08-term11" class="clip term" data-start="36.0000" data-duration="6.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg08-l12" class="clip tline cmd" data-start="36.5000" data-duration="5.5000" data-track-index="4"><span id="seg08-l12-t0" class="tw" style="--nch:57">$ sudo systemctl stop --job-mode=ignore-dependencies etcd</span><span id="seg08-l12-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg08-e13" class="clip line small" data-start="40.3600" data-duration="8.8000" data-track-index="3" style="left:80px; top:560px; width:1760px; height:34px;"><div id="seg08-e13-in">Flag kyun zaroori hai? Seedha stop karte hain to systemd <b>apiserver ko bhi band kar deta hai</b></div></div>
+    <div id="seg08-e14" class="clip line small" data-start="49.1200" data-duration="7.8000" data-track-index="3" style="left:80px; top:610px; width:1400px; height:34px;"><div id="seg08-e14-in">Apiserver ki unit mein <b>Requires=etcd.service</b> hai</div></div>
+    <div id="seg08-e15" class="clip line small" data-start="53.1800" data-duration="6.0000" data-track-index="3" style="left:80px; top:660px; width:1760px; height:34px;"><div id="seg08-e15-in">Flag sirf etcd ko band karta hai, apiserver chalta rehta hai, tabhi <b>asli symptom</b> dikhta hai</div></div>
+    <div id="seg08-e16" class="clip line" data-start="56.9200" data-duration="5.8000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg08-e16-in">Ab kubectl chalate hain</div></div>
+    <div id="seg08-term17" class="clip term" data-start="58.0000" data-duration="12.8000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg08-l18" class="clip tline cmd" data-start="58.5000" data-duration="12.3000" data-track-index="4"><span id="seg08-l18-t0" class="tw" style="--nch:19">$ kubectl get nodes</span><span id="seg08-l18-c" class="caret">&#9612;</span></div>
+<div id="seg08-l19" class="clip tline out err" data-start="63.0000" data-duration="7.8000" data-track-index="4">Error from server (Timeout): the server was unable to return a response in the time allotted, but may still be processing the request (get nodes)</div>
+</div></div>
+    <div id="seg08-e20" class="clip pill red" data-start="63.0000" data-duration="7.8000" data-track-index="3" style="left:80px; top:560px; width:560px; height:56px; font-size:26px;"><div id="seg08-e20-in">&#10007; Error from server (Timeout)</div></div>
+    <div id="seg08-e21" class="clip line" data-start="65.0000" data-duration="5.8000" data-track-index="3" style="left:80px; top:630px; width:1200px; height:34px;"><div id="seg08-e21-in">Kubectl <b>error</b> deta hai</div></div>
+    <div id="seg08-e22" class="clip line small" data-start="70.7600" data-duration="8.0000" data-track-index="3" style="left:80px; top:680px; width:1600px; height:34px;"><div id="seg08-e22-in">Apiserver <b>zinda</b> hai, request le raha hai, lekin jawab nahi de sakta</div></div>
+    <div id="seg08-e23" class="clip line" data-start="84.7000" data-duration="7.0000" data-track-index="3" style="left:80px; top:200px; width:1600px; height:34px;"><div id="seg08-e23-in">Apiserver ke logs mein etcd se connect na hone ki lines dikhti hain</div></div>
+    <div id="seg08-term24" class="clip term" data-start="85.5000" data-duration="18.1000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:15px;">
+<div id="seg08-l25" class="clip tline cmd" data-start="86.0000" data-duration="17.6000" data-track-index="4"><span id="seg08-l25-t0" class="tw" style="--nch:53">$ sudo journalctl -u kube-apiserver -n 100 --no-pager</span><span id="seg08-l25-c" class="caret">&#9612;</span></div>
+<div id="seg08-l26" class="clip tline out err" data-start="89.5000" data-duration="14.1000" data-track-index="4">Dec 08 06:19:46 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:19:46.386165&nbsp;&nbsp; 15637 logging.go:55] [core] [Channel #247 SubChannel #249]grpc: addrConn.createTransport failed to connect to {Addr: "127.0.0.1:2379", ServerName: "127.0.0.1:2379", BalancerAttributes: {"&lt;%!p(pickfirstleaf.managedByPickfirstKeyType={})&gt;": "&lt;%!p(bool=true)&gt;" }}. Err: connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:2379: connect: connection refused"</div>
+<div id="seg08-l27" class="clip tline out err" data-start="89.5000" data-duration="14.1000" data-track-index="4">Dec 08 06:19:47 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:19:47.353750&nbsp;&nbsp; 15637 logging.go:55] [core] [Channel #21 SubChannel #23]grpc: addrConn.createTransport failed to connect to {Addr: "127.0.0.1:2379", ServerName: "127.0.0.1:2379", BalancerAttributes: {"&lt;%!p(pickfirstleaf.managedByPickfirstKeyType={})&gt;": "&lt;%!p(bool=true)&gt;" }}. Err: connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:2379: connect: connection refused"</div>
+</div></div>
+    <div id="seg08-e28" class="clip line muted small" data-start="92.0000" data-duration="8.0000" data-track-index="3" style="left:80px; top:880px; width:1600px; height:34px; font-size:20px;"><div id="seg08-e28-in">Yahi line <b>54 baar</b> repeat hoti hai &mdash; poora 100-line log capture 49 mein</div></div>
+    <div id="seg08-e29" class="clip line small" data-start="103.6400" data-duration="7.0000" data-track-index="3" style="left:80px; top:200px; width:1760px; height:34px;"><div id="seg08-e29-in">Apiserver process chal raha hai, woh request sun raha hai &mdash; lekin har request ka jawab <b>etcd se aata hai</b>, aur etcd band hai</div></div>
+    <div id="seg08-e30" class="clip line" data-start="106.8000" data-duration="5.0000" data-track-index="3" style="left:80px; top:250px; width:1500px; height:34px;"><div id="seg08-e30-in">Is liye apiserver request le to leta hai, <b>poori nahi kar sakta</b></div></div>
+    <div id="seg08-e31" class="clip panel" data-start="110.1000" data-duration="11.9000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:300px;"><div id="seg08-e31-in"></div></div>
+    <div id="seg08-e32" class="clip stitle" data-start="110.1000" data-duration="12.0000" data-track-index="3" style="left:110px; top:172px; width:1600px; height:34px;"><div id="seg08-e32-in">connection refused aur Timeout mein <b>farq</b> yaad rakhte hain</div></div>
+    <div id="seg08-e33" class="clip line small" data-start="115.4800" data-duration="4.0000" data-track-index="3" style="left:110px; top:240px; width:1400px; height:34px;"><div id="seg08-e33-in">Refused matlab <b>darwaza band</b> hai</div></div>
+    <div id="seg08-e34" class="clip line small" data-start="117.5000" data-duration="4.6000" data-track-index="3" style="left:110px; top:300px; width:1500px; height:34px;"><div id="seg08-e34-in">Timeout matlab darwaza <b>khula</b> hai lekin peeche <b>dimagh band</b> hai</div></div>
+    <div id="seg08-term35" class="clip term" data-start="122.2000" data-duration="2.7000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg08-l36" class="clip tline cmd" data-start="122.5000" data-duration="2.4000" data-track-index="4"><span id="seg08-l36-t0" class="tw" style="--nch:27">$ sudo systemctl start etcd</span><span id="seg08-l36-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg08-term37" class="clip term" data-start="124.9000" data-duration="19.2900" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg08-l38" class="clip tline cmd" data-start="125.5000" data-duration="18.6900" data-track-index="4"><span id="seg08-l38-t0" class="tw" style="--nch:43">$ bash --login -c "etcdctl endpoint health"</span><span id="seg08-l38-c" class="caret">&#9612;</span></div>
+<div id="seg08-l39" class="clip tline out hl" data-start="129.5000" data-duration="14.6900" data-track-index="4">https://127.0.0.1:2379 is healthy: successfully committed proposal: took = 14.682439ms</div>
+<div id="seg08-l40" class="clip tline cmd" data-start="131.0000" data-duration="13.1900" data-track-index="4"><span id="seg08-l40-t0" class="tw" style="--nch:19">$ kubectl get nodes</span><span id="seg08-l40-c" class="caret">&#9612;</span></div>
+<div id="seg08-l41" class="clip tline out" data-start="134.5000" data-duration="9.6900" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; STATUS&nbsp;&nbsp; ROLES&nbsp;&nbsp;&nbsp;&nbsp;AGE&nbsp;&nbsp; VERSION</div>
+<div id="seg08-l42" class="clip tline out" data-start="134.5000" data-duration="9.6900" data-track-index="4">ip-172-31-34-27&nbsp;&nbsp;&nbsp;&nbsp;Ready&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp; 13h&nbsp;&nbsp; v1.34.0</div>
+<div id="seg08-l43" class="clip tline out hl" data-start="134.5000" data-duration="9.6900" data-track-index="4">ip-172-31-39-226&nbsp;&nbsp; Ready&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp; 13h&nbsp;&nbsp; v1.34.0</div>
+</div></div>
+    <div id="seg08-e44" class="clip pill green" data-start="134.5000" data-duration="6.0000" data-track-index="3" style="left:80px; top:700px; width:680px; height:56px; font-size:24px;"><div id="seg08-e44-in">&#9679; etcd healthy &mdash; kubectl dobara chal raha hai</div></div>
+    <div id="seg08-e45" class="clip line green" data-start="139.1200" data-duration="5.0700" data-track-index="3" style="left:80px; top:770px; width:1600px; height:34px;"><div id="seg08-e45-in">Etcdctl endpoint health <b>healthy</b> batata hai &mdash; aur kubectl dobara chal raha hai</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg08-e1", "#seg08-e1-in", 0.0000);
+    fadeIn("#seg08-e2", "#seg08-e2-in", 0.0000);
+    fadeIn("#seg08-e3", "#seg08-e3-in", 5.4400);
+    fadeIn("#seg08-e4", "#seg08-e4-in", 9.2000);
+    fadeIn("#seg08-e5", "#seg08-e5-in", 12.5000);
+    fadeIn("#seg08-e6", "#seg08-e6-in", 14.4600);
+    fadeIn("#seg08-e7", "#seg08-e7-in", 19.7000);
+    fadeIn("#seg08-e8", "#seg08-e8-in", 19.7000);
+    fadeIn("#seg08-e9", "#seg08-e9-in", 24.1400);
+    fadeIn("#seg08-e10", "#seg08-e10-in", 28.0000);
+    fadeIn("#seg08-term11", null, 36.0000);
+    tl.fromTo("#seg08-l12-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8500, ease: "steps(57)" }, 36.5000);
+    tl.to("#seg08-l12-c", { opacity: 0, duration: 0.01 }, 39.3500);
+    lineFade("#seg08-l12", 36.5000);
+    fadeIn("#seg08-e13", "#seg08-e13-in", 40.3600);
+    fadeIn("#seg08-e14", "#seg08-e14-in", 49.1200);
+    fadeIn("#seg08-e15", "#seg08-e15-in", 53.1800);
+    fadeIn("#seg08-e16", "#seg08-e16-in", 56.9200);
+    fadeIn("#seg08-term17", null, 58.0000);
+    tl.fromTo("#seg08-l18-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2667, ease: "steps(19)" }, 58.5000);
+    tl.to("#seg08-l18-c", { opacity: 0, duration: 0.01 }, 59.7667);
+    lineFade("#seg08-l18", 58.5000);
+    lineFade("#seg08-l19", 63.0000);
+    fadeIn("#seg08-e20", "#seg08-e20-in", 63.0000);
+    fadeIn("#seg08-e21", "#seg08-e21-in", 65.0000);
+    fadeIn("#seg08-e22", "#seg08-e22-in", 70.7600);
+    fadeIn("#seg08-e23", "#seg08-e23-in", 84.7000);
+    fadeIn("#seg08-term24", null, 85.5000);
+    tl.fromTo("#seg08-l25-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.6500, ease: "steps(53)" }, 86.0000);
+    tl.to("#seg08-l25-c", { opacity: 0, duration: 0.01 }, 88.6500);
+    lineFade("#seg08-l25", 86.0000);
+    lineFade("#seg08-l26", 89.5000);
+    lineFade("#seg08-l27", 89.5000);
+    fadeIn("#seg08-e28", "#seg08-e28-in", 92.0000);
+    fadeIn("#seg08-e29", "#seg08-e29-in", 103.6400);
+    fadeIn("#seg08-e30", "#seg08-e30-in", 106.8000);
+    fadeIn("#seg08-e31", "#seg08-e31-in", 110.1000);
+    fadeIn("#seg08-e32", "#seg08-e32-in", 110.1000);
+    fadeIn("#seg08-e33", "#seg08-e33-in", 115.4800);
+    fadeIn("#seg08-e34", "#seg08-e34-in", 117.5000);
+    fadeIn("#seg08-term35", null, 122.2000);
+    tl.fromTo("#seg08-l36-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.8000, ease: "steps(27)" }, 122.5000);
+    tl.to("#seg08-l36-c", { opacity: 0, duration: 0.01 }, 124.3000);
+    lineFade("#seg08-l36", 122.5000);
+    fadeIn("#seg08-term37", null, 124.9000);
+    tl.fromTo("#seg08-l38-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.1500, ease: "steps(43)" }, 125.5000);
+    tl.to("#seg08-l38-c", { opacity: 0, duration: 0.01 }, 127.6500);
+    lineFade("#seg08-l38", 125.5000);
+    lineFade("#seg08-l39", 129.5000);
+    tl.fromTo("#seg08-l40-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2667, ease: "steps(19)" }, 131.0000);
+    tl.to("#seg08-l40-c", { opacity: 0, duration: 0.01 }, 132.2667);
+    lineFade("#seg08-l40", 131.0000);
+    lineFade("#seg08-l41", 134.5000);
+    lineFade("#seg08-l42", 134.5000);
+    lineFade("#seg08-l43", 134.5000);
+    fadeIn("#seg08-e44", "#seg08-e44-in", 134.5000);
+    fadeIn("#seg08-e45", "#seg08-e45-in", 139.1200);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg08"] = tl;
+  </script>
+</template>
