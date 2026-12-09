@@ -1,0 +1,7 @@
+# curl -k https://127.0.0.1:2379/health; echo "curl -k exit: $?"
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0 curl -k exit: 55
+ 0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (55) OpenSSL SSL_write: Connection reset by peer, errno 104
+# exit code: 0
