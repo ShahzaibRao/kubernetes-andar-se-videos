@@ -1,0 +1,121 @@
+{
+ "segment": 6,
+ "rule": "Rule 5: silence inserted at typing starts; narration resumes after typing",
+ "rate_cps": 15.0,
+ "total_inserted_s": 35.0,
+ "new_duration_s": 168.376,
+ "gaps": [
+  {
+   "at_orig_s": 7.88,
+   "at_new_s": 7.88,
+   "silence_s": 2.8667,
+   "nch": 43,
+   "label": "apt-jq",
+   "text": "$ sudo apt update && sudo apt install -y jq"
+  },
+  {
+   "at_orig_s": 18.32,
+   "at_new_s": 21.1867,
+   "silence_s": 1.4667,
+   "nch": 22,
+   "label": "kube-version",
+   "text": "$ KUBE_VERSION=v1.34.0"
+  },
+  {
+   "at_orig_s": 21.38,
+   "at_new_s": 25.7133,
+   "silence_s": 0.4,
+   "nch": 6,
+   "label": "cd-home",
+   "text": "$ cd ~"
+  },
+  {
+   "at_orig_s": 23.72,
+   "at_new_s": 28.4533,
+   "silence_s": 5.2,
+   "nch": 78,
+   "label": "curl-apiserver",
+   "text": "$ curl -fsSLO https://dl.k8s.io/${KUBE_VERSION}/bin/linux/amd64/kube-apiserver"
+  },
+  {
+   "at_orig_s": 28.8,
+   "at_new_s": 38.7333,
+   "silence_s": 3.4,
+   "nch": 51,
+   "label": "install-apiserver",
+   "text": "$ sudo install -m 755 kube-apiserver /usr/local/bin"
+  },
+  {
+   "at_orig_s": 74.36,
+   "at_new_s": 87.6933,
+   "silence_s": 4.8667,
+   "nch": 73,
+   "label": "tee-unit",
+   "text": "$ sudo tee /etc/systemd/system/kube-apiserver.service > /dev/null <<'EOF'"
+  },
+  {
+   "at_orig_s": 82.63,
+   "at_new_s": 100.83,
+   "silence_s": 2.3333,
+   "nch": 35,
+   "label": "mkdir-pki",
+   "text": "$ sudo mkdir -p /etc/kubernetes/pki"
+  },
+  {
+   "at_orig_s": 87.83,
+   "at_new_s": 108.3633,
+   "silence_s": 1.6,
+   "nch": 24,
+   "label": "cd-pki",
+   "text": "$ cd /etc/kubernetes/pki"
+  },
+  {
+   "at_orig_s": 89.81,
+   "at_new_s": 111.9433,
+   "silence_s": 2.5333,
+   "nch": 38,
+   "label": "genrsa-sa",
+   "text": "$ sudo openssl genrsa -out sa.key 2048"
+  },
+  {
+   "at_orig_s": 94.83,
+   "at_new_s": 119.4967,
+   "silence_s": 3.2667,
+   "nch": 49,
+   "label": "rsa-pubout",
+   "text": "$ sudo openssl rsa -in sa.key -pubout -out sa.pub"
+  },
+  {
+   "at_orig_s": 99.43,
+   "at_new_s": 127.3633,
+   "silence_s": 0.2667,
+   "nch": 4,
+   "label": "cd-home2",
+   "text": "$ cd"
+  },
+  {
+   "at_orig_s": 101.15,
+   "at_new_s": 129.35,
+   "silence_s": 1.8667,
+   "nch": 28,
+   "label": "ls-pki",
+   "text": "$ ls -l /etc/kubernetes/pki/"
+  },
+  {
+   "at_orig_s": 123.56,
+   "at_new_s": 153.6267,
+   "silence_s": 2.0,
+   "nch": 30,
+   "label": "daemon-reload",
+   "text": "$ sudo systemctl daemon-reload"
+  },
+  {
+   "at_orig_s": 127.78,
+   "at_new_s": 159.8467,
+   "silence_s": 2.9333,
+   "nch": 44,
+   "label": "enable-apiserver",
+   "text": "$ sudo systemctl enable --now kube-apiserver"
+  }
+ ]
+}
