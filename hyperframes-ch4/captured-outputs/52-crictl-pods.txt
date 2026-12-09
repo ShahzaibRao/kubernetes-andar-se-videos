@@ -1,0 +1,4 @@
+# sudo crictl pods
+POD ID              CREATED             STATE               NAME                      NAMESPACE           ATTEMPT             RUNTIME
+f09838d771ea0       30 seconds ago      Ready               podinfo-ip-172-31-34-27   default             0                   (default)
+# exit code: 0
