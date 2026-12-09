@@ -1,0 +1,381 @@
+<template>
+  <style>
+    /* Scene 14 — kubeletctl + crictl + wrap-up (164.8333s).
+       Port of Remotion Scene14Tools (Chapter02Part2.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e, red #ef4444.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Terminal cmd lines type 2 frames/char (N/15 s, steps(N) ease);
+       other lines fade in over 8 frames (0.267s). Caret hidden after typing.
+       Terminal lines are verbatim from captured-outputs/48-54.
+       Correction vs Remotion (see report): the "sudo crictl pods" output
+       row keeps its trailing "(default)" RUNTIME column from capture 52,
+       which Remotion dropped. The no-sudo fatal (capture 54) is full and
+       verbatim — never truncated.
+       Checklist shows ONLY what Rao spoke (shortened recording): kubelet
+       install, service active, teenon files, healthz ok, static Pod +
+       curl 9898. He said "crictl 1.34" (no .0); terminal keeps v1.34.0. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card.red {
+      border-color: #ef4444;
+    }
+    .codechip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      padding: 10px 18px;
+      white-space: nowrap;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+    .term-head .tt {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body {
+      padding: 22px 28px;
+      min-height: 60px;
+    }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd {
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .tline.out {
+      color: #86efac;
+      font-weight: 500;
+    }
+    .tline.err {
+      color: #fca5a5;
+      font-weight: 500;
+    }
+    .tline.cmd .tt {
+      display: inline-block;
+      max-width: calc(var(--hf-type-progress, 1) * 100%);
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+    .tline.cmd .caret {
+      color: #a5b4fc;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+  </style>
+  <div id="root" data-composition-id="seg14" data-width="1920" data-height="1080">
+    <div id="seg14-head" class="clip head" data-start="0" data-duration="164.8333" data-track-index="1">
+      <div id="seg14-head-in">
+        <div class="kicker">CHAPTER 2 · LESSON 04</div>
+        <div class="title">Do naye tools, phir agla chapter</div>
+      </div>
+    </div>
+
+    <!-- Intro + versions (Timed 30-2916) -->
+    <div id="seg14-intro" class="clip" data-start="1" data-duration="96.2" data-track-index="2" style="position: absolute; left: 96px; top: 290px;">
+      <span style="color: #e5e5f0; font-size: 32px; font-weight: 800;">Aakhri tools — kubeletctl aur crictl</span>
+    </div>
+    <div id="seg14-versions" class="clip" data-start="3.8" data-duration="93.4" data-track-index="2" style="position: absolute; left: 96px; top: 350px; display: flex; gap: 16px;">
+      <div id="seg14-ver-crictl" class="clip" data-start="3.8" data-duration="93.4" data-track-index="3">
+        <div id="seg14-ver-crictl-in"><span class="codechip">crictl v1.34.0</span></div>
+      </div>
+      <div id="seg14-ver-kubeletctl" class="clip" data-start="7.333" data-duration="89.867" data-track-index="3">
+        <div id="seg14-ver-kubeletctl-in"><span class="codechip">kubeletctl v1.13</span></div>
+      </div>
+    </div>
+
+    <!-- T1: kubeletctl install + version + pods (Timed 312-1704) -->
+    <div id="seg14-t1" class="clip term" data-start="10.4" data-duration="46.4" data-track-index="4" style="position: absolute; left: 96px; right: 96px; top: 430px;">
+      <div class="term-head">
+        <div class="dot" style="background: #ef4444;"></div>
+        <div class="dot" style="background: #f59e0b;"></div>
+        <div class="dot" style="background: #22c55e;"></div>
+        <div class="tt">rao@ubuntu: ~</div>
+      </div>
+      <div class="term-body" style="font-size: 16px;">
+        <div id="seg14-t1-l1" class="clip tline cmd" data-start="13" data-duration="43.8" data-track-index="5"><span class="tt">$ curl -fsSLO https://github.com/cyberark/kubeletctl/releases/download/v1.13/kubeletctl_linux_amd64</span><span id="seg14-t1-l1-caret" class="caret">▌</span></div>
+        <div id="seg14-t1-l2" class="clip tline cmd" data-start="13.9" data-duration="42.9" data-track-index="5"><span class="tt">$ sudo install -m 755 kubeletctl_linux_amd64 /usr/local/bin/kubeletctl</span><span id="seg14-t1-l2-caret" class="caret">▌</span></div>
+        <div id="seg14-t1-l3" class="clip tline cmd" data-start="16.5" data-duration="40.3" data-track-index="5"><span class="tt">$ kubeletctl version</span><span id="seg14-t1-l3-caret" class="caret">▌</span></div>
+        <div id="seg14-t1-l4" class="clip tline out" data-start="18" data-duration="38.8" data-track-index="5"> _           _           _                         _</div>
+        <div id="seg14-t1-l5" class="clip tline out" data-start="18.5" data-duration="38.3" data-track-index="5">| |         | |         | |         _          _  | |</div>
+        <div id="seg14-t1-l6" class="clip tline out" data-start="19" data-duration="37.8" data-track-index="5">| |  _ _   _| |__  _____| | _____ _| |_ ____ _| |_| |</div>
+        <div id="seg14-t1-l7" class="clip tline out" data-start="19.5" data-duration="37.3" data-track-index="5">| |_/ ) | | |  _ \| ___ | || ___ (_   _) ___|_   _) |</div>
+        <div id="seg14-t1-l8" class="clip tline out" data-start="20" data-duration="36.8" data-track-index="5">|  _ (| |_| | |_) ) ____| || ____| | |( (___  | |_| |</div>
+        <div id="seg14-t1-l9" class="clip tline out" data-start="20.5" data-duration="36.3" data-track-index="5">|_| \_)____/|____/|_____)\_)_____)  \__)____)  \__)</div>
+        <div id="seg14-t1-l10" class="clip tline out" data-start="21.333" data-duration="35.467" data-track-index="5">Author: Eviatar Gerzi</div>
+        <div id="seg14-t1-l11" class="clip tline out" data-start="22" data-duration="34.8" data-track-index="5">Version: 1.13</div>
+        <div id="seg14-t1-l12" class="clip tline out" data-start="22.667" data-duration="34.133" data-track-index="5">GitHub: https://github.com/cyberark/kubesploit</div>
+        <div id="seg14-t1-l13" class="clip tline cmd" data-start="23.333" data-duration="33.467" data-track-index="5"><span class="tt">$ kubeletctl pods -s localhost -i</span><span id="seg14-t1-l13-caret" class="caret">▌</span></div>
+        <div id="seg14-t1-l14" class="clip tline out" data-start="25.333" data-duration="31.467" data-track-index="5">│ 1 │ podinfo-ip-172-31-39-226 │ default   │ podinfo    │</div>
+      </div>
+    </div>
+
+    <!-- Trap card (Timed 720-1704) -->
+    <div id="seg14-trap" class="clip card red" data-start="24" data-duration="32.8" data-track-index="6" style="position: absolute; left: 96px; right: 96px; top: 880px;">
+      <div style="color: #e5e5f0; font-size: 28px; font-weight: 800;">Trap — --server ko bare host ya IP do, poora URL nahi</div>
+      <div class="mono" style="font-size: 20px; color: #fca5a5; margin-top: 8px;">kubeletctl pods --server https://localhost:10250 --ignoreconfig → panic, nil response</div>
+      <div style="color: #8b98a5; font-size: 22px; font-weight: 600; margin-top: 8px;">--server sirf host ya IP leta hai, URL nahi — port default 10250 hai, is liye likhne ki zaroorat nahi</div>
+    </div>
+
+    <!-- T2: crictl install (Timed 1704-2556) -->
+    <div id="seg14-t2" class="clip term" data-start="56.8" data-duration="28.4" data-track-index="4" style="position: absolute; left: 96px; right: 96px; top: 430px;">
+      <div class="term-head">
+        <div class="dot" style="background: #ef4444;"></div>
+        <div class="dot" style="background: #f59e0b;"></div>
+        <div class="dot" style="background: #22c55e;"></div>
+        <div class="tt">rao@ubuntu: ~</div>
+      </div>
+      <div class="term-body" style="font-size: 19px;">
+        <div id="seg14-t2-l1" class="clip tline cmd" data-start="59.6" data-duration="25.6" data-track-index="5"><span class="tt">$ curl -fsSLO https://github.com/kubernetes-sigs/cri-tools/releases/download/v1.34.0/crictl-v1.34.0-linux-amd64.tar.gz</span><span id="seg14-t2-l1-caret" class="caret">▌</span></div>
+        <div id="seg14-t2-l2" class="clip tline cmd" data-start="61" data-duration="24.2" data-track-index="5"><span class="tt">$ sudo tar xzvof crictl-v1.34.0-linux-amd64.tar.gz -C /usr/local/bin</span><span id="seg14-t2-l2-caret" class="caret">▌</span></div>
+        <div id="seg14-t2-l3" class="clip tline out" data-start="62.333" data-duration="22.867" data-track-index="5">crictl</div>
+        <div id="seg14-t2-l4" class="clip tline cmd" data-start="63.1" data-duration="22.1" data-track-index="5"><span class="tt">$ crictl --version</span><span id="seg14-t2-l4-caret" class="caret">▌</span></div>
+        <div id="seg14-t2-l5" class="clip tline out" data-start="64.333" data-duration="20.867" data-track-index="5">crictl version v1.34.0</div>
+      </div>
+    </div>
+
+    <!-- crictl.yaml card (Timed 2025-2916) -->
+    <div id="seg14-yaml" class="clip card blue" data-start="67.5" data-duration="29.7" data-track-index="6" style="position: absolute; left: 96px; top: 680px; width: 830px;">
+      <div style="color: #e5e5f0; font-size: 28px; font-weight: 800;">/etc/crictl.yaml</div>
+      <div style="color: #8b98a5; font-size: 22px; font-weight: 600; margin-top: 6px;">crictl ko batana padta hai ke containerd ka socket kahan hai</div>
+      <div class="mono" style="font-size: 19px; color: #e5e5f0; margin-top: 10px; line-height: 1.6;">
+        <div id="seg14-yaml-l1" class="clip" data-start="76.8" data-duration="20.4" data-track-index="7"><div id="seg14-yaml-l1-in">runtime-endpoint: unix:///var/run/containerd/containerd.sock</div></div>
+        <div id="seg14-yaml-l2" class="clip" data-start="81.5" data-duration="15.7" data-track-index="7"><div id="seg14-yaml-l2-in">image-endpoint: unix:///var/run/containerd/containerd.sock</div></div>
+      </div>
+      <div class="mono" style="font-size: 18px; color: #a5b4fc; margin-top: 12px;">$ sudoedit /etc/crictl.yaml</div>
+    </div>
+
+    <!-- T3: crictl pods/ps (Timed 2556-2916) -->
+    <div id="seg14-t3" class="clip term" data-start="85.2" data-duration="12" data-track-index="7" style="position: absolute; right: 96px; top: 560px; width: 830px;">
+      <div class="term-head">
+        <div class="dot" style="background: #ef4444;"></div>
+        <div class="dot" style="background: #f59e0b;"></div>
+        <div class="dot" style="background: #22c55e;"></div>
+        <div class="tt">rao@ubuntu: ~</div>
+      </div>
+      <div class="term-body" style="font-size: 15px;">
+        <div id="seg14-t3-l1" class="clip tline cmd" data-start="85.2" data-duration="12" data-track-index="8"><span class="tt">$ sudo crictl pods</span><span id="seg14-t3-l1-caret" class="caret">▌</span></div>
+        <div id="seg14-t3-l2" class="clip tline out" data-start="87.333" data-duration="9.867" data-track-index="8">829c47109b2ef       16 seconds ago      Ready               podinfo-ip-172-31-39-226   default             0                   (default)</div>
+        <div id="seg14-t3-l3" class="clip tline cmd" data-start="88.667" data-duration="8.533" data-track-index="8"><span class="tt">$ sudo crictl ps</span><span id="seg14-t3-l3-caret" class="caret">▌</span></div>
+        <div id="seg14-t3-l4" class="clip tline out" data-start="90.667" data-duration="6.533" data-track-index="8">0328b83cde39f       5f720d7e5e29c       14 seconds ago      Running             podinfo             0                   829c47109b2ef       podinfo-ip-172-31-39-226   default</div>
+      </div>
+    </div>
+
+    <!-- Sudo note (Timed 2733-2916) -->
+    <div id="seg14-note" class="clip card red" data-start="91.1" data-duration="6.1" data-track-index="6" style="position: absolute; left: 96px; right: 96px; top: 920px;">
+      <div style="color: #e5e5f0; font-size: 28px; font-weight: 800;">Note karo — crictl ko sudo chahiye, containerd ka socket root-only hai</div>
+    </div>
+
+    <!-- No-sudo error (Timed 2916-3411) — full real fatal, verbatim -->
+    <div id="seg14-err" class="clip term" data-start="97.2" data-duration="16.5" data-track-index="4" style="position: absolute; left: 96px; right: 96px; top: 300px;">
+      <div class="term-head">
+        <div class="dot" style="background: #ef4444;"></div>
+        <div class="dot" style="background: #f59e0b;"></div>
+        <div class="dot" style="background: #22c55e;"></div>
+        <div class="tt">rao@ubuntu: ~</div>
+      </div>
+      <div class="term-body" style="font-size: 17px;">
+        <div id="seg14-err-l1" class="clip tline cmd" data-start="97.2" data-duration="16.5" data-track-index="5"><span class="tt">$ crictl pods</span><span id="seg14-err-l1-caret" class="caret">▌</span></div>
+        <div id="seg14-err-l2" class="clip tline err" data-start="98.667" data-duration="15.033" data-track-index="5">time="2026-12-05T03:17:32Z" level=fatal msg="validate service connection: validate CRI v1 runtime API for endpoint \"unix:///var/run/containerd/containerd.sock\": rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/containerd.sock: connect: permission denied\""</div>
+      </div>
+    </div>
+
+    <!-- CRI link (Timed 3075-3411) -->
+    <div id="seg14-link" class="clip" data-start="102.5" data-duration="11.2" data-track-index="6" style="position: absolute; left: 96px; right: 96px; top: 500px; display: flex; gap: 16px; align-items: center;">
+      <span style="color: #e5e5f0; font-size: 28px; font-weight: 700;">crictl containerd se usi CRI interface ke zariye baat karta hai jis se kubelet baat karta hai</span>
+      <span class="codechip">k8s.io namespace</span>
+    </div>
+
+    <!-- Lesson 04 checklist — only what Rao SPOKE (Timed 3411-4134) -->
+    <div id="seg14-check" class="clip" data-start="113.7" data-duration="24.1" data-track-index="7" style="position: absolute; left: 96px; right: 96px; top: 300px;">
+      <div style="color: #7c8cff; font-size: 26px; font-weight: 800; letter-spacing: 3px;">LESSON 04 KA CHECK</div>
+      <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div id="seg14-check-1" class="clip" data-start="117.3" data-duration="20.5" data-track-index="8"><div id="seg14-check-1-in" style="color: #e5e5f0; font-size: 30px; font-weight: 700;">✓ kubelet 1.34.0 install</div></div>
+        <div id="seg14-check-2" class="clip" data-start="118.3" data-duration="19.5" data-track-index="8"><div id="seg14-check-2-in" style="color: #e5e5f0; font-size: 30px; font-weight: 700;">✓ service active</div></div>
+        <div id="seg14-check-3" class="clip" data-start="119.2" data-duration="18.6" data-track-index="8"><div id="seg14-check-3-in" style="color: #e5e5f0; font-size: 30px; font-weight: 700;">✓ teenon files jagah par — 99-cri.conf, 70-authnz.conf, 50-static-pods.conf</div></div>
+        <div id="seg14-check-4" class="clip" data-start="127.8" data-duration="10" data-track-index="8"><div id="seg14-check-4-in" style="color: #e5e5f0; font-size: 30px; font-weight: 700;">✓ curl -k https://localhost:10250/healthz se ok aa raha hai</div></div>
+        <div id="seg14-check-5" class="clip" data-start="132.4" data-duration="5.4" data-track-index="8"><div id="seg14-check-5-in" style="color: #e5e5f0; font-size: 30px; font-weight: 700;">✓ static Pod podinfo chal raha hai, curl http://localhost:9898 jawab de raha hai</div></div>
+      </div>
+    </div>
+
+    <!-- Dependency card (Timed 4134-4945) -->
+    <div id="seg14-dep" class="clip card" data-start="137.8" data-duration="27.033" data-track-index="7" style="position: absolute; left: 96px; right: 96px; top: 650px;">
+      <div style="color: #e5e5f0; font-size: 28px; font-weight: 800;">Dependency yaad rakho — containerd ke baghair kubelet kuch nahi kar sakta</div>
+      <div style="color: #8b98a5; font-size: 24px; font-weight: 600; margin-top: 8px;">API server ke baghair kubelet static Pod to chala sakta hai, lekin cluster ka hissa nahi ban sakta — yehi agle module ki taraf ishara hai</div>
+    </div>
+
+    <!-- Chapter 3 teaser (Timed 4527-4945) -->
+    <div id="seg14-teaser" class="clip" data-start="150.9" data-duration="13.933" data-track-index="8" style="position: absolute; left: 96px; right: 96px; top: 830px; display: flex; gap: 14px; align-items: center;">
+      <span style="color: #7c8cff; font-size: 28px; font-weight: 800;">AGLA CHAPTER 3 — MODULE 3, CONTROL PLANE:</span>
+      <span class="codechip">etcd</span>
+      <span class="codechip">kube-apiserver</span>
+      <span class="codechip">kube-scheduler</span>
+      <span class="codechip">kube-controller-manager</span>
+    </div>
+
+    <!-- Closing note strip (NoteStripFlat at 4773) -->
+    <div id="seg14-note-strip" class="clip note" data-start="159.1" data-duration="5.733" data-track-index="9">
+      <div id="seg14-note-strip-in">Chapter 2 perform karke batao. Sab theek ho to Chapter 3 mile ga. Milte hain agle video mein. Allah Hafiz.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    const LINE_FADE = 0.267; // 8 frames @30fps (TerminalFlat line fade)
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg14-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg14-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Version chips: crictl 114, kubeletctl 220 (frames)
+    tl.fromTo("#seg14-ver-crictl", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 3.8);
+    tl.fromTo("#seg14-ver-crictl-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 3.8);
+    tl.fromTo("#seg14-ver-kubeletctl", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 7.333);
+    tl.fromTo("#seg14-ver-kubeletctl-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 7.333);
+    // --- T1 terminal lines ---
+    // cmd lines: fade 0.267s + type (N/15 s, steps(N)) + caret off at typing end
+    tl.fromTo("#seg14-t1-l1", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 13);
+    tl.fromTo("#seg14-t1-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 6.6, ease: "steps(99)" }, 13);
+    tl.fromTo("#seg14-t1-l1-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 19.6);
+    tl.fromTo("#seg14-t1-l2", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 13.9);
+    tl.fromTo("#seg14-t1-l2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.667, ease: "steps(70)" }, 13.9);
+    tl.fromTo("#seg14-t1-l2-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 18.567);
+    tl.fromTo("#seg14-t1-l3", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 16.5);
+    tl.fromTo("#seg14-t1-l3", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.333, ease: "steps(20)" }, 16.5);
+    tl.fromTo("#seg14-t1-l3-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 17.833);
+    // banner + author/version lines fade in (frames 540-680)
+    tl.fromTo("#seg14-t1-l4", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 18);
+    tl.fromTo("#seg14-t1-l5", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 18.5);
+    tl.fromTo("#seg14-t1-l6", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 19);
+    tl.fromTo("#seg14-t1-l7", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 19.5);
+    tl.fromTo("#seg14-t1-l8", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 20);
+    tl.fromTo("#seg14-t1-l9", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 20.5);
+    tl.fromTo("#seg14-t1-l10", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 21.333);
+    tl.fromTo("#seg14-t1-l11", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 22);
+    tl.fromTo("#seg14-t1-l12", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 22.667);
+    tl.fromTo("#seg14-t1-l13", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 23.333);
+    tl.fromTo("#seg14-t1-l13", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.2, ease: "steps(33)" }, 23.333);
+    tl.fromTo("#seg14-t1-l13-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 25.533);
+    tl.fromTo("#seg14-t1-l14", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 25.333);
+    // --- T2 terminal lines ---
+    tl.fromTo("#seg14-t2-l1", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 59.6);
+    tl.fromTo("#seg14-t2-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 7.867, ease: "steps(118)" }, 59.6);
+    tl.fromTo("#seg14-t2-l1-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 67.467);
+    tl.fromTo("#seg14-t2-l2", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 61);
+    tl.fromTo("#seg14-t2-l2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.533, ease: "steps(68)" }, 61);
+    tl.fromTo("#seg14-t2-l2-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 65.533);
+    tl.fromTo("#seg14-t2-l3", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 62.333);
+    tl.fromTo("#seg14-t2-l4", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 63.1);
+    tl.fromTo("#seg14-t2-l4", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2, ease: "steps(18)" }, 63.1);
+    tl.fromTo("#seg14-t2-l4-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 64.3);
+    tl.fromTo("#seg14-t2-l5", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 64.333);
+    // crictl.yaml lines: 2304, 2445 (frames)
+    tl.fromTo("#seg14-yaml-l1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 76.8);
+    tl.fromTo("#seg14-yaml-l1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 76.8);
+    tl.fromTo("#seg14-yaml-l2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 81.5);
+    tl.fromTo("#seg14-yaml-l2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 81.5);
+    // --- T3 terminal lines ---
+    tl.fromTo("#seg14-t3-l1", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 85.2);
+    tl.fromTo("#seg14-t3-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2, ease: "steps(18)" }, 85.2);
+    tl.fromTo("#seg14-t3-l1-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 86.4);
+    tl.fromTo("#seg14-t3-l2", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 87.333);
+    tl.fromTo("#seg14-t3-l3", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 88.667);
+    tl.fromTo("#seg14-t3-l3", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.067, ease: "steps(16)" }, 88.667);
+    tl.fromTo("#seg14-t3-l3-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 89.733);
+    tl.fromTo("#seg14-t3-l4", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 90.667);
+    // --- No-sudo error terminal ---
+    tl.fromTo("#seg14-err-l1", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 97.2);
+    tl.fromTo("#seg14-err-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 0.867, ease: "steps(13)" }, 97.2);
+    tl.fromTo("#seg14-err-l1-caret", { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none" }, 98.067);
+    tl.fromTo("#seg14-err-l2", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: EASE }, 98.667);
+    // Checklist items: 3519, 3549, 3576, 3834, 3972 (frames)
+    tl.fromTo("#seg14-check-1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 117.3);
+    tl.fromTo("#seg14-check-1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 117.3);
+    tl.fromTo("#seg14-check-2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 118.3);
+    tl.fromTo("#seg14-check-2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 118.3);
+    tl.fromTo("#seg14-check-3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 119.2);
+    tl.fromTo("#seg14-check-3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 119.2);
+    tl.fromTo("#seg14-check-4", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 127.8);
+    tl.fromTo("#seg14-check-4-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 127.8);
+    tl.fromTo("#seg14-check-5", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 132.4);
+    tl.fromTo("#seg14-check-5-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 132.4);
+    // Closing note strip at frame 4773 (159.1s), fade 0.4s
+    tl.fromTo("#seg14-note-strip", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 159.1);
+    tl.fromTo("#seg14-note-strip-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 159.1);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg14"] = tl;
+  </script>
+</template>
