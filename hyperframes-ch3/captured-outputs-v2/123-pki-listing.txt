@@ -1,0 +1,51 @@
+# ls -l /etc/etcd/pki/
+echo ---
+ls -l /etc/kubernetes/pki/
+echo ---
+ls -l /usr/local/bin/ | grep -E "etcd|kube|auger"
+echo ---
+ls -l /etc/systemd/system/ | grep -E "etcd|kube"
+total 36
+-rw-r--r-- 1 etcd etcd 1793 Dec  6 10:27 ca.crt
+-rw------- 1 etcd etcd 3272 Dec  6 10:27 ca.key
+-rw-r--r-- 1 root root 1326 Dec  6 10:27 client.crt
+-rw-r--r-- 1 root root  887 Dec  6 10:27 client.csr
+-rw-r--r-- 1 root root 1704 Dec  6 10:27 client.key
+-rw-r--r-- 1 etcd etcd  319 Dec  6 10:27 server.cnf
+-rw-r--r-- 1 etcd etcd 1521 Dec  6 10:27 server.crt
+-rw-r--r-- 1 etcd etcd 1005 Dec  6 10:27 server.csr
+-rw------- 1 etcd etcd 1700 Dec  6 10:27 server.key
+---
+total 68
+-rw-r--r-- 1 root root 1021 Dec  6 10:30 admin.crt
+-rw-r--r-- 1 root root  920 Dec  6 10:30 admin.csr
+-rw-r--r-- 1 root root 1704 Dec  6 10:30 admin.key
+-rw-r--r-- 1 root root  466 Dec  6 10:30 apiserver.cnf
+-rw-r--r-- 1 root root 1330 Dec  6 10:30 apiserver.crt
+-rw-r--r-- 1 root root 1155 Dec  6 10:30 apiserver.csr
+-rw------- 1 root root 1704 Dec  6 10:30 apiserver.key
+-rw-r--r-- 1 root root 1115 Dec  6 10:30 ca.crt
+-rw------- 1 root root 1704 Dec  6 10:30 ca.key
+-rw-r--r-- 1 root root 1021 Dec  6 10:34 controller-manager.crt
+-rw-r--r-- 1 root root  920 Dec  6 10:34 controller-manager.csr
+-rw------- 1 root root 1704 Dec  6 10:34 controller-manager.key
+-rw------- 1 root root 1704 Dec  6 10:28 sa.key
+-rw-r--r-- 1 root root  451 Dec  6 10:28 sa.pub
+-rw-r--r-- 1 root root 1009 Dec  6 10:32 scheduler.crt
+-rw-r--r-- 1 root root  907 Dec  6 10:32 scheduler.csr
+-rw------- 1 root root 1704 Dec  6 10:32 scheduler.key
+---
+-rwxr-xr-x 1 root root 30548152 Dec  6 10:31 auger
+-rwxr-xr-x 1 root root 25268376 Dec  6 10:26 etcd
+-rwxr-xr-x 1 root root 16466072 Dec  6 10:26 etcdctl
+-rwxr-xr-x 1 root root 16470168 Dec  6 10:26 etcdutl
+-rwxr-xr-x 1 root root 84046008 Dec  6 10:28 kube-apiserver
+-rwxr-xr-x 1 root root 71000248 Dec  6 10:33 kube-controller-manager
+-rwxr-xr-x 1 root root 48840888 Dec  6 10:32 kube-scheduler
+-rwxr-xr-x 1 root root 60559544 Dec  6 10:30 kubectl
+---
+-rw-r--r-- 1 root root  398 Dec  6 10:26 etcd.service
+-rw-r--r-- 1 root root 1001 Dec  6 10:30 kube-apiserver.service
+-rw-r--r-- 1 root root  862 Dec  6 10:33 kube-controller-manager.service
+-rw-r--r-- 1 root root  300 Dec  6 10:32 kube-scheduler.service
+# exit code: 0
