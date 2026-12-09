@@ -1,0 +1,29 @@
+# sudo tee /etc/systemd/system/kube-controller-manager.service > /dev/null <<'EOF'
+[Unit]
+Description=Kubernetes Controller Manager
+Documentation=https://kubernetes.io
+After=kube-apiserver.service
+Wants=kube-apiserver.service
+
+[Service]
+ExecStart=/usr/local/bin/kube-controller-manager \
+    --allocate-node-cidrs=true \
+    --client-ca-file=/etc/kubernetes/pki/ca.crt \
+    --cluster-cidr=10.244.0.0/16 \
+    --cluster-name=kubernetes \
+    --cluster-signing-cert-file=/etc/kubernetes/pki/ca.crt \
+    --cluster-signing-key-file=/etc/kubernetes/pki/ca.key \
+    --controllers=*,bootstrapsigner,tokencleaner \
+    --kubeconfig=/etc/kubernetes/controller-manager.conf \
+    --root-ca-file=/etc/kubernetes/pki/ca.crt \
+    --service-account-private-key-file=/etc/kubernetes/pki/sa.key \
+    --service-cluster-ip-range=10.96.0.0/12 \
+    --use-service-account-credentials=true
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+# exit code: 0
