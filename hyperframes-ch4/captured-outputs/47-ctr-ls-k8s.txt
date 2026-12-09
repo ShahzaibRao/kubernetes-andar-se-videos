@@ -1,0 +1,5 @@
+# sudo ctr --namespace k8s.io container ls
+CONTAINER                                                           IMAGE                                  RUNTIME                  
+659dd3c45e77d530aba2cba1df584f2fa74ccb6b33c4cd42f8860905e723bc93    ghcr.io/stefanprodan/podinfo:latest    io.containerd.runc.v2    
+f09838d771ea0a4e070182919a33afcad9c70cc801c55d78f1265592655375c1    registry.k8s.io/pause:3.10.1           io.containerd.runc.v2    
+# exit code: 0
