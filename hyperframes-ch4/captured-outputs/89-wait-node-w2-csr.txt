@@ -1,0 +1,11 @@
+# kubectl wait --for=create node ip-172-31-34-27 --timeout=180s
+# kubectl get nodes
+# kubectl get csr
+node/ip-172-31-34-27 condition met
+NAME               STATUS   ROLES    AGE   VERSION
+ip-172-31-34-27    Ready    <none>   3s    v1.34.0
+ip-172-31-39-226   Ready    <none>   89s   v1.34.0
+NAME                                                   AGE   SIGNERNAME                                    REQUESTOR                 REQUESTEDDURATION   CONDITION
+node-csr-UYg_SKcOElSpLDnwWQgYgFWHCp7_Fiy5vIqhtUmKUeI   3s    kubernetes.io/kube-apiserver-client-kubelet   system:bootstrap:abcdef   <none>              Approved,Issued
+node-csr-wl7D0Yogkg8dzGcWG5nVXbJE-5Ox0c6AsIykB_Qxd4g   89s   kubernetes.io/kube-apiserver-client-kubelet   system:bootstrap:abcdef   <none>              Approved,Issued
+# exit code: 0
