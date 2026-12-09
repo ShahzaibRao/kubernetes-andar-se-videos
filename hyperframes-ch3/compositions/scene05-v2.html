@@ -1,0 +1,278 @@
+<template>
+  <style>
+    /* Scene 05 v2 — Chapter 3 Segment 5: "Dil aur darwaza: apiserver kya hai"
+       (38.3333s = 1150 frames @30fps; voice 37.8027s — UNCHANGED from v1).
+       v2 change vs v1 (Rule: two CAs, DIFFERENT colours, never mix):
+       etcd ka apna CA card is GREEN (border + title), Kubernetes ka apna CA
+       card is ORANGE (border + title) — matching the hub diagram where
+       etcd is green and kube-apiserver is orange. No commands/files in
+       this segment (diagrams only), so Rules 1/2/3/6 do not apply and
+       Rule 5 has no typing moments: gaps file is empty, seg05-v2.wav is
+       an exact copy of seg05.wav, all 17 ding times unchanged. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel .ptitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .panel .psub {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .pill {
+      border-radius: 999px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      color: #f59e0b;
+      font-size: 26px;
+    }
+    .pill.red {
+      background: #12161d;
+      border: 2px solid #ef4444;
+      color: #ef4444;
+      font-size: 26px;
+    }
+    .line {
+      color: #e5e5f0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+      padding: 20px 30px;
+    }
+    .card .cnum {
+      color: #f59e0b;
+      font-size: 44px;
+      font-weight: 900;
+    }
+    .card .ctitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+    .card .csub {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .box {
+      border-radius: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .box.orange {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      color: #f59e0b;
+      font-size: 28px;
+    }
+    .box.green {
+      background: #12161d;
+      border: 2px solid #22c55e;
+      color: #22c55e;
+      font-size: 28px;
+    }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 30px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+  </style>
+  <div id="root" data-composition-id="scene05-v2" data-width="1920" data-height="1080">
+    <!-- Header: "Ab" onset 1.05s (energy-estimated; wav silent until 1.05s) -->
+    <div id="scene05-header" class="clip header" data-start="1.05" data-duration="37.28" data-track-index="1">
+      <div id="scene05-header-in">
+        <div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div>
+        <div class="title">Dil aur darwaza &mdash; kube-apiserver kya hai</div>
+      </div>
+    </div>
+
+    <!-- apiserver intro panel: "kube-apiserver" 2.02s -->
+    <div id="scene05-intro" class="clip panel" data-start="2.02" data-duration="36.31" data-track-index="2" style="left:80px; top:160px; width:820px; height:300px;">
+      <div id="scene05-intro-in" style="padding:30px;">
+        <div class="ptitle" style="color:#f59e0b; font-size:40px;">kube-apiserver</div>
+      </div>
+    </div>
+    <!-- "frontend aur central hub" 5.86s -->
+    <div id="scene05-frontend" class="clip line" data-start="5.86" data-duration="32.47" data-track-index="3" style="left:110px; top:280px; width:760px; height:34px;">
+      <div id="scene05-frontend-in">control plane ka <b>frontend</b> aur <b>central hub</b></div>
+    </div>
+    <!-- "Cluster ki har operation..." 7.82s -->
+    <div id="scene05-cluster" class="clip line" data-start="7.82" data-duration="30.51" data-track-index="3" style="left:110px; top:330px; width:760px; height:34px;">
+      <div id="scene05-cluster-in">Cluster ki har operation isi se guzarti hai</div>
+    </div>
+
+    <!-- Hub panel frame + center box: "Yehi woh component hai" 11.66s -->
+    <div id="scene05-hub" class="clip panel" data-start="11.66" data-duration="26.67" data-track-index="2" style="left:1020px; top:160px; width:820px; height:300px;">
+      <div id="scene05-hub-in" style="display:flex; justify-content:center; padding-top:24px;">
+        <div class="box orange" style="width:300px; height:64px;">kube-apiserver</div>
+      </div>
+    </div>
+    <!-- Arrow down to etcd: "etcd" 13.62s -->
+    <div id="scene05-arrow" class="clip arrow" data-start="13.62" data-duration="24.71" data-track-index="5" style="left:1415px; top:252px; width:30px; height:44px;">
+      <div id="scene05-arrow-in">&darr;</div>
+    </div>
+    <!-- etcd box: "etcd se seedha baat karta hai" 13.62s -->
+    <div id="scene05-etcd" class="clip box green" data-start="13.62" data-duration="24.71" data-track-index="4" style="left:1280px; top:300px; width:300px; height:64px;">
+      <div id="scene05-etcd-in">etcd</div>
+    </div>
+    <!-- "baaki sab" chips: scheduler / controller-manager / kubelet 15.46s -->
+    <div id="scene05-others" class="clip" data-start="15.46" data-duration="22.87" data-track-index="6" style="left:1040px; top:376px; width:780px; height:56px;">
+      <div id="scene05-others-in" style="display:flex; gap:20px;">
+        <span class="chip" style="width:220px; height:56px;">scheduler</span>
+        <span class="chip" style="width:300px; height:56px;">controller-manager</span>
+        <span class="chip" style="width:220px; height:56px;">kubelet</span>
+      </div>
+    </div>
+
+    <!-- TEEN DARWAZE label: "Har request" 18.05s (energy-estimated) -->
+    <div id="scene05-doors-label" class="clip ylabel" data-start="18.05" data-duration="20.28" data-track-index="7" style="left:80px; top:490px; width:600px; height:34px;">
+      <div id="scene05-doors-label-in">TEEN DARWAZE</div>
+    </div>
+    <!-- Door 1: authentication — "Pehla" 19.88s -->
+    <div id="scene05-door1" class="clip card" data-start="19.88" data-duration="18.45" data-track-index="8" style="left:80px; top:530px; width:560px; height:200px;">
+      <div id="scene05-door1-in">
+        <div class="cnum">1</div>
+        <div class="ctitle">AUTHENTICATION</div>
+        <div class="csub">tum kaun ho</div>
+      </div>
+    </div>
+    <!-- Door 2: authorization — "Doosra" 22.26s -->
+    <div id="scene05-door2" class="clip card" data-start="22.26" data-duration="16.07" data-track-index="8" style="left:680px; top:530px; width:560px; height:200px;">
+      <div id="scene05-door2-in">
+        <div class="cnum">2</div>
+        <div class="ctitle">AUTHORIZATION</div>
+        <div class="csub">tum kya kar sakte ho</div>
+      </div>
+    </div>
+    <!-- Door 3: validation — "Teesra" 24.98s -->
+    <div id="scene05-door3" class="clip card" data-start="24.98" data-duration="13.35" data-track-index="8" style="left:1280px; top:530px; width:560px; height:200px;">
+      <div id="scene05-door3-in">
+        <div class="cnum">3</div>
+        <div class="ctitle">VALIDATION</div>
+        <div class="csub">request sahi hai ya nahi</div>
+      </div>
+    </div>
+
+    <!-- State box: "Phir ja kar state tak pahunchti hai" 27.72s -->
+    <div id="scene05-state" class="clip box green" data-start="27.72" data-duration="10.61" data-track-index="9" style="left:80px; top:810px; width:820px; height:90px;">
+      <div id="scene05-state-in">phir ja kar state tak pahunchti hai &rarr; etcd &#10003;</div>
+    </div>
+
+    <!-- DO CA label: "Aur do CA yaad rakho" 29.98s -->
+    <div id="scene05-ca-label" class="clip ylabel" data-start="29.98" data-duration="8.35" data-track-index="7" style="left:1020px; top:770px; width:600px; height:34px;">
+      <div id="scene05-ca-label-in">DO CA &mdash; YAAD RAKHO</div>
+    </div>
+    <!-- CA card 1: etcd ka apna CA 32.0s -->
+    <div id="scene05-ca1" class="clip card" data-start="32" data-duration="6.33" data-track-index="8" style="left:1020px; top:810px; width:390px; height:90px; border-color:#22c55e;">
+      <div id="scene05-ca1-in" style="padding-top:8px;">
+        <div class="ctitle" style="font-size:26px; color:#22c55e;">etcd ka apna CA</div>
+      </div>
+    </div>
+    <!-- CA card 2: Kubernetes ka apna CA 33.6s (base-only word) -->
+    <div id="scene05-ca2" class="clip card" data-start="33.6" data-duration="4.73" data-track-index="8" style="left:1430px; top:810px; width:410px; height:90px; border-color:#f59e0b;">
+      <div id="scene05-ca2-in" style="padding-top:8px;">
+        <div class="ctitle" style="font-size:26px; color:#f59e0b;">Kubernetes ka apna CA</div>
+      </div>
+    </div>
+    <!-- "alag alag" 35.02s -->
+    <div id="scene05-alag" class="clip pill orange" data-start="35.02" data-duration="3.31" data-track-index="9" style="left:1080px; top:920px; width:300px; height:54px; font-size:28px;">
+      <div id="scene05-alag-in">ALAG ALAG</div>
+    </div>
+    <!-- "Milana mat" 35.7s -->
+    <div id="scene05-milana" class="clip pill red" data-start="35.7" data-duration="2.63" data-track-index="9" style="left:1450px; top:920px; width:300px; height:54px; font-size:28px;">
+      <div id="scene05-milana-in">MILANA MAT &#10007;</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const items = [
+      ["#scene05-header", 1.05], ["#scene05-intro", 2.02],
+      ["#scene05-frontend", 5.86], ["#scene05-cluster", 7.82],
+      ["#scene05-hub", 11.66], ["#scene05-arrow", 13.62],
+      ["#scene05-etcd", 13.62], ["#scene05-others", 15.46],
+      ["#scene05-doors-label", 18.05], ["#scene05-door1", 19.88],
+      ["#scene05-door2", 22.26], ["#scene05-door3", 24.98],
+      ["#scene05-state", 27.72], ["#scene05-ca-label", 29.98],
+      ["#scene05-ca1", 32], ["#scene05-ca2", 33.6],
+      ["#scene05-alag", 35.02], ["#scene05-milana", 35.7]
+    ];
+    for (const [sel, t] of items) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, t);
+      tl.fromTo(sel + "-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, t);
+    }
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene05-v2"] = tl;
+  </script>
+</template>
