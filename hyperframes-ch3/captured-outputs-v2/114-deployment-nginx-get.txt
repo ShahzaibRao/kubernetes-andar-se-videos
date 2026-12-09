@@ -1,0 +1,5 @@
+# sleep 10
+kubectl get deployment nginx
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE
+nginx   0/2     2            0           12s
+# exit code: 0
