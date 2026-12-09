@@ -1,0 +1,9 @@
+# sudo tee /var/lib/kubelet/config.d/99-dns.conf > /dev/null <<'EOF'
+# apiVersion: kubelet.config.k8s.io/v1beta1
+# kind: KubeletConfiguration
+#
+# clusterDNS:
+#   - 172.31.39.12
+# clusterDomain: cluster.local
+# EOF
+# exit code: 0
