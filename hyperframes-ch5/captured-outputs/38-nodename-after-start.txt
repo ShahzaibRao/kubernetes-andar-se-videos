@@ -1,0 +1,8 @@
+# sleep 5
+# kubectl get pod podinfo-test -o jsonpath='{.spec.nodeName}'
+# echo
+# kubectl get pod podinfo-test
+ip-172-31-34-27
+NAME           READY   STATUS    RESTARTS   AGE
+podinfo-test   1/1     Running   0          22s
+# exit code: 0
