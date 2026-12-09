@@ -1,0 +1,11 @@
+# sudo mkdir -p /etc/flannel
+# sudo tee /etc/flannel/net-conf.json > /dev/null <<'EOF'
+# {
+#     "Network": "10.244.0.0/16",
+#     "EnableNFTables": false,
+#     "Backend": {
+#         "Type": "vxlan"
+#     }
+# }
+# EOF
+# exit code: 0
