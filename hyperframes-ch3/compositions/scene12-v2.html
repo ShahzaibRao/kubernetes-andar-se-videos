@@ -1,0 +1,471 @@
+<template>
+  <style>
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header { left: 0; right: 0; top: 36px; text-align: center; }
+    .header .kicker { color: #f59e0b; font-size: 26px; font-weight: 800; letter-spacing: 6px; }
+    .header .title { color: #e5e5f0; font-size: 44px; font-weight: 800; margin-top: 10px; }
+    .panel { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; }
+    .panel .ptitle { color: #e5e5f0; font-size: 30px; font-weight: 800; }
+    .term { background: #10141b; border: 2px solid #33414f; border-radius: 20px; overflow: hidden; }
+    .term-head { display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: #141a22; border-bottom: 1px solid #33414f; }
+    .term-head .d { width: 18px; height: 18px; border-radius: 50%; }
+    .term-head .t { color: #8b98a5; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 600; margin-left: 12px; }
+    .term-body { padding: 22px 28px; }
+    .tline { font-family: "JetBrains Mono", monospace; font-size: 22px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.out { color: #e5e5f0; font-weight: 600; }
+    .tline.out-green { color: #22c55e; font-weight: 700; }
+    .tline.err { color: #ef4444; font-weight: 700; }
+    .tw { display: inline-block; vertical-align: top; max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch); overflow: hidden; white-space: nowrap; }
+    .caret { font-family: "JetBrains Mono", monospace; color: #a5b4fc; font-weight: 700; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .card { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; padding: 20px 30px; }
+    .card .ctitle { color: #e5e5f0; font-size: 30px; font-weight: 800; }
+    .card .csub { color: #8b98a5; font-size: 24px; font-weight: 600; margin-top: 8px; }
+    .chip { background: #12161d; border: 2px solid #33414f; border-radius: 12px; color: #e5e5f0; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .chip.mono { font-size: 24px; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .pill { background: #12161d; border: 2px solid #33414f; border-radius: 999px; color: #e5e5f0; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line { color: #e5e5f0; font-size: 26px; font-weight: 600; }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .stitle { color: #e5e5f0; font-size: 32px; font-weight: 800; }
+    .ylabel { color: #f59e0b; font-size: 30px; font-weight: 800; letter-spacing: 4px; }
+    .crow { font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 600; color: #e5e5f0; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .crow.cmd { color: #a5b4fc; font-weight: 700; }
+    .crow.out { color: #e5e5f0; }
+    .crow.out-green { color: #22c55e; font-weight: 700; }
+    .pathhead { color: #f59e0b; font-family: "JetBrains Mono", monospace; font-weight: 800; white-space: nowrap; }
+    .frow { font-family: "JetBrains Mono", monospace; font-size: 18px; line-height: 1.32; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .urow { font-family: "JetBrains Mono", monospace; font-size: 17px; line-height: 1.3; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .drow { font-family: "JetBrains Mono", monospace; font-size: 15px; line-height: 1.3; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .frow .jk, .urow .jk, .drow .jk { color: #f59e0b; font-weight: 800; }
+    .hlrow { border-left: 4px solid transparent; padding-left: 12px; background: transparent; }
+    .added-badge { color: #22c55e; font-weight: 800; font-size: 16px; opacity: 0; }
+    .oline { color: #d7dee8; font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 600; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .oline .jk { color: #f59e0b; font-weight: 800; }
+    .oline.sm { font-size: 18px; }
+  </style>
+  <!--
+  Scene 12 v2 — Chapter 3 Segment 12: "Scheduler install aur asli test"
+       Rework for Rao's 6 rules (V2-RULES.md) under the PAUSE RULE (2026-12-07):
+       NO artificial audio cuts — voice is the ORIGINAL seg12.wav (297.02s),
+       word-times/seg12-v2.json is UNSHIFTED (small primary 452w; base for
+       131-152s set-cluster; trap 24-62s + unit-file intro 62-71.3s recovered
+       by small/ur clip re-runs; HOLE 152-163s recovered by base/en clip re-run
+       — real quiet dictation, NOT silence: embed-certs/server/set-credentials;
+       set-context/use-context beats 166-185s are estimated from garbled-but-
+       timed words). Scene 297.5333s = ceil(297.02*30)+15 frames.
+       Rule 1/6: kube-scheduler.service = PATH header + FULL 15-line content
+       (After/Wants/ExecStart/Restart highlighted as named); scheduler.conf =
+       PATH header + FULL 18-line redacted content (certs <REDACTED>).
+       Rule 2: every command FULL input + FULL captured output verbatim
+       (captures 89-99 + 126): download/install + ls, tee heredoc, cert
+       openssl chain + ls, 4 kubectl config commands + 4 outputs, enable/active,
+       podinfo-scheduler apply + jsonpath worker-01, describe FULL 30 lines.
+       Capture 126 verdict: Events <none>, Node worker-01, PodScheduled True —
+       so the script's "Events mein wajah" branch is shown as CONDITIONAL only
+       (agar nodeName khaali rahe to...), with the verdict pill.
+       Flat palette (locked). Dings = one per distinct reveal time.
+       No buzz (trap is explained, not a live FAIL).
+       Typing windows (natural pauses, no shifts): s12v2-ver-lock 11.88-13.35@15c/s, s12v2-cd 13.82-14.22@15c/s, s12v2-curl 16.78-19.94@25c/s, s12v2-install 21.58-24.98@15c/s, s12v2-tee 71.26-74.18@25c/s, s12v2-cdpki 106.06-107.66@15c/s, s12v2-genrsa 110.74-113.74@15c/s, s12v2-req 115.78-119.58@25c/s, s12v2-x509a 121.76-123.86@30c/s, s12v2-x509b 124.74-125.94@30c/s, s12v2-cdhome 127.50-127.77@15c/s, s12v2-reload 191.50-193.50@15c/s, s12v2-enable 197.88-200.81@15c/s, s12v2-apply4 211.06-212.79@15c/s, s12v2-jp4 223.06-225.26@30c/s, s12v2-describe 267.82-269.42@25c/s.
+  -->
+  <div id="root" data-composition-id="scene12-v2" data-width="1920" data-height="1080">
+    <div id="s12v2-header" class="clip header" data-start="0" data-duration="297.02" data-track-index="1" style="left:0px; top:36px; width:1920px; height:120px;"><div id="s12v2-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">Scheduler install aur asli test</div></div></div>
+    <div id="s12v2-intro1" class="clip line" data-start="0" data-duration="11.88" data-track-index="3" style="left:80px; top:165px; width:1600px; height:34px;"><div id="s12v2-intro1-in">Ab tak hum ne scheduler ka kaam <b>haath se</b> kiya</div></div>
+    <div id="s12v2-intro2" class="clip line" data-start="3.12" data-duration="8.76" data-track-index="3" style="left:80px; top:215px; width:1760px; height:34px;"><div id="s12v2-intro2-in">Ab <b>asal scheduler</b> install karte hain, taake woh khud Binding likhe</div></div>
+    <div id="s12v2-intro3" class="clip line" data-start="6.68" data-duration="5.2" data-track-index="3" style="left:80px; top:265px; width:1600px; height:34px;"><div id="s12v2-intro3-in">Ab scheduler install karte hain, version <b>v1.34.0</b></div></div>
+    <div id="s12v2-ver" class="clip pill orange" data-start="8.1" data-duration="18.6" data-track-index="3" style="left:80px; top:330px; width:480px; height:56px;"><div id="s12v2-ver-in">kube-scheduler — v1.34.0</div></div>
+    <div id="s12v2-term1" class="clip term" data-start="11.88" data-duration="14.82" data-track-index="2" style="left:80px; top:420px; width:1760px; height:420px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s12v2-ver-lock" class="clip tline cmd" data-start="11.88" data-duration="14.82" data-track-index="4" style="left:108px; top:493px; width:1700px;"><span id="s12v2-ver-lock-t" class="tw" style="--nch:22">$ KUBE_VERSION=v1.34.0</span><span id="s12v2-ver-lock-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-cd" class="clip tline cmd" data-start="13.82" data-duration="12.88" data-track-index="4" style="left:108px; top:526px; width:1700px;"><span id="s12v2-cd-t" class="tw" style="--nch:6">$ cd ~</span><span id="s12v2-cd-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-curl" class="clip tline cmd" data-start="16.78" data-duration="9.92" data-track-index="4" style="left:108px; top:559px; width:1700px; font-size:19px;"><span id="s12v2-curl-t" class="tw" style="--nch:79">$ curl -fsSLO https://dl.k8s.io/${KUBE_VERSION?}/bin/linux/amd64/kube-scheduler</span><span id="s12v2-curl-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-install" class="clip tline cmd" data-start="21.58" data-duration="5.12" data-track-index="4" style="left:108px; top:592px; width:1700px; font-size:19px;"><span id="s12v2-install-t" class="tw" style="--nch:51">$ sudo install -m 755 kube-scheduler /usr/local/bin</span><span id="s12v2-install-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-ls" class="clip crow cmd" data-start="24.6" data-duration="2.1" data-track-index="4" style="left:108px; top:625px; width:1700px; height:30px;"><div id="s12v2-ls-in">$ ls -l /usr/local/bin/kube-scheduler</div></div>
+    <div id="s12v2-ls-out" class="clip crow out" data-start="25.5" data-duration="1.2" data-track-index="4" style="left:108px; top:658px; width:1700px; height:30px;"><div id="s12v2-ls-out-in">-rwxr-xr-x 1 root root 48840888 Dec  6 10:32 /usr/local/bin/kube-scheduler</div></div>
+    <div id="s12v2-installed" class="clip pill green" data-start="26" data-duration="21.38" data-track-index="3" style="left:80px; top:870px; width:480px; height:56px;"><div id="s12v2-installed-in">&#10003; kube-scheduler installed</div></div>
+    <div id="s12v2-trap" class="clip pill orange" data-start="26.7" data-duration="20.68" data-track-index="3" style="left:80px; top:165px; width:460px; height:56px;"><div id="s12v2-trap-in">! TRAP — ? KA MATLAB</div></div>
+    <div id="s12v2-trap1" class="clip line" data-start="27.98" data-duration="19.4" data-track-index="3" style="left:80px; top:240px; width:1760px; height:34px;"><div id="s12v2-trap1-in">Download wali line mein <b>KUBE_VERSION</b> ke baad <b>question mark</b> hai</div></div>
+    <div id="s12v2-trap-q" class="clip chip mono orange" data-start="30.5" data-duration="16.88" data-track-index="3" style="left:80px; top:290px; width:340px; height:56px;"><div id="s12v2-trap-q-in">${KUBE_VERSION?}</div></div>
+    <div id="s12v2-trap2" class="clip line" data-start="32.88" data-duration="14.5" data-track-index="3" style="left:80px; top:370px; width:1760px; height:34px;"><div id="s12v2-trap2-in">Is ka matlab hai: agar <b>KUBE_VERSION set nahi</b> hai to shell error deta hai</div></div>
+    <div id="s12v2-trap3" class="clip line" data-start="38.88" data-duration="8.5" data-track-index="3" style="left:80px; top:420px; width:1760px; height:34px;"><div id="s12v2-trap3-in">Is liye pehle wali line <b>KUBE_VERSION=v1.34.0</b> zaroor chalate hain</div></div>
+    <div id="s12v2-trap4" class="clip line" data-start="44.02" data-duration="3.36" data-track-index="3" style="left:80px; top:470px; width:1760px; height:34px;"><div id="s12v2-trap4-in">warna <b>download fail</b> hota hai</div></div>
+    <div id="s12v2-unit" class="clip panel" data-start="47.38" data-duration="33.04" data-track-index="2" style="left:80px; top:150px; width:1100px; height:530px;"></div>
+    <div id="s12v2-unit-path" class="clip pathhead" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:172px; width:1040px; height:40px;"><div id="s12v2-unit-path-in"><span style="font-size:26px">/etc/systemd/system/kube-scheduler.service</span></div></div>
+    <div id="s12v2-unit-r0" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:252.0px; width:1040px;"><div class="urow">[Unit]</div></div>
+    <div id="s12v2-unit-r1" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:274.1px; width:1040px;"><div class="urow">Description=Kubernetes Scheduler</div></div>
+    <div id="s12v2-unit-r2" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:296.2px; width:1040px;"><div class="urow">Documentation=https://kubernetes.io</div></div>
+    <div id="s12v2-unit-r3" class="clip hlrow" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:318.3px; width:1040px;"><div id="s12v2-unit-r3-in" class="urow" style="padding-left:0;">After=kube-apiserver.service</div></div>
+    <div id="s12v2-unit-r4" class="clip hlrow" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:340.4px; width:1040px;"><div id="s12v2-unit-r4-in" class="urow" style="padding-left:0;">Wants=kube-apiserver.service</div></div>
+    <div id="s12v2-unit-r5" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:362.5px; width:1040px;"><div class="urow">&nbsp;</div></div>
+    <div id="s12v2-unit-r6" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:384.6px; width:1040px;"><div class="urow">[Service]</div></div>
+    <div id="s12v2-unit-r7" class="clip hlrow" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:406.7px; width:1040px;"><div id="s12v2-unit-r7-in" class="urow" style="padding-left:0;">ExecStart=/usr/local/bin/kube-scheduler --kubeconfig=/etc/kubernetes/scheduler.conf</div></div>
+    <div id="s12v2-unit-r8" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:428.8px; width:1040px;"><div class="urow">&nbsp;</div></div>
+    <div id="s12v2-unit-r9" class="clip hlrow" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:450.9px; width:1040px;"><div id="s12v2-unit-r9-in" class="urow" style="padding-left:0;">Restart=on-failure</div></div>
+    <div id="s12v2-unit-r10" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:473.0px; width:1040px;"><div class="urow">RestartSec=3</div></div>
+    <div id="s12v2-unit-r11" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:495.1px; width:1040px;"><div class="urow">&nbsp;</div></div>
+    <div id="s12v2-unit-r12" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:517.2px; width:1040px;"><div class="urow">[Install]</div></div>
+    <div id="s12v2-unit-r13" class="clip" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:110px; top:539.3px; width:1040px;"><div class="urow">WantedBy=multi-user.target</div></div>
+    <div id="s12v2-unit-intro" class="clip line" data-start="47.38" data-duration="33.04" data-track-index="3" style="left:1220px; top:170px; width:620px; height:70px;"><div id="s12v2-unit-intro-in">Ab <b>systemd unit file</b> likhta hoon — pehle suno, is mein kya likh raha hoon</div></div>
+    <div id="s12v2-unit-after" class="clip line" data-start="57.04" data-duration="23.38" data-track-index="3" style="left:1220px; top:260px; width:620px; height:70px;"><div id="s12v2-unit-after-in"><b>After</b> + <b>Wants</b> = kube-apiserver.service</div></div>
+    <div id="s12v2-unit-exec" class="clip line" data-start="63" data-duration="17.42" data-track-index="3" style="left:1220px; top:340px; width:620px; height:70px;"><div id="s12v2-unit-exec-in"><b>ExecStart</b> mein kube-scheduler + kubeconfig</div></div>
+    <div id="s12v2-unit-restart" class="clip line" data-start="70" data-duration="10.42" data-track-index="3" style="left:1220px; top:420px; width:620px; height:34px;"><div id="s12v2-unit-restart-in"><b>Restart=on-failure</b></div></div>
+    <div id="s12v2-term2" class="clip term" data-start="71.26" data-duration="9.16" data-track-index="2" style="left:80px; top:700px; width:1760px; height:200px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s12v2-tee" class="clip tline cmd" data-start="71.26" data-duration="9.16" data-track-index="4" style="left:108px; top:773px; width:1700px; font-size:18px;"><span id="s12v2-tee-t" class="tw" style="--nch:73">$ sudo tee /etc/systemd/system/kube-scheduler.service &gt; /dev/null &lt;&lt;&#x27;EOF&#x27;</span><span id="s12v2-tee-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-tee-out" class="clip tline out-green" data-start="77.16" data-duration="3.26" data-track-index="4" style="left:108px; top:806px; width:1700px;"><div id="s12v2-tee-out-in">poori file ek saath likh jati hai</div></div>
+    <div id="s12v2-cert-need" class="clip line" data-start="82.44" data-duration="13.68" data-track-index="3" style="left:80px; top:165px; width:1760px; height:34px;"><div id="s12v2-cert-need-in">Scheduler ko apiserver se baat karne ke liye <b>apna certificate</b> chahiye</div></div>
+    <div id="s12v2-cert-cn" class="clip chip mono orange" data-start="88.44" data-duration="43.46" data-track-index="3" style="left:80px; top:220px; width:460px; height:56px;"><div id="s12v2-cert-cn-in">CN=system:kube-scheduler</div></div>
+    <div id="s12v2-cert-rbac" class="clip line" data-start="91.8" data-duration="40.1" data-track-index="3" style="left:580px; top:232px; width:900px; height:34px;"><div id="s12v2-cert-rbac-in">taake <b>RBAC</b> pehchan sake ke ye scheduler hai</div></div>
+    <div id="s12v2-cert-make" class="clip line" data-start="96.12" data-duration="35.78" data-track-index="3" style="left:80px; top:290px; width:1200px; height:34px;"><div id="s12v2-cert-make-in">Ab scheduler ke liye <b>certificate</b> banate hain</div></div>
+    <div id="s12v2-term3" class="clip term" data-start="106.06" data-duration="25.84" data-track-index="2" style="left:80px; top:340px; width:1760px; height:420px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/kubernetes/pki</span></div><div class="term-body"></div></div>
+    <div id="s12v2-cdpki" class="clip tline cmd" data-start="106.06" data-duration="25.84" data-track-index="4" style="left:108px; top:413px; width:1700px;"><span id="s12v2-cdpki-t" class="tw" style="--nch:24">$ cd /etc/kubernetes/pki</span><span id="s12v2-cdpki-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-genrsa" class="clip tline cmd" data-start="110.74" data-duration="21.16" data-track-index="4" style="left:108px; top:446px; width:1700px;"><span id="s12v2-genrsa-t" class="tw" style="--nch:45">$ sudo openssl genrsa -out scheduler.key 2048</span><span id="s12v2-genrsa-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-req" class="clip tline cmd" data-start="115.78" data-duration="16.12" data-track-index="4" style="left:108px; top:479px; width:1700px; font-size:19px;"><span id="s12v2-req-t" class="tw" style="--nch:95">$ sudo openssl req -new -key scheduler.key -out scheduler.csr -subj &quot;/CN=system:kube-scheduler&quot;</span><span id="s12v2-req-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-x509a" class="clip tline cmd" data-start="121.76" data-duration="10.14" data-track-index="4" style="left:108px; top:512px; width:1700px; font-size:19px;"><span id="s12v2-x509a-t" class="tw" style="--nch:63">$ sudo openssl x509 -req -in scheduler.csr -out scheduler.crt \</span><span id="s12v2-x509a-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-x509b" class="clip tline cmd" data-start="124.74" data-duration="7.16" data-track-index="4" style="left:108px; top:545px; width:1700px; font-size:19px;"><span id="s12v2-x509b-t" class="tw" style="--nch:36">&nbsp; -CA ca.crt -CAkey ca.key -days 365</span><span id="s12v2-x509b-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-x509o1" class="clip tline out" data-start="125.42" data-duration="6.48" data-track-index="4" style="left:108px; top:578px; width:1700px;"><div id="s12v2-x509o1-in">Certificate request self-signature ok</div></div>
+    <div id="s12v2-x509o2" class="clip tline out" data-start="126.08" data-duration="5.82" data-track-index="4" style="left:108px; top:611px; width:1700px;"><div id="s12v2-x509o2-in">subject=CN = system:kube-scheduler</div></div>
+    <div id="s12v2-ls-out" class="clip tline out" data-start="126.5" data-duration="5.4" data-track-index="4" style="left:108px; top:644px; width:1700px;"><div id="s12v2-ls-out-in">-rw-r--r-- 1 root root 1009 Dec  6 10:32 /etc/kubernetes/pki/scheduler.crt</div></div>
+    <div id="s12v2-cdhome" class="clip tline cmd" data-start="127.5" data-duration="4.4" data-track-index="4" style="left:108px; top:677px; width:1700px;"><span id="s12v2-cdhome-t" class="tw" style="--nch:4">$ cd</span><span id="s12v2-cdhome-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-cert-done" class="clip pill green" data-start="128.02" data-duration="3.88" data-track-index="3" style="left:80px; top:790px; width:640px; height:56px;"><div id="s12v2-cert-done-in">&#10003; scheduler.crt — CN=system:kube-scheduler</div></div>
+    <div id="s12v2-kc-intro" class="clip line" data-start="131.9" data-duration="53.1" data-track-index="3" style="left:80px; top:165px; width:1600px; height:34px;"><div id="s12v2-kc-intro-in">Ab kubeconfig banate hain, <b>/etc/kubernetes/scheduler.conf</b></div></div>
+    <div id="s12v2-kc-what" class="clip line" data-start="134.84" data-duration="50.16" data-track-index="3" style="left:80px; top:215px; width:1600px; height:34px;"><div id="s12v2-kc-what-in">scheduler.conf woh kubeconfig hai jis se scheduler apiserver se baat karta hai</div></div>
+    <div id="s12v2-term4" class="clip term" data-start="131.2" data-duration="53.8" data-track-index="2" style="left:80px; top:270px; width:1760px; height:640px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s12v2-kc-cluster-l1" class="clip crow cmd" data-start="131.9" data-duration="53.1" data-track-index="4" style="left:108px; top:343px; width:1700px; height:30px;"><div id="s12v2-kc-cluster-l1-in">$ sudo kubectl config set-cluster default \</div></div>
+    <div id="s12v2-kc-cluster-l2" class="clip crow cmd" data-start="131.9" data-duration="53.1" data-track-index="4" style="left:108px; top:373px; width:1700px; height:30px;"><div id="s12v2-kc-cluster-l2-in">    --kubeconfig=/etc/kubernetes/scheduler.conf \</div></div>
+    <div id="s12v2-kc-cluster-l3" class="clip crow cmd" data-start="131.9" data-duration="53.1" data-track-index="4" style="left:108px; top:403px; width:1700px; height:30px;"><div id="s12v2-kc-cluster-l3-in">    --certificate-authority=/etc/kubernetes/pki/ca.crt --embed-certs=true \</div></div>
+    <div id="s12v2-kc-cluster-l4" class="clip crow cmd" data-start="131.9" data-duration="53.1" data-track-index="4" style="left:108px; top:433px; width:1700px; height:30px;"><div id="s12v2-kc-cluster-l4-in">    --server=https://127.0.0.1:6443</div></div>
+    <div id="s12v2-kc-cluster-out" class="clip crow out-green" data-start="156.88" data-duration="28.12" data-track-index="4" style="left:108px; top:463px; width:1700px; height:30px;"><div id="s12v2-kc-cluster-out-in">Cluster &quot;default&quot; set.</div></div>
+    <div id="s12v2-kc-cred-l1" class="clip crow cmd" data-start="157.42" data-duration="27.58" data-track-index="4" style="left:108px; top:493px; width:1700px; height:30px;"><div id="s12v2-kc-cred-l1-in">$ sudo kubectl config set-credentials default \</div></div>
+    <div id="s12v2-kc-cred-l2" class="clip crow cmd" data-start="157.42" data-duration="27.58" data-track-index="4" style="left:108px; top:523px; width:1700px; height:30px;"><div id="s12v2-kc-cred-l2-in">    --kubeconfig=/etc/kubernetes/scheduler.conf \</div></div>
+    <div id="s12v2-kc-cred-l3" class="clip crow cmd" data-start="157.42" data-duration="27.58" data-track-index="4" style="left:108px; top:553px; width:1700px; height:30px;"><div id="s12v2-kc-cred-l3-in">    --client-certificate=/etc/kubernetes/pki/scheduler.crt \</div></div>
+    <div id="s12v2-kc-cred-l4" class="clip crow cmd" data-start="157.42" data-duration="27.58" data-track-index="4" style="left:108px; top:583px; width:1700px; height:30px;"><div id="s12v2-kc-cred-l4-in">    --client-key=/etc/kubernetes/pki/scheduler.key --embed-certs=true</div></div>
+    <div id="s12v2-kc-cred-out" class="clip crow out-green" data-start="165.68" data-duration="19.32" data-track-index="4" style="left:108px; top:613px; width:1700px; height:30px;"><div id="s12v2-kc-cred-out-in">User &quot;default&quot; set.</div></div>
+    <div id="s12v2-kc-ctx-l1" class="clip crow cmd" data-start="166.92" data-duration="18.08" data-track-index="4" style="left:108px; top:643px; width:1700px; height:30px;"><div id="s12v2-kc-ctx-l1-in">$ sudo kubectl config set-context default \</div></div>
+    <div id="s12v2-kc-ctx-l2" class="clip crow cmd" data-start="166.92" data-duration="18.08" data-track-index="4" style="left:108px; top:673px; width:1700px; height:30px;"><div id="s12v2-kc-ctx-l2-in">    --kubeconfig=/etc/kubernetes/scheduler.conf --cluster=default \</div></div>
+    <div id="s12v2-kc-ctx-l3" class="clip crow cmd" data-start="166.92" data-duration="18.08" data-track-index="4" style="left:108px; top:703px; width:1700px; height:30px;"><div id="s12v2-kc-ctx-l3-in">    --user=default</div></div>
+    <div id="s12v2-kc-ctx-out" class="clip crow out-green" data-start="175.14" data-duration="9.86" data-track-index="4" style="left:108px; top:733px; width:1700px; height:30px;"><div id="s12v2-kc-ctx-out-in">Context &quot;default&quot; created.</div></div>
+    <div id="s12v2-kc-use-l1" class="clip crow cmd" data-start="176.14" data-duration="8.86" data-track-index="4" style="left:108px; top:763px; width:1700px; height:30px;"><div id="s12v2-kc-use-l1-in">$ sudo kubectl config use-context default \</div></div>
+    <div id="s12v2-kc-use-l2" class="clip crow cmd" data-start="176.14" data-duration="8.86" data-track-index="4" style="left:108px; top:793px; width:1700px; height:30px;"><div id="s12v2-kc-use-l2-in">    --kubeconfig=/etc/kubernetes/scheduler.conf</div></div>
+    <div id="s12v2-kc-use-out" class="clip crow out-green" data-start="184.98" data-duration="0.02" data-track-index="4" style="left:108px; top:823px; width:1700px; height:30px;"><div id="s12v2-kc-use-out-in">Switched to context &quot;default&quot;.</div></div>
+    <div id="s12v2-conf" class="clip panel" data-start="185" data-duration="18.38" data-track-index="2" style="left:80px; top:150px; width:1100px; height:500px;"></div>
+    <div id="s12v2-conf-path" class="clip pathhead" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:172px; width:1040px; height:40px;"><div id="s12v2-conf-path-in"><span style="font-size:26px">/etc/kubernetes/scheduler.conf  (certs &lt;REDACTED&gt;)</span></div></div>
+    <div id="s12v2-conf-r0" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:252.0px; width:1040px;"><div class="urow">apiVersion: v1</div></div>
+    <div id="s12v2-conf-r1" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:273.0px; width:1040px;"><div class="urow">clusters:</div></div>
+    <div id="s12v2-conf-r2" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:294.0px; width:1040px;"><div class="urow">- cluster:</div></div>
+    <div id="s12v2-conf-r3" class="clip hlrow" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:315.0px; width:1040px;"><div id="s12v2-conf-r3-in" class="urow" style="padding-left:0;">    certificate-authority-data: &lt;REDACTED&gt;</div></div>
+    <div id="s12v2-conf-r4" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:336.0px; width:1040px;"><div class="urow">    server: https://127.0.0.1:6443</div></div>
+    <div id="s12v2-conf-r5" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:357.0px; width:1040px;"><div class="urow">  name: default</div></div>
+    <div id="s12v2-conf-r6" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:378.0px; width:1040px;"><div class="urow">contexts:</div></div>
+    <div id="s12v2-conf-r7" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:399.0px; width:1040px;"><div class="urow">- context:</div></div>
+    <div id="s12v2-conf-r8" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:420.0px; width:1040px;"><div class="urow">    cluster: default</div></div>
+    <div id="s12v2-conf-r9" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:441.0px; width:1040px;"><div class="urow">    user: default</div></div>
+    <div id="s12v2-conf-r10" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:462.0px; width:1040px;"><div class="urow">  name: default</div></div>
+    <div id="s12v2-conf-r11" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:483.0px; width:1040px;"><div class="urow">current-context: default</div></div>
+    <div id="s12v2-conf-r12" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:504.0px; width:1040px;"><div class="urow">kind: Config</div></div>
+    <div id="s12v2-conf-r13" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:525.0px; width:1040px;"><div class="urow">users:</div></div>
+    <div id="s12v2-conf-r14" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:546.0px; width:1040px;"><div class="urow">- name: default</div></div>
+    <div id="s12v2-conf-r15" class="clip" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:567.0px; width:1040px;"><div class="urow">  user:</div></div>
+    <div id="s12v2-conf-r16" class="clip hlrow" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:588.0px; width:1040px;"><div id="s12v2-conf-r16-in" class="urow" style="padding-left:0;">    client-certificate-data: &lt;REDACTED&gt;</div></div>
+    <div id="s12v2-conf-r17" class="clip hlrow" data-start="185" data-duration="18.38" data-track-index="3" style="left:110px; top:609.0px; width:1040px;"><div id="s12v2-conf-r17-in" class="urow" style="padding-left:0;">    client-key-data: &lt;REDACTED&gt;</div></div>
+    <div id="s12v2-embed-why" class="clip line" data-start="184.98" data-duration="18.4" data-track-index="3" style="left:1220px; top:170px; width:620px; height:34px;"><div id="s12v2-embed-why-in"><b>--embed-certs=true</b> kyun?</div></div>
+    <div id="s12v2-embed1" class="clip line" data-start="186.04" data-duration="17.34" data-track-index="3" style="left:1220px; top:220px; width:620px; height:70px;"><div id="s12v2-embed1-in">kubeconfig file mein certs <b>embed</b> ho jate hain</div></div>
+    <div id="s12v2-embed2" class="clip line" data-start="187.36" data-duration="16.02" data-track-index="3" style="left:1220px; top:300px; width:620px; height:34px;"><div id="s12v2-embed2-in">alag files ka rasta nahi rakhna padta</div></div>
+    <div id="s12v2-embed3" class="clip line" data-start="189.3" data-duration="14.08" data-track-index="3" style="left:1220px; top:350px; width:620px; height:34px;"><div id="s12v2-embed3-in">File kahin bhi le jate hain, <b>certs sath</b> hain</div></div>
+    <div id="s12v2-start" class="clip line" data-start="191.5" data-duration="11.88" data-track-index="3" style="left:80px; top:700px; width:800px; height:34px;"><div id="s12v2-start-in">Service <b>start</b> karte hain</div></div>
+    <div id="s12v2-term5" class="clip term" data-start="191.5" data-duration="11.88" data-track-index="2" style="left:80px; top:750px; width:1760px; height:220px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s12v2-reload" class="clip tline cmd" data-start="191.5" data-duration="11.88" data-track-index="4" style="left:108px; top:823px; width:1700px;"><span id="s12v2-reload-t" class="tw" style="--nch:30">$ sudo systemctl daemon-reload</span><span id="s12v2-reload-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-enable" class="clip tline cmd" data-start="197.88" data-duration="5.5" data-track-index="4" style="left:108px; top:856px; width:1700px;"><span id="s12v2-enable-t" class="tw" style="--nch:44">$ sudo systemctl enable --now kube-scheduler</span><span id="s12v2-enable-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-enable-out" class="clip tline out" data-start="201.74" data-duration="1.64" data-track-index="4" style="left:108px; top:889px; width:1700px; font-size:16px;"><div id="s12v2-enable-out-in">Created symlink /etc/systemd/system/multi-user.target.wants/kube-scheduler.service → /etc/systemd/system/kube-scheduler.service</div></div>
+    <div id="s12v2-active-out" class="clip tline out-green" data-start="202.5" data-duration="0.88" data-track-index="4" style="left:108px; top:922px; width:1700px;"><div id="s12v2-active-out-in">active</div></div>
+    <div id="s12v2-test1" class="clip line" data-start="203.38" data-duration="16.84" data-track-index="3" style="left:80px; top:165px; width:1760px; height:34px;"><div id="s12v2-test1-in">Ab <b>asli test</b> karte hain — Pod banate hain bina nodeName ke</div></div>
+    <div id="s12v2-test2" class="clip line" data-start="204.46" data-duration="15.76" data-track-index="3" style="left:80px; top:215px; width:1760px; height:34px;"><div id="s12v2-test2-in">dekhte hain ke scheduler khud <b>nodeName</b> likhta hai ya nahi</div></div>
+    <div id="s12v2-yaml4" class="clip panel" data-start="203.38" data-duration="37.86" data-track-index="2" style="left:80px; top:270px; width:1760px; height:300px;"></div>
+    <div id="s12v2-yaml4-title" class="clip stitle" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:292px; width:1500px; height:44px;"><div id="s12v2-yaml4-title-in">podinfo-scheduler — Pod YAML (nodeName NAHI hai)</div></div>
+    <div id="s12v2-yaml4-r0" class="clip" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:352.0px; width:1700px;"><div class="frow" style="font-size:16px;">apiVersion: v1</div></div>
+    <div id="s12v2-yaml4-r1" class="clip" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:371.0px; width:1700px;"><div class="frow" style="font-size:16px;">kind: Pod</div></div>
+    <div id="s12v2-yaml4-r2" class="clip" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:390.0px; width:1700px;"><div class="frow" style="font-size:16px;">metadata:</div></div>
+    <div id="s12v2-yaml4-r3" class="clip hlrow" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:409.0px; width:1700px;"><div id="s12v2-yaml4-r3-in" class="frow" style="font-size:16px; padding-left:0;">  name: podinfo-scheduler</div></div>
+    <div id="s12v2-yaml4-r4" class="clip" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:428.0px; width:1700px;"><div class="frow" style="font-size:16px;">spec:</div></div>
+    <div id="s12v2-yaml4-r5" class="clip" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:447.0px; width:1700px;"><div class="frow" style="font-size:16px;">  automountServiceAccountToken: false</div></div>
+    <div id="s12v2-yaml4-r6" class="clip" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:466.0px; width:1700px;"><div class="frow" style="font-size:16px;">  containers:</div></div>
+    <div id="s12v2-yaml4-r7" class="clip" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:485.0px; width:1700px;"><div class="frow" style="font-size:16px;">    - name: podinfo</div></div>
+    <div id="s12v2-yaml4-r8" class="clip" data-start="203.38" data-duration="37.86" data-track-index="3" style="left:110px; top:504.0px; width:1700px;"><div class="frow" style="font-size:16px;">      image: ghcr.io/stefanprodan/podinfo:latest</div></div>
+    <div id="s12v2-yaml4-noname" class="clip pill orange" data-start="217.06" data-duration="24.18" data-track-index="3" style="left:80px; top:600px; width:420px; height:56px;"><div id="s12v2-yaml4-noname-in">is mein nodeName nahi hai</div></div>
+    <div id="s12v2-term6" class="clip term" data-start="211.06" data-duration="30.18" data-track-index="2" style="left:80px; top:660px; width:1760px; height:300px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s12v2-apply4" class="clip tline cmd" data-start="211.06" data-duration="30.18" data-track-index="4" style="left:108px; top:733px; width:1700px;"><span id="s12v2-apply4-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s12v2-apply4-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-apply4-out" class="clip tline out" data-start="220.22" data-duration="21.02" data-track-index="4" style="left:108px; top:766px; width:1700px;"><div id="s12v2-apply4-out-in">pod/podinfo-scheduler created</div></div>
+    <div id="s12v2-jp4" class="clip tline cmd" data-start="223.06" data-duration="18.18" data-track-index="4" style="left:108px; top:799px; width:1700px; font-size:19px;"><span id="s12v2-jp4-t" class="tw" style="--nch:66">$ kubectl get pod podinfo-scheduler -o jsonpath=&#x27;{.spec.nodeName}&#x27;</span><span id="s12v2-jp4-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-jp4-out" class="clip tline out-green" data-start="227.92" data-duration="13.32" data-track-index="4" style="left:108px; top:832px; width:1700px;"><div id="s12v2-jp4-out-in">worker-01</div></div>
+    <div id="s12v2-jp4-pill" class="clip pill green" data-start="231.56" data-duration="9.68" data-track-index="3" style="left:80px; top:985px; width:520px; height:56px;"><div id="s12v2-jp4-pill-in">&#10003; scheduler khud likh raha hai</div></div>
+    <div id="s12v2-pending" class="clip line" data-start="242.38" data-duration="12.62" data-track-index="3" style="left:80px; top:165px; width:1760px; height:34px;"><div id="s12v2-pending-in">Pod <b>Pending</b> rehta hai — kyunki us Node se koi kubelet attached nahi hai</div></div>
+    <div id="s12v2-pending-ok" class="clip line" data-start="247.3" data-duration="7.7" data-track-index="3" style="left:80px; top:215px; width:1200px; height:34px;"><div id="s12v2-pending-ok-in">Ye theek hai, <b>yehi lesson</b> hai</div></div>
+    <div id="s12v2-pending-lesson" class="clip line" data-start="249.84" data-duration="5.16" data-track-index="3" style="left:80px; top:265px; width:1760px; height:34px;"><div id="s12v2-pending-lesson-in">Scheduler apna kaam karta hai, node chunta hai — ab <b>kubelet</b> ka kaam baaki hai</div></div>
+    <div id="s12v2-ev-diary" class="clip line" data-start="255.18" data-duration="12.64" data-track-index="3" style="left:80px; top:165px; width:1760px; height:34px;"><div id="s12v2-ev-diary-in"><b>Events</b> Pod ki diary hoti hai — scheduler wahan likhta hai ke Pod kyun nahi assign hua</div></div>
+    <div id="s12v2-ev-if" class="clip line" data-start="263.16" data-duration="4.66" data-track-index="3" style="left:80px; top:215px; width:1600px; height:34px;"><div id="s12v2-ev-if-in">Agar <b>nodeName khaali</b> rahe to Events mein wajah dekhte hain</div></div>
+    <div id="s12v2-term7" class="clip term" data-start="267.82" data-duration="22.18" data-track-index="2" style="left:80px; top:270px; width:1760px; height:180px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s12v2-describe" class="clip tline cmd" data-start="267.82" data-duration="22.18" data-track-index="4" style="left:108px; top:343px; width:1700px;"><span id="s12v2-describe-t" class="tw" style="--nch:40">$ kubectl describe pod podinfo-scheduler</span><span id="s12v2-describe-c" class="caret">&#9612;</span></div>
+    <div id="s12v2-desc" class="clip panel" data-start="269.44" data-duration="20.56" data-track-index="2" style="left:80px; top:470px; width:1760px; height:500px;"></div>
+    <div id="s12v2-desc-r0" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:490.0px; width:1700px;"><div class="drow">Name:             podinfo-scheduler</div></div>
+    <div id="s12v2-desc-r1" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:505.5px; width:1700px;"><div class="drow">Namespace:        default</div></div>
+    <div id="s12v2-desc-r2" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:521.0px; width:1700px;"><div class="drow">Priority:         0</div></div>
+    <div id="s12v2-desc-r3" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:536.5px; width:1700px;"><div class="drow">Service Account:  default</div></div>
+    <div id="s12v2-desc-r4" class="clip hlrow" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:552.0px; width:1700px;"><div id="s12v2-desc-r4-in" class="drow" style="padding-left:0;">Node:             worker-01/</div></div>
+    <div id="s12v2-desc-r5" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:567.5px; width:1700px;"><div class="drow">Labels:           &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r6" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:583.0px; width:1700px;"><div class="drow">Annotations:      &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r7" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:598.5px; width:1700px;"><div class="drow">Status:           Pending</div></div>
+    <div id="s12v2-desc-r8" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:614.0px; width:1700px;"><div class="drow">IP:               </div></div>
+    <div id="s12v2-desc-r9" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:629.5px; width:1700px;"><div class="drow">IPs:              &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r10" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:645.0px; width:1700px;"><div class="drow">Containers:</div></div>
+    <div id="s12v2-desc-r11" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:660.5px; width:1700px;"><div class="drow">  podinfo:</div></div>
+    <div id="s12v2-desc-r12" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:676.0px; width:1700px;"><div class="drow">    Image:        ghcr.io/stefanprodan/podinfo:latest</div></div>
+    <div id="s12v2-desc-r13" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:691.5px; width:1700px;"><div class="drow">    Port:         &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r14" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:707.0px; width:1700px;"><div class="drow">    Host Port:    &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r15" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:722.5px; width:1700px;"><div class="drow">    Environment:  &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r16" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:738.0px; width:1700px;"><div class="drow">    Mounts:       &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r17" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:753.5px; width:1700px;"><div class="drow">Conditions:</div></div>
+    <div id="s12v2-desc-r18" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:769.0px; width:1700px;"><div class="drow">  Type           Status</div></div>
+    <div id="s12v2-desc-r19" class="clip hlrow" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:784.5px; width:1700px;"><div id="s12v2-desc-r19-in" class="drow" style="padding-left:0;">  PodScheduled   True </div></div>
+    <div id="s12v2-desc-r20" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:800.0px; width:1700px;"><div class="drow">Volumes:         &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r21" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:815.5px; width:1700px;"><div class="drow">QoS Class:       BestEffort</div></div>
+    <div id="s12v2-desc-r22" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:831.0px; width:1700px;"><div class="drow">Node-Selectors:  &lt;none&gt;</div></div>
+    <div id="s12v2-desc-r23" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:846.5px; width:1700px;"><div class="drow">Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s</div></div>
+    <div id="s12v2-desc-r24" class="clip" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:862.0px; width:1700px;"><div class="drow">                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s</div></div>
+    <div id="s12v2-desc-r25" class="clip hlrow" data-start="269.44" data-duration="20.56" data-track-index="3" style="left:110px; top:877.5px; width:1700px;"><div id="s12v2-desc-r25-in" class="drow" style="padding-left:0;">Events:          &lt;none&gt;</div></div>
+    <div id="s12v2-cond1" class="clip line" data-start="277.04" data-duration="12.96" data-track-index="3" style="left:80px; top:990px; width:1200px; height:34px;"><div id="s12v2-cond1-in">Agar <b>untolerated taint</b> dikhe to taint hatate hain</div></div>
+    <div id="s12v2-cond2" class="clip line" data-start="282" data-duration="8" data-track-index="3" style="left:80px; top:1030px; width:1760px; height:34px;"><div id="s12v2-cond2-in">Agar <b>Too many pods</b> dikhe to status patch chalate hain, phir scheduler khud bind kar deta hai</div></div>
+    <div id="s12v2-verdict" class="clip pill green" data-start="290.32" data-duration="6.7" data-track-index="3" style="left:80px; top:165px; width:900px; height:56px;"><div id="s12v2-verdict-in">Yahan: Events &lt;none&gt; — nodeName pehle se worker-01 hai</div></div>
+    <div id="s12v2-close" class="clip line" data-start="292.14" data-duration="4.88" data-track-index="3" style="left:80px; top:240px; width:1760px; height:34px;"><div id="s12v2-close-in">Scheduler kaam kar raha hai. Ab aakhri component — <b>nigraan, controller-manager</b>.</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at, rate) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / rate, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / rate);
+    }
+    function hlRow(sel, at, color) {
+      const bg = color === "green" ? "rgba(34,197,94,0.16)" : "rgba(245,158,11,0.16)";
+      const bd = color === "green" ? "#22c55e" : "#f59e0b";
+      tl.to(sel, { backgroundColor: bg, borderLeftColor: bd, duration: 0.3, ease: "none" }, at);
+    }
+    function badgeIn(sel, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, at);
+    }
+    fadeIn("#s12v2-header", "#s12v2-header-in", 0);
+    fadeIn("#s12v2-intro1", "#s12v2-intro1-in", 0);
+    fadeIn("#s12v2-intro2", "#s12v2-intro2-in", 3.12);
+    fadeIn("#s12v2-intro3", "#s12v2-intro3-in", 6.68);
+    fadeIn("#s12v2-ver", "#s12v2-ver-in", 8.1);
+    fadeIn("#s12v2-term1", null, 11.88);
+    fadeIn("#s12v2-installed", "#s12v2-installed-in", 26);
+    fadeIn("#s12v2-trap", "#s12v2-trap-in", 26.7);
+    fadeIn("#s12v2-trap1", "#s12v2-trap1-in", 27.98);
+    fadeIn("#s12v2-trap-q", "#s12v2-trap-q-in", 30.5);
+    fadeIn("#s12v2-trap2", "#s12v2-trap2-in", 32.88);
+    fadeIn("#s12v2-trap3", "#s12v2-trap3-in", 38.88);
+    fadeIn("#s12v2-trap4", "#s12v2-trap4-in", 44.02);
+    fadeIn("#s12v2-unit", null, 47.38);
+    fadeIn("#s12v2-unit-path", "#s12v2-unit-path-in", 47.38);
+    fadeIn("#s12v2-unit-r0", null, 47.38);
+    fadeIn("#s12v2-unit-r1", null, 47.38);
+    fadeIn("#s12v2-unit-r2", null, 47.38);
+    fadeIn("#s12v2-unit-r3", "#s12v2-unit-r3-in", 47.38);
+    fadeIn("#s12v2-unit-r4", "#s12v2-unit-r4-in", 47.38);
+    fadeIn("#s12v2-unit-r5", null, 47.38);
+    fadeIn("#s12v2-unit-r6", null, 47.38);
+    fadeIn("#s12v2-unit-r7", "#s12v2-unit-r7-in", 47.38);
+    fadeIn("#s12v2-unit-r8", null, 47.38);
+    fadeIn("#s12v2-unit-r9", "#s12v2-unit-r9-in", 47.38);
+    fadeIn("#s12v2-unit-r10", null, 47.38);
+    fadeIn("#s12v2-unit-r11", null, 47.38);
+    fadeIn("#s12v2-unit-r12", null, 47.38);
+    fadeIn("#s12v2-unit-r13", null, 47.38);
+    fadeIn("#s12v2-unit-intro", "#s12v2-unit-intro-in", 47.38);
+    fadeIn("#s12v2-unit-after", "#s12v2-unit-after-in", 57.04);
+    fadeIn("#s12v2-unit-exec", "#s12v2-unit-exec-in", 63);
+    fadeIn("#s12v2-unit-restart", "#s12v2-unit-restart-in", 70);
+    fadeIn("#s12v2-term2", null, 71.26);
+    fadeIn("#s12v2-cert-need", "#s12v2-cert-need-in", 82.44);
+    fadeIn("#s12v2-cert-cn", "#s12v2-cert-cn-in", 88.44);
+    fadeIn("#s12v2-cert-rbac", "#s12v2-cert-rbac-in", 91.8);
+    fadeIn("#s12v2-cert-make", "#s12v2-cert-make-in", 96.12);
+    fadeIn("#s12v2-term3", null, 106.06);
+    fadeIn("#s12v2-cert-done", "#s12v2-cert-done-in", 128.02);
+    fadeIn("#s12v2-kc-intro", "#s12v2-kc-intro-in", 131.9);
+    fadeIn("#s12v2-kc-what", "#s12v2-kc-what-in", 134.84);
+    fadeIn("#s12v2-term4", null, 131.2);
+    fadeIn("#s12v2-conf", null, 185);
+    fadeIn("#s12v2-conf-path", "#s12v2-conf-path-in", 185);
+    fadeIn("#s12v2-conf-r0", null, 185);
+    fadeIn("#s12v2-conf-r1", null, 185);
+    fadeIn("#s12v2-conf-r2", null, 185);
+    fadeIn("#s12v2-conf-r3", "#s12v2-conf-r3-in", 185);
+    fadeIn("#s12v2-conf-r4", null, 185);
+    fadeIn("#s12v2-conf-r5", null, 185);
+    fadeIn("#s12v2-conf-r6", null, 185);
+    fadeIn("#s12v2-conf-r7", null, 185);
+    fadeIn("#s12v2-conf-r8", null, 185);
+    fadeIn("#s12v2-conf-r9", null, 185);
+    fadeIn("#s12v2-conf-r10", null, 185);
+    fadeIn("#s12v2-conf-r11", null, 185);
+    fadeIn("#s12v2-conf-r12", null, 185);
+    fadeIn("#s12v2-conf-r13", null, 185);
+    fadeIn("#s12v2-conf-r14", null, 185);
+    fadeIn("#s12v2-conf-r15", null, 185);
+    fadeIn("#s12v2-conf-r16", "#s12v2-conf-r16-in", 185);
+    fadeIn("#s12v2-conf-r17", "#s12v2-conf-r17-in", 185);
+    fadeIn("#s12v2-embed-why", "#s12v2-embed-why-in", 184.98);
+    fadeIn("#s12v2-embed1", "#s12v2-embed1-in", 186.04);
+    fadeIn("#s12v2-embed2", "#s12v2-embed2-in", 187.36);
+    fadeIn("#s12v2-embed3", "#s12v2-embed3-in", 189.3);
+    fadeIn("#s12v2-start", "#s12v2-start-in", 191.5);
+    fadeIn("#s12v2-term5", null, 191.5);
+    fadeIn("#s12v2-test1", "#s12v2-test1-in", 203.38);
+    fadeIn("#s12v2-test2", "#s12v2-test2-in", 204.46);
+    fadeIn("#s12v2-yaml4", null, 203.38);
+    fadeIn("#s12v2-yaml4-title", "#s12v2-yaml4-title-in", 203.38);
+    fadeIn("#s12v2-yaml4-r0", null, 203.38);
+    fadeIn("#s12v2-yaml4-r1", null, 203.38);
+    fadeIn("#s12v2-yaml4-r2", null, 203.38);
+    fadeIn("#s12v2-yaml4-r3", "#s12v2-yaml4-r3-in", 203.38);
+    fadeIn("#s12v2-yaml4-r4", null, 203.38);
+    fadeIn("#s12v2-yaml4-r5", null, 203.38);
+    fadeIn("#s12v2-yaml4-r6", null, 203.38);
+    fadeIn("#s12v2-yaml4-r7", null, 203.38);
+    fadeIn("#s12v2-yaml4-r8", null, 203.38);
+    fadeIn("#s12v2-yaml4-noname", "#s12v2-yaml4-noname-in", 217.06);
+    fadeIn("#s12v2-term6", null, 211.06);
+    fadeIn("#s12v2-jp4-pill", "#s12v2-jp4-pill-in", 231.56);
+    fadeIn("#s12v2-pending", "#s12v2-pending-in", 242.38);
+    fadeIn("#s12v2-pending-ok", "#s12v2-pending-ok-in", 247.3);
+    fadeIn("#s12v2-pending-lesson", "#s12v2-pending-lesson-in", 249.84);
+    fadeIn("#s12v2-ev-diary", "#s12v2-ev-diary-in", 255.18);
+    fadeIn("#s12v2-ev-if", "#s12v2-ev-if-in", 263.16);
+    fadeIn("#s12v2-term7", null, 267.82);
+    fadeIn("#s12v2-desc", null, 269.44);
+    fadeIn("#s12v2-desc-r0", null, 269.44);
+    fadeIn("#s12v2-desc-r1", null, 269.44);
+    fadeIn("#s12v2-desc-r2", null, 269.44);
+    fadeIn("#s12v2-desc-r3", null, 269.44);
+    fadeIn("#s12v2-desc-r4", "#s12v2-desc-r4-in", 269.44);
+    fadeIn("#s12v2-desc-r5", null, 269.44);
+    fadeIn("#s12v2-desc-r6", null, 269.44);
+    fadeIn("#s12v2-desc-r7", null, 269.44);
+    fadeIn("#s12v2-desc-r8", null, 269.44);
+    fadeIn("#s12v2-desc-r9", null, 269.44);
+    fadeIn("#s12v2-desc-r10", null, 269.44);
+    fadeIn("#s12v2-desc-r11", null, 269.44);
+    fadeIn("#s12v2-desc-r12", null, 269.44);
+    fadeIn("#s12v2-desc-r13", null, 269.44);
+    fadeIn("#s12v2-desc-r14", null, 269.44);
+    fadeIn("#s12v2-desc-r15", null, 269.44);
+    fadeIn("#s12v2-desc-r16", null, 269.44);
+    fadeIn("#s12v2-desc-r17", null, 269.44);
+    fadeIn("#s12v2-desc-r18", null, 269.44);
+    fadeIn("#s12v2-desc-r19", "#s12v2-desc-r19-in", 269.44);
+    fadeIn("#s12v2-desc-r20", null, 269.44);
+    fadeIn("#s12v2-desc-r21", null, 269.44);
+    fadeIn("#s12v2-desc-r22", null, 269.44);
+    fadeIn("#s12v2-desc-r23", null, 269.44);
+    fadeIn("#s12v2-desc-r24", null, 269.44);
+    fadeIn("#s12v2-desc-r25", "#s12v2-desc-r25-in", 269.44);
+    fadeIn("#s12v2-cond1", "#s12v2-cond1-in", 277.04);
+    fadeIn("#s12v2-cond2", "#s12v2-cond2-in", 282);
+    fadeIn("#s12v2-verdict", "#s12v2-verdict-in", 290.32);
+    fadeIn("#s12v2-close", "#s12v2-close-in", 292.14);
+    hlRow("#s12v2-unit-r3", 57.04, "orange");
+    hlRow("#s12v2-unit-r4", 60.66, "orange");
+    hlRow("#s12v2-unit-r7", 63, "orange");
+    hlRow("#s12v2-unit-r9", 70, "orange");
+    hlRow("#s12v2-conf-r3", 187, "green");
+    hlRow("#s12v2-conf-r16", 190, "green");
+    hlRow("#s12v2-conf-r17", 190.5, "green");
+    hlRow("#s12v2-yaml4-r3", 214, "orange");
+    hlRow("#s12v2-desc-r4", 272.08, "orange");
+    hlRow("#s12v2-desc-r19", 273.46, "green");
+    hlRow("#s12v2-desc-r25", 275.68, "orange");
+    lineFade("#s12v2-ver-lock", 11.88);
+    lineFade("#s12v2-cd", 13.82);
+    lineFade("#s12v2-curl", 16.78);
+    lineFade("#s12v2-install", 21.58);
+    lineFade("#s12v2-ls", 24.6);
+    lineFade("#s12v2-ls-out", 25.5);
+    lineFade("#s12v2-tee", 71.26);
+    lineFade("#s12v2-tee-out", 77.16);
+    lineFade("#s12v2-cdpki", 106.06);
+    lineFade("#s12v2-genrsa", 110.74);
+    lineFade("#s12v2-req", 115.78);
+    lineFade("#s12v2-x509a", 121.76);
+    lineFade("#s12v2-x509b", 124.74);
+    lineFade("#s12v2-x509o1", 125.42);
+    lineFade("#s12v2-x509o2", 126.08);
+    lineFade("#s12v2-ls-out", 126.5);
+    lineFade("#s12v2-cdhome", 127.5);
+    lineFade("#s12v2-kc-cluster-l1", 131.9);
+    lineFade("#s12v2-kc-cluster-l2", 131.9);
+    lineFade("#s12v2-kc-cluster-l3", 131.9);
+    lineFade("#s12v2-kc-cluster-l4", 131.9);
+    lineFade("#s12v2-kc-cluster-out", 156.88);
+    lineFade("#s12v2-kc-cred-l1", 157.42);
+    lineFade("#s12v2-kc-cred-l2", 157.42);
+    lineFade("#s12v2-kc-cred-l3", 157.42);
+    lineFade("#s12v2-kc-cred-l4", 157.42);
+    lineFade("#s12v2-kc-cred-out", 165.68);
+    lineFade("#s12v2-kc-ctx-l1", 166.92);
+    lineFade("#s12v2-kc-ctx-l2", 166.92);
+    lineFade("#s12v2-kc-ctx-l3", 166.92);
+    lineFade("#s12v2-kc-ctx-out", 175.14);
+    lineFade("#s12v2-kc-use-l1", 176.14);
+    lineFade("#s12v2-kc-use-l2", 176.14);
+    lineFade("#s12v2-kc-use-out", 184.98);
+    lineFade("#s12v2-reload", 191.5);
+    lineFade("#s12v2-enable", 197.88);
+    lineFade("#s12v2-enable-out", 201.74);
+    lineFade("#s12v2-active-out", 202.5);
+    lineFade("#s12v2-apply4", 211.06);
+    lineFade("#s12v2-apply4-out", 220.22);
+    lineFade("#s12v2-jp4", 223.06);
+    lineFade("#s12v2-jp4-out", 227.92);
+    lineFade("#s12v2-describe", 267.82);
+    typeLine("#s12v2-ver-lock-t", "#s12v2-ver-lock-c", 22, 11.88, 15.0);
+    typeLine("#s12v2-cd-t", "#s12v2-cd-c", 6, 13.82, 15.0);
+    typeLine("#s12v2-curl-t", "#s12v2-curl-c", 79, 16.78, 25.0);
+    typeLine("#s12v2-install-t", "#s12v2-install-c", 51, 21.58, 15.0);
+    typeLine("#s12v2-tee-t", "#s12v2-tee-c", 73, 71.26, 25.0);
+    typeLine("#s12v2-cdpki-t", "#s12v2-cdpki-c", 24, 106.06, 15.0);
+    typeLine("#s12v2-genrsa-t", "#s12v2-genrsa-c", 45, 110.74, 15.0);
+    typeLine("#s12v2-req-t", "#s12v2-req-c", 95, 115.78, 25.0);
+    typeLine("#s12v2-x509a-t", "#s12v2-x509a-c", 63, 121.76, 30.0);
+    typeLine("#s12v2-x509b-t", "#s12v2-x509b-c", 36, 124.74, 30.0);
+    typeLine("#s12v2-cdhome-t", "#s12v2-cdhome-c", 4, 127.5, 15.0);
+    typeLine("#s12v2-reload-t", "#s12v2-reload-c", 30, 191.5, 15.0);
+    typeLine("#s12v2-enable-t", "#s12v2-enable-c", 44, 197.88, 15.0);
+    typeLine("#s12v2-apply4-t", "#s12v2-apply4-c", 26, 211.06, 15.0);
+    typeLine("#s12v2-jp4-t", "#s12v2-jp4-c", 66, 223.06, 30.0);
+    typeLine("#s12v2-describe-t", "#s12v2-describe-c", 40, 267.82, 25.0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene12-v2"] = tl;
+  </script>
+</template>
