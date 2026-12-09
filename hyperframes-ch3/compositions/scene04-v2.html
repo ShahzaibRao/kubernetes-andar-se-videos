@@ -1,0 +1,650 @@
+<template>
+  <style>
+    /* Scene 04 v2 — Chapter 3 Segment 4: "etcd ko taala lagao: TLS aur mTLS"
+       (406.3000s = 12189 frames @30fps; voice 405.7707s).
+       Word-sync: word-times/seg04-small.json primary (496 words);
+       seg04-base.json cross-check (282 words). BASE 8x "LDP" repeat
+       283-309s EXCLUDED. ESTIMATED beats (both models fail): 108.0,
+       178.0, 180.0, 184.0, 232.0, 238.0, 242.0, 246.0, 248.0, 250.5,
+       263.8, 272.0, 276.17/279.57 (base anchors), 283.5, 287.0, 293.0.
+       Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (healthy only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px
+       rise (Ch1/Ch2 pattern). Every reveal gets a ding (126); one
+       whoosh at 0; ONE buzz at 303.06 (mTLS curl fail).
+       Health: no invented curl/etcdctl output text — "healthy"
+       indicator only. Phases replace each other via finite durations. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    /* top-level clips only: nested terminal lines carry class=clip too
+       but must stay in flow inside .term-body */
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel .ptitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .pill.big { font-size: 30px; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.mono { font-family: "JetBrains Mono", monospace; font-size: 24px; }
+    .line.mono.green { color: #22c55e; font-weight: 700; }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+    }
+    .card .cname {
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .card .cname.orange { color: #f59e0b; }
+    .card .role {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 16px;
+    }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .box {
+      border-radius: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .box.green {
+      background: #12161d;
+      border: 2px solid #22c55e;
+      color: #22c55e;
+      font-size: 28px;
+    }
+    .box.red {
+      background: #12161d;
+      border: 2px solid #ef4444;
+      color: #ef4444;
+      font-size: 28px;
+    }
+    .pathbar {
+      background: #141a22;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .codeline.hl {
+      background: rgba(245, 158, 11, 0.16);
+      border-left: 4px solid #f59e0b;
+      padding-left: 8px;
+      color: #fbbf24;
+      font-weight: 800;
+    }
+    .codeline.added {
+      background: rgba(34, 197, 94, 0.08);
+      border-left: 4px solid #22c55e;
+      padding-left: 8px;
+    }
+    .tline.out { color: #c9d4de; }
+    .tline.err { color: #ef4444; font-weight: 700; }
+  </style>
+  <div id="root" data-composition-id="scene04-v2" data-width="1920" data-height="1080">
+    <div id="scene04-header" class="clip header" data-start="0" data-duration="406.3" data-track-index="1" style=""><div id="scene04-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">etcd ko taala lagao: TLS aur mTLS</div></div></div>
+        <div id="scene04-a-plain" class="clip panel" data-start="3.66" data-duration="16" data-track-index="2" style="left:80px; top:150px; width:820px; height:320px;"></div>
+        <div id="scene04-a-plaint" class="clip utitle" data-start="3.66" data-duration="16" data-track-index="3" style="left:110px; top:172px; width:760px; height:44px;"><div id="scene04-a-plaint-in">PLAIN HTTP</div></div>
+        <div id="scene04-a-plainl" class="clip line" data-start="3.66" data-duration="16" data-track-index="3" style="left:110px; top:240px; width:760px; height:34px;"><div id="scene04-a-plainl-in">Abhi plain chal raha hai</div></div>
+        <div id="scene04-a-plainl2" class="clip line" data-start="3.66" data-duration="16" data-track-index="3" style="left:110px; top:290px; width:760px; height:34px;"><div id="scene04-a-plainl2-in">ab <b>band karte hain</b></div></div>
+        <div id="scene04-a-ca" class="clip panel" data-start="7.56" data-duration="12.1" data-track-index="2" style="left:1020px; top:150px; width:820px; height:470px;"></div>
+        <div id="scene04-a-cat" class="clip utitle" data-start="7.56" data-duration="12.1" data-track-index="3" style="left:1050px; top:172px; width:760px; height:44px;"><div id="scene04-a-cat-in">etcd ka apna CA</div></div>
+        <div id="scene04-a-alag" class="clip line" data-start="9.72" data-duration="9.94" data-track-index="3" style="left:1050px; top:240px; width:760px; height:34px;"><div id="scene04-a-alag-in">Kubernetes wale CA se <b>alag</b></div></div>
+        <div id="scene04-a-two" class="clip pill orange" data-start="10.44" data-duration="9.22" data-track-index="3" style="left:1050px; top:290px; width:420px; height:50px;"><div id="scene04-a-two-in">Sirf 2 certificates</div></div>
+        <div id="scene04-a-server" class="clip card" data-start="13.46" data-duration="6.2" data-track-index="3" style="left:1050px; top:360px; width:360px; height:110px;"><div id="scene04-a-server-in"><div class="cname orange">server cert</div><div class="role">etcd ka</div></div></div>
+        <div id="scene04-a-client" class="clip card" data-start="14.98" data-duration="4.68" data-track-index="3" style="left:1450px; top:360px; width:360px; height:110px;"><div id="scene04-a-client-in"><div class="cname orange">client cert</div><div class="role">etcdctl + apiserver</div></div></div>
+        <div id="scene04-a-share" class="clip line" data-start="17.96" data-duration="1.7" data-track-index="3" style="left:1050px; top:500px; width:760px; height:34px;"><div id="scene04-a-share-in">jo etcdctl aur apiserver <b>share karte hain</b></div></div>
+        <div id="scene04-b-term" class="clip term" data-start="19.66" data-duration="33.4" data-track-index="2" style="left:80px; top:150px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/etcd/pki</span></div><div class="term-body" style="font-size:22px;"><div id="scene04-b-l1" class="clip tline cmd" data-start="20.6" data-duration="32.46" data-track-index="4"><span id="scene04-b-l1-t0" class="tw" style="--nch:29">$ sudo mkdir -p /etc/etcd/pki</span><span id="scene04-b-l1-c" class="caret">&#9612;</span></div><div id="scene04-b-l2" class="clip tline cmd" data-start="25.9333" data-duration="27.1267" data-track-index="4"><span id="scene04-b-l2-t0" class="tw" style="--nch:18">$ cd /etc/etcd/pki</span><span id="scene04-b-l2-c" class="caret">&#9612;</span></div>        <div id="scene04-b-pwd" class="clip tline cmd" data-start="28.3933" data-duration="24.6667"><span id="scene04-b-pwd-t0" class="tw" style="--nch:5">$ pwd</span><span id="scene04-b-pwd-c" class="caret">&#9612;</span></div>        <div id="scene04-b-pwd-out" class="clip tline out" data-start="28.9267" data-duration="24.1333">/etc/etcd/pki</div><div id="scene04-b-l3" class="clip tline cmd" data-start="30.9267" data-duration="22.1333" data-track-index="4"><span id="scene04-b-l3-t0" class="tw" style="--nch:38">$ sudo openssl genrsa -out ca.key 4096</span><span id="scene04-b-l3-c" class="caret">&#9612;</span></div><div id="scene04-b-l4" class="clip tline cmd" data-start="39.3" data-duration="13.76" data-track-index="4"><span id="scene04-b-l4-t0" class="tw" style="--nch:66">$ sudo openssl req -x509 -new -nodes -key ca.key -out ca.crt -subj</span><span id="scene04-b-l4-t1" class="tw" style="--nch:30">&nbsp;"/CN=etcd" -sha256 -days 3650</span><span id="scene04-b-l4-c" class="caret">&#9612;</span></div></div></div>
+        <div id="scene04-b-label" class="clip ylabel" data-start="19.66" data-duration="33.4" data-track-index="3" style="left:1200px; top:150px; width:640px; height:40px;"><div id="scene04-b-label-in">CA BANAO</div></div>
+        <div id="scene04-b-path" class="clip card" data-start="23.1933" data-duration="29.8667" data-track-index="3" style="left:1200px; top:210px; width:640px; height:56px;"><div id="scene04-b-path-in"><div class="cname mono">/etc/etcd/pki</div></div></div>
+        <div id="scene04-b-4096" class="clip chip mono" data-start="36.76" data-duration="16.3" data-track-index="3" style="left:1200px; top:300px; width:300px; height:50px;"><div id="scene04-b-4096-in">4096 bit</div></div>
+        <div id="scene04-b-cn" class="clip chip mono" data-start="46.32" data-duration="6.74" data-track-index="3" style="left:1200px; top:370px; width:300px; height:50px;"><div id="scene04-b-cn-in">CN=etcd</div></div>
+        <div id="scene04-b-3650" class="clip chip mono" data-start="49.9" data-duration="3.16" data-track-index="3" style="left:1200px; top:440px; width:300px; height:50px;"><div id="scene04-b-3650-in">3650 din</div></div>
+        <div id="scene04-c-code" class="clip codeblock" data-start="53.06" data-duration="29.2" data-track-index="2" style="left: 80px; top: 220px; width: 1080px; height: 600px"></div>
+        <div id="scene04-c-title" class="clip utitle" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 110px; top: 242px; width: 900px; height: 44px"><div id="scene04-c-title-in">server.cnf</div></div>
+        <div id="scene04-c-l1" class="clip codeline sect" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 296px; width: 1000px; height: 34px"><div id="scene04-c-l1-in">[ req ]</div></div>
+        <div id="scene04-c-l2" class="clip codeline dim" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 330px; width: 1000px; height: 34px"><div id="scene04-c-l2-in">default_bits = 2048</div></div>
+        <div id="scene04-c-l3" class="clip codeline dim" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 364px; width: 1000px; height: 34px"><div id="scene04-c-l3-in">distinguished_name = req_distinguished_name</div></div>
+        <div id="scene04-c-l4" class="clip codeline dim" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 398px; width: 1000px; height: 34px"><div id="scene04-c-l4-in">req_extensions = req_ext</div></div>
+        <div id="scene04-c-l5" class="clip codeline dim" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 432px; width: 1000px; height: 34px"><div id="scene04-c-l5-in">prompt = no</div></div>
+        <div id="scene04-c-l6" class="clip codeline sect" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 466px; width: 1000px; height: 34px"><div id="scene04-c-l6-in">[ req_distinguished_name ]</div></div>
+        <div id="scene04-c-l7" class="clip codeline" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 500px; width: 1000px; height: 34px"><div id="scene04-c-l7-in">CN = server</div></div>
+        <div id="scene04-c-l8" class="clip codeline sect" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 534px; width: 1000px; height: 34px"><div id="scene04-c-l8-in">[ req_ext ]</div></div>
+        <div id="scene04-c-l9" class="clip codeline" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 568px; width: 1000px; height: 34px"><div id="scene04-c-l9-in">subjectAltName = @alt_names</div></div>
+        <div id="scene04-c-l10" class="clip codeline sect" data-start="53.06" data-duration="29.2" data-track-index="3" style="left: 140px; top: 602px; width: 1000px; height: 34px"><div id="scene04-c-l10-in">[ alt_names ]</div></div>
+        <div id="scene04-c-l11" class="clip codeline" data-start="60.84" data-duration="21.42" data-track-index="3" style="left: 140px; top: 636px; width: 1000px; height: 34px"><div id="scene04-c-l11-in">DNS.1 = localhost</div></div>
+        <div id="scene04-c-l12" class="clip codeline" data-start="61.96" data-duration="20.3" data-track-index="3" style="left: 140px; top: 670px; width: 1000px; height: 34px"><div id="scene04-c-l12-in">DNS.2 = $(hostname)</div></div>
+        <div id="scene04-c-l13" class="clip codeline" data-start="64.04" data-duration="18.22" data-track-index="3" style="left: 140px; top: 704px; width: 1000px; height: 34px"><div id="scene04-c-l13-in">IP.1 = 127.0.0.1</div></div>
+        <div id="scene04-c-l14" class="clip codeline" data-start="68.62" data-duration="13.64" data-track-index="3" style="left: 140px; top: 738px; width: 1000px; height: 34px"><div id="scene04-c-l14-in">IP.2 = ::1</div></div>
+        <div id="scene04-c-l15" class="clip codeline hl" data-start="70.3" data-duration="11.96" data-track-index="3" style="left: 140px; top: 772px; width: 1000px; height: 34px"><div id="scene04-c-l15-in">IP.3 = $(hostname -I | awk '{print $1}')</div></div>
+        <div id="scene04-c-suno" class="clip line" data-start="57.06" data-duration="25.2" data-track-index="3" style="left:1200px; top:230px; width:640px; height:34px;"><div id="scene04-c-suno-in">Pehle suno &mdash; is mein <b>kya likh raha hoon</b></div></div>
+        <div id="scene04-c-ipval" class="clip chip mono" data-start="65.18" data-duration="17.08" data-track-index="3" style="left:1200px; top:300px; width:300px; height:50px;"><div id="scene04-c-ipval-in">127.0.0.1</div></div>
+        <div id="scene04-c-host" class="clip chip mono" data-start="70.74" data-duration="11.52" data-track-index="3" style="left:1200px; top:370px; width:340px; height:50px;"><div id="scene04-c-host-in">hostname -I</div></div>
+        <div id="scene04-c-strip" class="clip codeblock" data-start="74.7" data-duration="7.56" data-track-index="2" style="left: 80px; top: 880px; width: 1760px; height: 120px"></div>
+        <div id="scene04-c-cmd" class="clip tline cmd" data-start="74.7" data-duration="7.56" data-track-index="4" style="left: 110px; top: 900px; width: 1000px; font-size: 22px"><span id="scene04-c-cmd-t0" class="tw" style="--nch:33">$ cat &lt;&lt;EOF | sudo tee server.cnf</span><span id="scene04-c-cmd-c" class="caret">&#9612;</span></div>
+        <div id="scene04-c-done" class="clip line green" data-start="80.64" data-duration="1.62" data-track-index="3" style="left:1150px; top:947px; width:660px; height:34px;"><div id="scene04-c-done-in">&#10003; server.cnf likh jati hai</div></div>
+        <div id="scene04-d-panel" class="clip panel" data-start="82.26" data-duration="27.76" data-track-index="2" style="left:80px; top:150px; width:1760px; height:800px;"></div>
+        <div id="scene04-d-ruko" class="clip utitle" data-start="82.26" data-duration="27.76" data-track-index="3" style="left:110px; top:172px; width:1700px; height:44px;"><div id="scene04-d-ruko-in">RUKO</div></div>
+        <div id="scene04-d-zaroori" class="clip line" data-start="83.1" data-duration="26.92" data-track-index="3" style="left:110px; top:230px; width:1700px; height:34px;"><div id="scene04-d-zaroori-in">ye IP wali line <b>zaroori</b> hai</div></div>
+        <div id="scene04-d-grep" class="clip chip mono" data-start="85.36" data-duration="24.66" data-track-index="3" style="left:110px; top:290px; width:220px; height:44px;"><div id="scene04-d-grep-in">grep eth</div></div>
+        <div id="scene04-d-nokam" class="clip line" data-start="86.66" data-duration="23.36" data-track-index="3" style="left:350px; top:296px; width:900px; height:34px;"><div id="scene04-d-nokam-in">yahan kaam nahi karta</div></div>
+        <div id="scene04-d-eth0" class="clip box red" data-start="90.18" data-duration="19.84" data-track-index="3" style="left:110px; top:360px; width:300px; height:60px;"><div id="scene04-d-eth0-in">eth0 &#10007;</div></div>
+        <div id="scene04-d-ens5" class="clip box green" data-start="90.18" data-duration="19.84" data-track-index="3" style="left:440px; top:360px; width:300px; height:60px;"><div id="scene04-d-ens5-in">ens5 &#10003;</div></div>
+        <div id="scene04-d-khaali" class="clip line" data-start="93.96" data-duration="16.06" data-track-index="3" style="left:110px; top:440px; width:1700px; height:34px;"><div id="scene04-d-khaali-in">IP.3 <b>khaali</b> reh jata hai</div></div>
+        <div id="scene04-d-bad" class="clip line red mono" data-start="96.36" data-duration="13.66" data-track-index="3" style="left:110px; top:500px; width:1700px; height:40px;"><div id="scene04-d-bad-in">openssl: bad ip address</div></div>
+        <div id="scene04-d-fail" class="clip line" data-start="98.62" data-duration="11.4" data-track-index="3" style="left:110px; top:560px; width:1700px; height:34px;"><div id="scene04-d-fail-in">openssl <b>fail</b> ho jata hai</div></div>
+        <div id="scene04-d-nahi" class="clip line" data-start="101" data-duration="9.02" data-track-index="3" style="left:110px; top:620px; width:1700px; height:34px;"><div id="scene04-d-nahi-in">server.crt <b>banta hi nahi</b></div></div>
+        <div id="scene04-d-fix" class="clip chip mono" data-start="102.66" data-duration="7.36" data-track-index="3" style="left:110px; top:700px; width:340px; height:50px;"><div id="scene04-d-fix-in">hostname -I</div></div>
+        <div id="scene04-d-pehla" class="clip line" data-start="103.78" data-duration="6.24" data-track-index="3" style="left:470px; top:706px; width:1200px; height:34px;"><div id="scene04-d-pehla-in">interface ka naam dekhe baghair <b>pehla IP</b> deta hai</div></div>
+        <div id="scene04-d-ipchip" class="clip chip mono" data-start="107.22" data-duration="2.8" data-track-index="3" style="left:110px; top:770px; width:260px; height:50px;"><div id="scene04-d-ipchip-in">pehla IP</div></div>
+        <div id="scene04-d-theek" class="clip line green" data-start="109.18" data-duration="0.84" data-track-index="3" style="left:400px; top:776px; width:900px; height:34px;"><div id="scene04-d-theek-in">&#10003; Is liye ye line theek hai</div></div>
+        <div id="scene04-e-term" class="clip term" data-start="110.02" data-duration="68.5067" data-track-index="2" style="left:80px; top:150px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/etcd/pki</span></div><div class="term-body" style="font-size:22px;"><div id="scene04-e-l1" class="clip tline cmd" data-start="112.64" data-duration="65.8867" data-track-index="4"><span id="scene04-e-l1-t0" class="tw" style="--nch:42">$ sudo openssl genrsa -out server.key 2048</span><span id="scene04-e-l1-c" class="caret">&#9612;</span></div><div id="scene04-e-l2" class="clip tline cmd" data-start="120.66" data-duration="57.8667" data-track-index="4"><span id="scene04-e-l2-t0" class="tw" style="--nch:63">$ sudo openssl req -new -key server.key -out server.csr -config</span><span id="scene04-e-l2-t1" class="tw" style="--nch:11">&nbsp;server.cnf</span><span id="scene04-e-l2-c" class="caret">&#9612;</span></div><div id="scene04-e-l3" class="clip tline cmd" data-start="132.6533" data-duration="45.8733" data-track-index="4"><span id="scene04-e-l3-t0" class="tw" style="--nch:66">$ sudo openssl x509 -req -in server.csr -out server.crt -CA ca.crt</span><span id="scene04-e-l3-t1" class="tw" style="--nch:64">&nbsp;-CAkey ca.key -days 365 -extfile server.cnf -extensions req_ext</span><span id="scene04-e-l3-c" class="caret">&#9612;</span></div>        <div id="scene04-e-x509-o1" class="clip tline out" data-start="141.52" data-duration="37.0067">Certificate request self-signature ok</div>        <div id="scene04-e-x509-o2" class="clip tline out" data-start="141.52" data-duration="37.0067">subject=CN = server</div><div id="scene04-e-l4" class="clip tline cmd" data-start="154.34" data-duration="24.1867" data-track-index="4"><span id="scene04-e-l4-t0" class="tw" style="--nch:18">$ ls -l server.crt</span><span id="scene04-e-l4-c" class="caret">&#9612;</span></div>        <div id="scene04-e-ls1-out" class="clip tline out" data-start="155.74" data-duration="22.7867">-rw-r--r-- 1 root root 1521 Dec  6 10:27 server.crt</div><div id="scene04-e-l5" class="clip tline cmd" data-start="169.16" data-duration="9.3667" data-track-index="4"><span id="scene04-e-l5-t0" class="tw" style="--nch:27">$ sudo chown -R etcd:etcd .</span><span id="scene04-e-l5-c" class="caret">&#9612;</span></div>        <div id="scene04-e-ls" class="clip tline cmd" data-start="173.4" data-duration="5.1267"><span id="scene04-e-ls-t0" class="tw" style="--nch:7">$ ls -l</span><span id="scene04-e-ls-c" class="caret">&#9612;</span></div>        <div id="scene04-e-ls-o1" class="clip tline out" data-start="174.0667" data-duration="4.46">total 24</div>        <div id="scene04-e-ls-o2" class="clip tline out" data-start="174.0667" data-duration="4.46">-rw-r--r-- 1 etcd etcd 1793 Dec  6 10:27 ca.crt</div>        <div id="scene04-e-ls-o3" class="clip tline out" data-start="174.0667" data-duration="4.46">-rw------- 1 etcd etcd 3272 Dec  6 10:27 ca.key</div>        <div id="scene04-e-ls-o4" class="clip tline out" data-start="174.0667" data-duration="4.46">-rw-r--r-- 1 etcd etcd  319 Dec  6 10:27 server.cnf</div>        <div id="scene04-e-ls-o5" class="clip tline out" data-start="174.0667" data-duration="4.46">-rw-r--r-- 1 etcd etcd 1521 Dec  6 10:27 server.crt</div>        <div id="scene04-e-ls-o6" class="clip tline out" data-start="174.0667" data-duration="4.46">-rw-r--r-- 1 etcd etcd 1005 Dec  6 10:27 server.csr</div>        <div id="scene04-e-ls-o7" class="clip tline out" data-start="174.0667" data-duration="4.46">-rw------- 1 etcd etcd 1700 Dec  6 10:27 server.key</div></div></div>
+        <div id="scene04-e-title" class="clip ylabel" data-start="110.02" data-duration="68.5067" data-track-index="3" style="left:1200px; top:150px; width:640px; height:40px;"><div id="scene04-e-title-in">SERVER KEY AUR CERT</div></div>
+        <div id="scene04-e-key" class="clip chip mono" data-start="119.14" data-duration="59.3867" data-track-index="3" style="left:1200px; top:210px; width:300px; height:50px;"><div id="scene04-e-key-in">server.key</div></div>
+        <div id="scene04-e-csr" class="clip chip mono" data-start="127.6733" data-duration="50.8533" data-track-index="3" style="left:1200px; top:280px; width:300px; height:50px;"><div id="scene04-e-csr-in">server.csr</div></div>
+        <div id="scene04-e-flags" class="clip chip mono" data-start="130.3333" data-duration="48.1933" data-track-index="3" style="left:1200px; top:350px; width:420px; height:50px;"><div id="scene04-e-flags-in">-config server.cnf</div></div>
+        <div id="scene04-e-sign" class="clip chip mono" data-start="144.68" data-duration="33.8467" data-track-index="3" style="left:1200px; top:420px; width:420px; height:50px;"><div id="scene04-e-sign-in">CA se sign</div></div>
+        <div id="scene04-e-crt" class="clip chip mono" data-start="146.24" data-duration="32.2867" data-track-index="3" style="left:1200px; top:490px; width:300px; height:50px;"><div id="scene04-e-crt-in">server.crt</div></div>
+        <div id="scene04-e-signline" class="clip line" data-start="149.02" data-duration="29.5067" data-track-index="3" style="left:1200px; top:560px; width:640px; height:34px;"><div id="scene04-e-signline-in">CA se sign karo</div></div>
+        <div id="scene04-e-365" class="clip chip mono" data-start="150.42" data-duration="28.1067" data-track-index="3" style="left:1200px; top:620px; width:260px; height:50px;"><div id="scene04-e-365-in">365 din</div></div>
+        <div id="scene04-e-file" class="clip line mono" data-start="156.4" data-duration="22.1267" data-track-index="3" style="left:1200px; top:690px; width:640px; height:34px;"><div id="scene04-e-file-in">server.crt</div></div>
+        <div id="scene04-e-bani" class="clip pill green" data-start="159.68" data-duration="18.8467" data-track-index="3" style="left:1200px; top:740px; width:420px; height:52px;"><div id="scene04-e-bani-in">&#10003; file bani hui hai</div></div>
+        <div id="scene04-e-agar" class="clip line" data-start="162.16" data-duration="16.3667" data-track-index="3" style="left:1200px; top:810px; width:640px; height:34px;"><div id="scene04-e-agar-in">Agar file na ho to <b>aage mat barho</b></div></div>
+        <div id="scene04-e-wapas" class="clip line muted" data-start="165.56" data-duration="12.9667" data-track-index="3" style="left:1200px; top:860px; width:640px; height:34px;"><div id="scene04-e-wapas-in">wapas upar wale step ki output dekho</div></div>
+        <div id="scene04-f-term" class="clip term" data-start="178.5267" data-duration="55.6333" data-track-index="2" style="left:80px; top:150px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/etcd/pki</span></div><div class="term-body" style="font-size:22px;"><div id="scene04-f-l1" class="clip tline cmd" data-start="184.1267" data-duration="50.0333" data-track-index="4"><span id="scene04-f-l1-t0" class="tw" style="--nch:42">$ sudo openssl genrsa -out client.key 2048</span><span id="scene04-f-l1-c" class="caret">&#9612;</span></div><div id="scene04-f-l2" class="clip tline cmd" data-start="192.6667" data-duration="41.4933" data-track-index="4"><span id="scene04-f-l2-t0" class="tw" style="--nch:61">$ sudo openssl req -new -key client.key -out client.csr -subj</span><span id="scene04-f-l2-t1" class="tw" style="--nch:13">&nbsp;"/CN=client"</span><span id="scene04-f-l2-c" class="caret">&#9612;</span></div><div id="scene04-f-l3" class="clip tline cmd" data-start="202.22" data-duration="31.94" data-track-index="4"><span id="scene04-f-l3-t0" class="tw" style="--nch:66">$ sudo openssl x509 -req -in client.csr -out client.crt -CA ca.crt</span><span id="scene04-f-l3-t1" class="tw" style="--nch:24">&nbsp;-CAkey ca.key -days 365</span><span id="scene04-f-l3-c" class="caret">&#9612;</span></div>        <div id="scene04-f-x509-o1" class="clip tline out" data-start="208.42" data-duration="25.74">Certificate request self-signature ok</div>        <div id="scene04-f-x509-o2" class="clip tline out" data-start="208.42" data-duration="25.74">subject=CN = client</div><div id="scene04-f-l4" class="clip tline cmd" data-start="223.42" data-duration="10.74" data-track-index="4"><span id="scene04-f-l4-t0" class="tw" style="--nch:27">$ sudo chmod 644 client.key</span><span id="scene04-f-l4-c" class="caret">&#9612;</span></div>        <div id="scene04-f-ls" class="clip tline cmd" data-start="227.48" data-duration="6.68"><span id="scene04-f-ls-t0" class="tw" style="--nch:30">$ ls -l client.key client.crt</span><span id="scene04-f-ls-c" class="caret">&#9612;</span></div>        <div id="scene04-f-ls-o1" class="clip tline out" data-start="229.68" data-duration="4.48">-rw-r--r-- 1 root root 1326 Dec  6 10:27 client.crt</div>        <div id="scene04-f-ls-o2" class="clip tline out" data-start="229.68" data-duration="4.48">-rw-r--r-- 1 root root 1704 Dec  6 10:27 client.key</div></div></div>
+        <div id="scene04-f-title" class="clip ylabel" data-start="178.5267" data-duration="55.6333" data-track-index="3" style="left:1200px; top:150px; width:640px; height:40px;"><div id="scene04-f-title-in">CLIENT CERT</div></div>
+        <div id="scene04-f-cn" class="clip chip mono" data-start="180.8467" data-duration="53.3133" data-track-index="3" style="left:1200px; top:210px; width:300px; height:50px;"><div id="scene04-f-cn-in">CN=client</div></div>
+        <div id="scene04-f-key" class="clip chip mono" data-start="190.3067" data-duration="43.8533" data-track-index="3" style="left:1200px; top:280px; width:300px; height:50px;"><div id="scene04-f-key-in">client.key</div></div>
+        <div id="scene04-f-csr" class="clip chip mono" data-start="200.4" data-duration="33.76" data-track-index="3" style="left:1200px; top:350px; width:300px; height:50px;"><div id="scene04-f-csr-in">client.csr</div></div>
+        <div id="scene04-f-sign" class="clip chip mono" data-start="210.44" data-duration="23.72" data-track-index="3" style="left:1200px; top:420px; width:420px; height:50px;"><div id="scene04-f-sign-in">CA se sign</div></div>
+        <div id="scene04-f-signline" class="clip line" data-start="213.1" data-duration="21.06" data-track-index="3" style="left:1200px; top:490px; width:640px; height:34px;"><div id="scene04-f-signline-in">CA se sign karo</div></div>
+        <div id="scene04-f-crt" class="clip chip mono" data-start="216.32" data-duration="17.84" data-track-index="3" style="left:1200px; top:560px; width:300px; height:50px;"><div id="scene04-f-crt-in">client.crt</div></div>
+        <div id="scene04-f-read" class="clip chip" data-start="217.96" data-duration="16.2" data-track-index="3" style="left:1200px; top:630px; width:420px; height:50px;"><div id="scene04-f-read-in">readable &mdash; sab users</div></div>
+        <div id="scene04-f-chala" class="clip line" data-start="219.94" data-duration="14.22" data-track-index="3" style="left:1200px; top:700px; width:640px; height:34px;"><div id="scene04-f-chala-in">taake etcdctl <b>chala sake</b></div></div>
+        <div id="scene04-g-code" class="clip codeblock" data-start="234.16" data-duration="73.84" data-track-index="2" style="left: 80px; top: 220px; width: 1080px; height: 470px"></div>
+        <div id="scene04-g-title" class="clip utitle" data-start="234.16" data-duration="73.84" data-track-index="3" style="left: 110px; top: 242px; width: 900px; height: 44px"><div id="scene04-g-title-in">7 lines &mdash; ADDED (tee -a)</div></div>
+        <div id="scene04-g-note" class="clip line" data-start="237" data-duration="71" data-track-index="3" style="left: 110px; top: 292px; width: 1000px; height: 34px"><div id="scene04-g-note-in">cat heredoc se sudo tee -a se settings likho</div></div>
+        <div id="scene04-g-heredoc-strip" class="clip codeblock" data-start="239" data-duration="41.6667" data-track-index="2" style="left: 80px; top: 720px; width: 1760px; height: 270px"></div>
+        <div id="scene04-g-heredoc" class="clip tline cmd" data-start="239" data-duration="41.6667" data-track-index="4" style="left: 110px; top: 740px; width: 1200px; font-size: 22px"><span id="scene04-g-heredoc-t0" class="tw" style="--nch:43">$ cat &lt;&lt;EOF | sudo tee -a /etc/default/etcd</span><span id="scene04-g-heredoc-c" class="caret">&#9612;</span></div>
+        <div id="scene04-g-l1" class="clip codeline added" data-start="250.8467" data-duration="57.1533" data-track-index="3" style="left: 140px; top: 340px; width: 1000px; height: 34px"><div id="scene04-g-l1-in">+ ETCD_LISTEN_CLIENT_URLS=https://0.0.0.0:2379</div></div>
+        <div id="scene04-g-l2" class="clip codeline added" data-start="258.0867" data-duration="49.9133" data-track-index="3" style="left: 140px; top: 380px; width: 1000px; height: 34px"><div id="scene04-g-l2-in">+ ETCD_CLIENT_CERT_AUTH=true</div></div>
+        <div id="scene04-g-l3" class="clip codeline added" data-start="261.8267" data-duration="46.1733" data-track-index="3" style="left: 140px; top: 420px; width: 1000px; height: 34px"><div id="scene04-g-l3-in">+ ETCD_CERT_FILE=/etc/etcd/pki/server.crt</div></div>
+        <div id="scene04-g-l4" class="clip codeline added" data-start="265.2867" data-duration="42.7133" data-track-index="3" style="left: 140px; top: 460px; width: 1000px; height: 34px"><div id="scene04-g-l4-in">+ ETCD_KEY_FILE=/etc/etcd/pki/server.key</div></div>
+        <div id="scene04-g-l5" class="clip codeline added" data-start="268.3067" data-duration="39.6933" data-track-index="3" style="left: 140px; top: 500px; width: 1000px; height: 34px"><div id="scene04-g-l5-in">+ ETCD_TRUSTED_CA_FILE=/etc/etcd/pki/ca.crt</div></div>
+        <div id="scene04-g-l6" class="clip codeline added" data-start="271.5667" data-duration="36.4333" data-track-index="3" style="left: 140px; top: 540px; width: 1000px; height: 34px"><div id="scene04-g-l6-in">+ ETCD_NAME=$(hostname)</div></div>
+        <div id="scene04-g-l7" class="clip codeline added" data-start="275.9867" data-duration="32.0133" data-track-index="3" style="left: 140px; top: 580px; width: 1000px; height: 34px"><div id="scene04-g-l7-in">+ ETCD_ADVERTISE_CLIENT_URLS=https://$(hostname):2379</div></div>
+        <div id="scene04-g-strip" class="clip codeblock" data-start="280.6667" data-duration="13.2" data-track-index="2" style="left: 80px; top: 850px; width: 1760px; height: 140px"></div>
+        <div id="scene04-g-restart" class="clip tline cmd" data-start="280.6667" data-duration="27.3333" data-track-index="4" style="left: 110px; top: 868px; width: 1000px; font-size: 22px"><span id="scene04-g-restart-t0" class="tw" style="--nch:29">$ sudo systemctl restart etcd</span><span id="scene04-g-restart-c" class="caret">&#9612;</span></div>
+        <div id="scene04-g-7" class="clip chip" data-start="245.8667" data-duration="62.1333" data-track-index="3" style="left:1200px; top:210px; width:300px; height:50px;"><div id="scene04-g-7-in">7 settings</div></div>
+        <div id="scene04-g-kya" class="clip line" data-start="248.9667" data-duration="59.0333" data-track-index="3" style="left:1200px; top:280px; width:640px; height:34px;"><div id="scene04-g-kya-in">Is mein <b>kya hai?</b></div></div>
+        <div id="scene04-g-val" class="clip chip mono" data-start="253.4267" data-duration="54.5733" data-track-index="3" style="left:1200px; top:350px; width:420px; height:50px;"><div id="scene04-g-val-in">https://0.0.0.0:2379</div></div>
+        <div id="scene04-g-2379" class="clip chip mono" data-start="255.5667" data-duration="52.4333" data-track-index="3" style="left:1200px; top:420px; width:200px; height:50px;"><div id="scene04-g-2379-in">:2379</div></div>
+        <div id="scene04-g-host" class="clip chip mono" data-start="272.8267" data-duration="35.1733" data-track-index="3" style="left:1200px; top:490px; width:300px; height:50px;"><div id="scene04-g-host-in">hostname</div></div>
+        <div id="scene04-g-adv" class="clip chip mono" data-start="278.0067" data-duration="29.9933" data-track-index="3" style="left:1200px; top:560px; width:200px; height:50px;"><div id="scene04-g-adv-in">:2379</div></div>
+        <div id="scene04-g-restartline" class="clip line" data-start="284.94" data-duration="23.06" data-track-index="3" style="left:1200px; top:630px; width:640px; height:34px;"><div id="scene04-g-restartline-in">etcd <b>restart</b> ho raha hai</div></div>
+        <div id="scene04-g-envfile" class="clip line" data-start="289.0867" data-duration="18.9133" data-track-index="3" style="left:1200px; top:690px; width:640px; height:34px;"><div id="scene04-g-envfile-in">Unit file mein <b>EnvironmentFile</b> pehle se hai</div></div>
+        <div id="scene04-g-isliye" class="clip line" data-start="292.0867" data-duration="15.9133" data-track-index="3" style="left:1200px; top:730px; width:640px; height:34px;"><div id="scene04-g-isliye-in">is liye ye settings</div></div>
+        <div id="scene04-g-load" class="clip line" data-start="294.5267" data-duration="13.4733" data-track-index="3" style="left:1200px; top:770px; width:640px; height:34px;"><div id="scene04-g-load-in"><b>load</b> hoti hain</div></div>
+        <div id="scene04-h-code" class="clip codeblock" data-start="308" data-duration="58.5933" data-track-index="2" style="left: 80px; top: 220px; width: 1080px; height: 360px"></div>
+        <div id="scene04-h-title" class="clip utitle" data-start="308" data-duration="58.5933" data-track-index="3" style="left: 110px; top: 242px; width: 900px; height: 44px"><div id="scene04-h-title-in">4 lines &mdash; ETCDCTL vars</div></div>
+        <div id="scene04-h-l1" class="clip codeline" data-start="326.4467" data-duration="40.1467" data-track-index="3" style="left: 140px; top: 310px; width: 1000px; height: 34px"><div id="scene04-h-l1-in">export ETCDCTL_CACERT=/etc/etcd/pki/ca.crt</div></div>
+        <div id="scene04-h-l2" class="clip codeline" data-start="329.7667" data-duration="36.8267" data-track-index="3" style="left: 140px; top: 354px; width: 1000px; height: 34px"><div id="scene04-h-l2-in">export ETCDCTL_CERT=/etc/etcd/pki/client.crt</div></div>
+        <div id="scene04-h-l3" class="clip codeline" data-start="331.7267" data-duration="34.8667" data-track-index="3" style="left: 140px; top: 398px; width: 1000px; height: 34px"><div id="scene04-h-l3-in">export ETCDCTL_KEY=/etc/etcd/pki/client.key</div></div>
+        <div id="scene04-h-l4" class="clip codeline" data-start="333.3867" data-duration="33.2067" data-track-index="3" style="left: 140px; top: 442px; width: 1000px; height: 34px"><div id="scene04-h-l4-in">export ETCDCTL_ENDPOINTS=https://127.0.0.1:2379</div></div>
+        <div id="scene04-h-bottom" class="clip panel" data-start="320.5" data-duration="46.0933" data-track-index="2" style="left: 80px; top: 630px; width: 1760px; height: 350px"></div>
+        <div id="scene04-h-tee" class="clip tline cmd" data-start="320.5" data-duration="46.0933" data-track-index="4" style="left:110px; top:650px; width:1200px; font-size:22px;"><span id="scene04-h-tee-t0" class="tw" style="--nch:49">$ cat &lt;&lt;EOF | tee -a $HOME/.bashrc $HOME/.profile</span><span id="scene04-h-tee-c" class="caret">&#9612;</span></div>
+        <div id="scene04-h-bash" class="clip tline cmd" data-start="349.4367" data-duration="17.1567" data-track-index="4" style="left: 110px; top: 812px; width: 1200px; font-size: 22px"><span id="scene04-h-bash-t0" class="tw" style="--nch:43">$ bash --login -c "etcdctl endpoint health"</span><span id="scene04-h-bash-c" class="caret">&#9612;</span></div>
+        <div id="scene04-h-healthy" class="clip pill green" data-start="359.6333" data-duration="6.96" data-track-index="3" style="left: 110px; top: 900px; width: 320px; height: 52px"><div id="scene04-h-healthy-in">&#10003; healthy</div></div>
+        <div id="scene04-h-proof" class="clip line" data-start="363.1333" data-duration="3.46" data-track-index="3" style="left: 470px; top: 906px; width: 900px; height: 34px"><div id="scene04-h-proof-in">Aur ye <b>mTLS ka proof</b> dekho</div></div>
+        <div id="scene04-h-env" class="clip chip" data-start="312" data-duration="54.5933" data-track-index="3" style="left:1200px; top:210px; width:420px; height:50px;"><div id="scene04-h-env-in">environment variables</div></div>
+        <div id="scene04-h-taake" class="clip line" data-start="316" data-duration="50.5933" data-track-index="3" style="left:1200px; top:280px; width:640px; height:68px;"><div id="scene04-h-taake-in">taake har baar <b>cert flags</b> na likhne paden</div></div>
+        <div id="scene04-h-files" class="clip chip mono" data-start="318" data-duration="48.5933" data-track-index="3" style="left:1200px; top:360px; width:420px; height:50px;"><div id="scene04-h-files-in">.bashrc + .profile</div></div>
+        <div id="scene04-h-val" class="clip chip mono" data-start="337.0667" data-duration="29.5267" data-track-index="3" style="left:1200px; top:430px; width:460px; height:50px;"><div id="scene04-h-val-in">https://127.0.0.1:2379</div></div>
+        <div id="scene04-h-ip" class="clip chip mono" data-start="340.1367" data-duration="26.4567" data-track-index="3" style="left:1200px; top:500px; width:300px; height:50px;"><div id="scene04-h-ip-in">127.0.0.1</div></div>
+        <div id="scene04-h-endpoint" class="clip chip mono" data-start="343.0967" data-duration="23.4967" data-track-index="3" style="left:1200px; top:570px; width:460px; height:50px;"><div id="scene04-h-endpoint-in">127.0.0.1:2379</div></div>
+        <div id="scene04-h-set" class="clip line" data-start="345.2667" data-duration="21.3267" data-track-index="3" style="left:1200px; top:640px; width:640px; height:34px;"><div id="scene04-h-set-in">endpoint <b>set</b> hai</div></div>
+        <div id="scene04-h-2379" class="clip chip mono" data-start="347.5967" data-duration="18.9967" data-track-index="3" style="left:1200px; top:700px; width:200px; height:50px;"><div id="scene04-h-2379-in">:2379</div></div>
+        <div id="scene04-i-term" class="clip term" data-start="366.5933" data-duration="39.7067" data-track-index="2" style="left:80px; top:150px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="scene04-i-l1" class="clip tline cmd" data-start="366.5933" data-duration="39.7067" data-track-index="4"><span id="scene04-i-l1-t0" class="tw" style="--nch:36">$ curl https://127.0.0.1:2379/health</span><span id="scene04-i-l1-c" class="caret">&#9612;</span></div>        <div id="scene04-i-out60-1" class="clip tline err" data-start="369.1933" data-duration="37.1067">curl: (60) SSL certificate problem: unable to get local issuer certificate</div>        <div id="scene04-i-out60-2" class="clip tline out" data-start="369.1933" data-duration="37.1067">curl exit: 60</div>        <div id="scene04-i-l2" class="clip tline cmd" data-start="375.5333" data-duration="30.7667"><span id="scene04-i-l2-t0" class="tw" style="--nch:42">$ curl -k https://127.0.0.1:2379/health</span><span id="scene04-i-l2-c" class="caret">&#9612;</span></div>        <div id="scene04-i-out55-1" class="clip tline err" data-start="378.5333" data-duration="27.7667">curl: (55) OpenSSL SSL_write: Connection reset by peer, errno 104</div>        <div id="scene04-i-out55-2" class="clip tline out" data-start="378.5333" data-duration="27.7667">curl -k exit: 55</div></div></div>
+        <div id="scene04-i-nocert" class="clip pill orange" data-start="371.5333" data-duration="34.7667" data-track-index="3" style="left:1200px; top:210px; width:480px; height:50px;"><div id="scene04-i-nocert-in">bina client cert ke</div></div>
+        <div id="scene04-i-url" class="clip chip mono" data-start="373.8333" data-duration="32.4667" data-track-index="3" style="left:1200px; top:280px; width:460px; height:50px;"><div id="scene04-i-url-in">https://127.0.0.1:2379</div></div>
+        <div id="scene04-i-ip" class="clip chip mono" data-start="374.8733" data-duration="31.4267" data-track-index="3" style="left:1200px; top:350px; width:300px; height:50px;"><div id="scene04-i-ip-in">127.0.0.1</div></div>
+        <div id="scene04-i-port" class="clip chip mono" data-start="380.7133" data-duration="25.5867" data-track-index="3" style="left:1200px; top:420px; width:200px; height:50px;"><div id="scene04-i-port-in">:2379</div></div>
+        <div id="scene04-i-health" class="clip chip mono" data-start="382.3933" data-duration="23.9067" data-track-index="3" style="left:1200px; top:490px; width:260px; height:50px;"><div id="scene04-i-health-in">/health</div></div>
+        <div id="scene04-i-fail" class="clip pill red big" data-start="378.5333" data-duration="27.7667" data-track-index="3" style="left: 1200px; top: 630px; width: 420px; height: 64px"><div id="scene04-i-fail-in">&#10007; FAIL</div></div>
+        <div id="scene04-i-bottom" class="clip panel" data-start="385.8933" data-duration="20.4067" data-track-index="2" style="left:80px; top:700px; width:1760px; height:280px;"></div>
+        <div id="scene04-i-tls" class="clip line" data-start="385.8933" data-duration="20.4067" data-track-index="3" style="left:110px; top:730px; width:1700px; height:34px;"><div id="scene04-i-tls-in">TLS sirf <b>encryption</b> nahi hai</div></div>
+        <div id="scene04-i-mtls" class="clip line" data-start="389.4533" data-duration="16.8467" data-track-index="3" style="left:110px; top:790px; width:1700px; height:34px;"><div id="scene04-i-mtls-in">mTLS se <b>client authentication</b> bhi hoti hai</div></div>
+        <div id="scene04-i-flag" class="clip line mono" data-start="392.4733" data-duration="13.8267" data-track-index="3" style="left:110px; top:850px; width:760px; height:34px;"><div id="scene04-i-flag-in">ETCD_CLIENT_CERT_AUTH=true</div></div>
+        <div id="scene04-i-matlab" class="clip line" data-start="396.0333" data-duration="10.2667" data-track-index="3" style="left:900px; top:850px; width:800px; height:34px;"><div id="scene04-i-matlab-in">ka matlab hai:</div></div>
+        <div id="scene04-i-chhoo" class="clip line" data-start="397.5733" data-duration="8.7267" data-track-index="3" style="left:110px; top:910px; width:1700px; height:34px;"><div id="scene04-i-chhoo-in">Bina client cert ke koi etcd ko <b>chhoo bhi nahi sakta</b></div></div>
+        <div id="scene04-i-close" class="clip line" data-start="401.5533" data-duration="4.7467" data-track-index="3" style="left:110px; top:950px; width:1200px; height:34px;"><div id="scene04-i-close-in">Is liye sirf apiserver ke paas <b>client cert</b> hai</div></div>
+        <div id="scene04-i-badge" class="clip pill green" data-start="403.7533" data-duration="2.5467" data-track-index="3" style="left:1450px; top:940px; width:360px; height:52px;"><div id="scene04-i-badge-in">&#10003; client cert</div></div>
+        <div id="scene04-c-path" class="clip pathbar" data-start="53.06" data-duration="29.2" style="left:80px; top:150px; width:1080px; height:56px;"><div id="scene04-c-path-in">PATH: /etc/etcd/pki/server.cnf</div></div>
+        <div id="scene04-g-path" class="clip pathbar" data-start="234.16" data-duration="73.84" style="left:80px; top:150px; width:1080px; height:56px;"><div id="scene04-g-path-in">PATH: /etc/default/etcd</div></div>
+        <div id="scene04-h-path" class="clip pathbar" data-start="308" data-duration="58.5933" style="left:80px; top:150px; width:1080px; height:56px;"><div id="scene04-h-path-in">PATH: $HOME/.bashrc  +  $HOME/.profile</div></div>
+        <div id="scene04-c-res-o1" class="clip tline out" data-start="77.1" data-duration="5.16" style="left:110px; top:928px; width:1700px; font-size:20px;">DNS.2 = ip-172-31-39-12</div>
+        <div id="scene04-c-res-o2" class="clip tline out" data-start="77.1" data-duration="5.16" style="left:110px; top:954px; width:1700px; font-size:20px;">IP.3 = 172.31.39.12</div>
+        <div id="scene04-g-echo-o1" class="clip tline out" data-start="242.0667" data-duration="38.6" style="left:110px; top:772px; width:1700px; font-size:20px;">ETCD_LISTEN_CLIENT_URLS=https://0.0.0.0:2379</div>
+        <div id="scene04-g-echo-o2" class="clip tline out" data-start="242.0667" data-duration="38.6" style="left:110px; top:800px; width:1700px; font-size:20px;">ETCD_CLIENT_CERT_AUTH=true</div>
+        <div id="scene04-g-echo-o3" class="clip tline out" data-start="242.0667" data-duration="38.6" style="left:110px; top:828px; width:1700px; font-size:20px;">ETCD_CERT_FILE=/etc/etcd/pki/server.crt</div>
+        <div id="scene04-g-echo-o4" class="clip tline out" data-start="242.0667" data-duration="38.6" style="left:110px; top:856px; width:1700px; font-size:20px;">ETCD_KEY_FILE=/etc/etcd/pki/server.key</div>
+        <div id="scene04-g-echo-o5" class="clip tline out" data-start="242.0667" data-duration="38.6" style="left:110px; top:884px; width:1700px; font-size:20px;">ETCD_TRUSTED_CA_FILE=/etc/etcd/pki/ca.crt</div>
+        <div id="scene04-g-echo-o6" class="clip tline out" data-start="242.0667" data-duration="38.6" style="left:110px; top:912px; width:1700px; font-size:20px;">ETCD_NAME=ip-172-31-39-12</div>
+        <div id="scene04-g-echo-o7" class="clip tline out" data-start="242.0667" data-duration="38.6" style="left:110px; top:940px; width:1700px; font-size:20px;">ETCD_ADVERTISE_CLIENT_URLS=https://ip-172-31-39-12:2379</div>
+        <div id="scene04-g-isactive" class="clip tline cmd" data-start="284.94" data-duration="8.9267" style="left:110px; top:903px; width:1200px; font-size:22px;"><span id="scene04-g-isactive-t0" class="tw" style="--nch:31">$ sudo systemctl is-active etcd</span><span id="scene04-g-isactive-c" class="caret">&#9612;</span></div>
+        <div id="scene04-g-active-out" class="clip tline out" data-start="287.2067" data-duration="6.66" style="left:110px; top:938px; width:1700px; font-size:22px; color:#22c55e;">active</div>
+        <div id="scene04-g-grep-term" class="clip codeblock" data-start="297.8667" data-duration="16.1333" style="left:80px; top:800px; width:1760px; height:130px;"></div>
+        <div id="scene04-g-grep-cmd" class="clip tline cmd" data-start="297.8667" data-duration="16.1333" style="left:110px; top:818px; width:1700px; font-size:22px;"><span id="scene04-g-grep-cmd-t0" class="tw" style="--nch:62">$ grep -i environmentfile /etc/systemd/system/etcd.service</span><span id="scene04-g-grep-cmd-c" class="caret">&#9612;</span></div>
+        <div id="scene04-g-grep-out" class="clip tline out" data-start="302.2" data-duration="11.8" style="left:110px; top:852px; width:1700px; font-size:22px; color:#22c55e;">EnvironmentFile=-/etc/default/%p</div>
+        <div id="scene04-h-tee-o1" class="clip tline out" data-start="323.9667" data-duration="42.6267" style="left:110px; top:692px; width:1700px; font-size:20px;">export ETCDCTL_CACERT=/etc/etcd/pki/ca.crt</div>
+        <div id="scene04-h-tee-o2" class="clip tline out" data-start="323.9667" data-duration="42.6267" style="left:110px; top:720px; width:1700px; font-size:20px;">export ETCDCTL_CERT=/etc/etcd/pki/client.crt</div>
+        <div id="scene04-h-tee-o3" class="clip tline out" data-start="323.9667" data-duration="42.6267" style="left:110px; top:748px; width:1700px; font-size:20px;">export ETCDCTL_KEY=/etc/etcd/pki/client.key</div>
+        <div id="scene04-h-tee-o4" class="clip tline out" data-start="323.9667" data-duration="42.6267" style="left:110px; top:776px; width:1700px; font-size:20px;">export ETCDCTL_ENDPOINTS=https://127.0.0.1:2379</div>
+        <div id="scene04-h-health-out" class="clip tline out" data-start="352.5033" data-duration="14.09" style="left:110px; top:852px; width:1700px; font-size:20px; color:#22c55e;">https://127.0.0.1:2379 is healthy: successfully committed proposal: took = 9.261195ms</div>
+        <div id="scene04-i-reason60" class="clip line" data-start="369.9933" data-duration="36.3067" style="left:1200px; top:548px; width:640px; height:34px;"><div id="scene04-i-reason60-in">exit 60 = <b>server CA verify fail</b></div></div>
+        <div id="scene04-i-knote" class="clip line muted" data-start="379.3333" data-duration="26.9667" style="left:1200px; top:588px; width:640px; height:34px;"><div id="scene04-i-knote-in">-k = CA check off &mdash; phir bhi reset</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#scene04-header", "#scene04-header-in", 0);
+    fadeIn("#scene04-a-plain", null, 3.66);
+    fadeIn("#scene04-a-plaint", "#scene04-a-plaint-in", 3.66);
+    fadeIn("#scene04-a-plainl", "#scene04-a-plainl-in", 3.66);
+    fadeIn("#scene04-a-plainl2", "#scene04-a-plainl2-in", 3.66);
+    fadeIn("#scene04-a-ca", null, 7.56);
+    fadeIn("#scene04-a-cat", "#scene04-a-cat-in", 7.56);
+    fadeIn("#scene04-a-alag", "#scene04-a-alag-in", 9.72);
+    fadeIn("#scene04-a-two", "#scene04-a-two-in", 10.44);
+    fadeIn("#scene04-a-server", "#scene04-a-server-in", 13.46);
+    fadeIn("#scene04-a-client", "#scene04-a-client-in", 14.98);
+    fadeIn("#scene04-a-share", "#scene04-a-share-in", 17.96);
+    fadeIn("#scene04-b-term", null, 19.66);
+    fadeIn("#scene04-b-label", "#scene04-b-label-in", 19.66);
+    fadeIn("#scene04-b-path", "#scene04-b-path-in", 23.1933);
+    fadeIn("#scene04-b-4096", "#scene04-b-4096-in", 36.76);
+    fadeIn("#scene04-b-cn", "#scene04-b-cn-in", 46.32);
+    fadeIn("#scene04-b-3650", "#scene04-b-3650-in", 49.9);
+    fadeIn("#scene04-c-code", null, 53.06);
+    fadeIn("#scene04-c-title", "#scene04-c-title-in", 53.06);
+    fadeIn("#scene04-c-l1", "#scene04-c-l1-in", 53.06);
+    fadeIn("#scene04-c-l2", "#scene04-c-l2-in", 53.06);
+    fadeIn("#scene04-c-l3", "#scene04-c-l3-in", 53.06);
+    fadeIn("#scene04-c-l4", "#scene04-c-l4-in", 53.06);
+    fadeIn("#scene04-c-l5", "#scene04-c-l5-in", 53.06);
+    fadeIn("#scene04-c-l6", "#scene04-c-l6-in", 53.06);
+    fadeIn("#scene04-c-l7", "#scene04-c-l7-in", 53.06);
+    fadeIn("#scene04-c-l8", "#scene04-c-l8-in", 53.06);
+    fadeIn("#scene04-c-l9", "#scene04-c-l9-in", 53.06);
+    fadeIn("#scene04-c-l10", "#scene04-c-l10-in", 53.06);
+    fadeIn("#scene04-c-l11", "#scene04-c-l11-in", 60.84);
+    fadeIn("#scene04-c-l12", "#scene04-c-l12-in", 61.96);
+    fadeIn("#scene04-c-l13", "#scene04-c-l13-in", 64.04);
+    fadeIn("#scene04-c-l14", "#scene04-c-l14-in", 68.62);
+    fadeIn("#scene04-c-l15", "#scene04-c-l15-in", 70.3);
+    fadeIn("#scene04-c-suno", "#scene04-c-suno-in", 57.06);
+    fadeIn("#scene04-c-ipval", "#scene04-c-ipval-in", 65.18);
+    fadeIn("#scene04-c-host", "#scene04-c-host-in", 70.74);
+    fadeIn("#scene04-c-strip", null, 74.7);
+    fadeIn("#scene04-c-done", "#scene04-c-done-in", 80.64);
+    fadeIn("#scene04-d-panel", null, 82.26);
+    fadeIn("#scene04-d-ruko", "#scene04-d-ruko-in", 82.26);
+    fadeIn("#scene04-d-zaroori", "#scene04-d-zaroori-in", 83.1);
+    fadeIn("#scene04-d-grep", "#scene04-d-grep-in", 85.36);
+    fadeIn("#scene04-d-nokam", "#scene04-d-nokam-in", 86.66);
+    fadeIn("#scene04-d-eth0", "#scene04-d-eth0-in", 90.18);
+    fadeIn("#scene04-d-ens5", "#scene04-d-ens5-in", 90.18);
+    fadeIn("#scene04-d-khaali", "#scene04-d-khaali-in", 93.96);
+    fadeIn("#scene04-d-bad", "#scene04-d-bad-in", 96.36);
+    fadeIn("#scene04-d-fail", "#scene04-d-fail-in", 98.62);
+    fadeIn("#scene04-d-nahi", "#scene04-d-nahi-in", 101);
+    fadeIn("#scene04-d-fix", "#scene04-d-fix-in", 102.66);
+    fadeIn("#scene04-d-pehla", "#scene04-d-pehla-in", 103.78);
+    fadeIn("#scene04-d-ipchip", "#scene04-d-ipchip-in", 107.22);
+    fadeIn("#scene04-d-theek", "#scene04-d-theek-in", 109.18);
+    fadeIn("#scene04-e-term", null, 110.02);
+    fadeIn("#scene04-e-title", "#scene04-e-title-in", 110.02);
+    fadeIn("#scene04-e-key", "#scene04-e-key-in", 119.14);
+    fadeIn("#scene04-e-csr", "#scene04-e-csr-in", 127.6733);
+    fadeIn("#scene04-e-flags", "#scene04-e-flags-in", 130.3333);
+    fadeIn("#scene04-e-sign", "#scene04-e-sign-in", 144.68);
+    fadeIn("#scene04-e-crt", "#scene04-e-crt-in", 146.24);
+    fadeIn("#scene04-e-signline", "#scene04-e-signline-in", 149.02);
+    fadeIn("#scene04-e-365", "#scene04-e-365-in", 150.42);
+    fadeIn("#scene04-e-file", "#scene04-e-file-in", 156.4);
+    fadeIn("#scene04-e-bani", "#scene04-e-bani-in", 159.68);
+    fadeIn("#scene04-e-agar", "#scene04-e-agar-in", 162.16);
+    fadeIn("#scene04-e-wapas", "#scene04-e-wapas-in", 165.56);
+    fadeIn("#scene04-f-term", null, 178.5267);
+    fadeIn("#scene04-f-title", "#scene04-f-title-in", 178.5267);
+    fadeIn("#scene04-f-cn", "#scene04-f-cn-in", 180.8467);
+    fadeIn("#scene04-f-key", "#scene04-f-key-in", 190.3067);
+    fadeIn("#scene04-f-csr", "#scene04-f-csr-in", 200.4);
+    fadeIn("#scene04-f-sign", "#scene04-f-sign-in", 210.44);
+    fadeIn("#scene04-f-signline", "#scene04-f-signline-in", 213.1);
+    fadeIn("#scene04-f-crt", "#scene04-f-crt-in", 216.32);
+    fadeIn("#scene04-f-read", "#scene04-f-read-in", 217.96);
+    fadeIn("#scene04-f-chala", "#scene04-f-chala-in", 219.94);
+    fadeIn("#scene04-g-code", null, 234.16);
+    fadeIn("#scene04-g-title", "#scene04-g-title-in", 234.16);
+    fadeIn("#scene04-g-note", "#scene04-g-note-in", 237);
+    fadeIn("#scene04-g-heredoc-strip", null, 239);
+    fadeIn("#scene04-g-l1", "#scene04-g-l1-in", 250.8467);
+    fadeIn("#scene04-g-l2", "#scene04-g-l2-in", 258.0867);
+    fadeIn("#scene04-g-l3", "#scene04-g-l3-in", 261.8267);
+    fadeIn("#scene04-g-l4", "#scene04-g-l4-in", 265.2867);
+    fadeIn("#scene04-g-l5", "#scene04-g-l5-in", 268.3067);
+    fadeIn("#scene04-g-l6", "#scene04-g-l6-in", 271.5667);
+    fadeIn("#scene04-g-l7", "#scene04-g-l7-in", 275.9867);
+    fadeIn("#scene04-g-strip", null, 280.6667);
+    fadeIn("#scene04-g-7", "#scene04-g-7-in", 245.8667);
+    fadeIn("#scene04-g-kya", "#scene04-g-kya-in", 248.9667);
+    fadeIn("#scene04-g-val", "#scene04-g-val-in", 253.4267);
+    fadeIn("#scene04-g-2379", "#scene04-g-2379-in", 255.5667);
+    fadeIn("#scene04-g-host", "#scene04-g-host-in", 272.8267);
+    fadeIn("#scene04-g-adv", "#scene04-g-adv-in", 278.0067);
+    fadeIn("#scene04-g-restartline", "#scene04-g-restartline-in", 284.94);
+    fadeIn("#scene04-g-envfile", "#scene04-g-envfile-in", 289.0867);
+    fadeIn("#scene04-g-isliye", "#scene04-g-isliye-in", 292.0867);
+    fadeIn("#scene04-g-load", "#scene04-g-load-in", 294.5267);
+    fadeIn("#scene04-h-code", null, 308);
+    fadeIn("#scene04-h-title", "#scene04-h-title-in", 308);
+    fadeIn("#scene04-h-l1", "#scene04-h-l1-in", 326.4467);
+    fadeIn("#scene04-h-l2", "#scene04-h-l2-in", 329.7667);
+    fadeIn("#scene04-h-l3", "#scene04-h-l3-in", 331.7267);
+    fadeIn("#scene04-h-l4", "#scene04-h-l4-in", 333.3867);
+    fadeIn("#scene04-h-bottom", null, 320.5);
+    fadeIn("#scene04-h-healthy", "#scene04-h-healthy-in", 359.6333);
+    fadeIn("#scene04-h-proof", "#scene04-h-proof-in", 363.1333);
+    fadeIn("#scene04-h-env", "#scene04-h-env-in", 312);
+    fadeIn("#scene04-h-taake", "#scene04-h-taake-in", 316);
+    fadeIn("#scene04-h-files", "#scene04-h-files-in", 318);
+    fadeIn("#scene04-h-val", "#scene04-h-val-in", 337.0667);
+    fadeIn("#scene04-h-ip", "#scene04-h-ip-in", 340.1367);
+    fadeIn("#scene04-h-endpoint", "#scene04-h-endpoint-in", 343.0967);
+    fadeIn("#scene04-h-set", "#scene04-h-set-in", 345.2667);
+    fadeIn("#scene04-h-2379", "#scene04-h-2379-in", 347.5967);
+    fadeIn("#scene04-i-term", null, 366.5933);
+    fadeIn("#scene04-i-nocert", "#scene04-i-nocert-in", 371.5333);
+    fadeIn("#scene04-i-url", "#scene04-i-url-in", 373.8333);
+    fadeIn("#scene04-i-ip", "#scene04-i-ip-in", 374.8733);
+    fadeIn("#scene04-i-port", "#scene04-i-port-in", 380.7133);
+    fadeIn("#scene04-i-health", "#scene04-i-health-in", 382.3933);
+    fadeIn("#scene04-i-fail", "#scene04-i-fail-in", 378.5333);
+    fadeIn("#scene04-i-bottom", null, 385.8933);
+    fadeIn("#scene04-i-tls", "#scene04-i-tls-in", 385.8933);
+    fadeIn("#scene04-i-mtls", "#scene04-i-mtls-in", 389.4533);
+    fadeIn("#scene04-i-flag", "#scene04-i-flag-in", 392.4733);
+    fadeIn("#scene04-i-matlab", "#scene04-i-matlab-in", 396.0333);
+    fadeIn("#scene04-i-chhoo", "#scene04-i-chhoo-in", 397.5733);
+    fadeIn("#scene04-i-close", "#scene04-i-close-in", 401.5533);
+    fadeIn("#scene04-i-badge", "#scene04-i-badge-in", 403.7533);
+    lineFade("#scene04-b-l1", 20.6);
+    lineFade("#scene04-b-l2", 25.9333);
+    lineFade("#scene04-b-l3", 30.9267);
+    lineFade("#scene04-b-l4", 39.3);
+    lineFade("#scene04-c-cmd", 74.7);
+    lineFade("#scene04-e-l1", 112.64);
+    lineFade("#scene04-e-l2", 120.66);
+    lineFade("#scene04-e-l3", 132.6533);
+    lineFade("#scene04-e-l4", 154.34);
+    lineFade("#scene04-e-l5", 169.16);
+    lineFade("#scene04-f-l1", 184.1267);
+    lineFade("#scene04-f-l2", 192.6667);
+    lineFade("#scene04-f-l3", 202.22);
+    lineFade("#scene04-f-l4", 223.42);
+    lineFade("#scene04-g-heredoc", 239);
+    lineFade("#scene04-g-restart", 280.6667);
+    lineFade("#scene04-h-tee", 320.5);
+    lineFade("#scene04-h-bash", 349.4367);
+    lineFade("#scene04-i-l1", 366.5933);
+    typeLine("#scene04-b-l1-t0", "#scene04-b-l1-c", 29, 20.6);
+    typeLine("#scene04-b-l2-t0", "#scene04-b-l2-c", 18, 25.9333);
+    typeLine("#scene04-b-l3-t0", "#scene04-b-l3-c", 38, 30.9267);
+    tl.fromTo("#scene04-b-l4-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 66 / 15, ease: "steps(66)" }, 39.3);
+    typeLine("#scene04-b-l4-t1", "#scene04-b-l4-c", 30, 43.7);
+    typeLine("#scene04-c-cmd-t0", "#scene04-c-cmd-c", 33, 74.7);
+    typeLine("#scene04-e-l1-t0", "#scene04-e-l1-c", 42, 112.64);
+    tl.fromTo("#scene04-e-l2-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 63 / 15, ease: "steps(63)" }, 120.66);
+    typeLine("#scene04-e-l2-t1", "#scene04-e-l2-c", 11, 124.86);
+    tl.fromTo("#scene04-e-l3-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 66 / 15, ease: "steps(66)" }, 132.6533);
+    typeLine("#scene04-e-l3-t1", "#scene04-e-l3-c", 64, 137.0533);
+    typeLine("#scene04-e-l4-t0", "#scene04-e-l4-c", 18, 154.34);
+    typeLine("#scene04-e-l5-t0", "#scene04-e-l5-c", 27, 169.16);
+    typeLine("#scene04-f-l1-t0", "#scene04-f-l1-c", 42, 184.1267);
+    tl.fromTo("#scene04-f-l2-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 61 / 15, ease: "steps(61)" }, 192.6667);
+    typeLine("#scene04-f-l2-t1", "#scene04-f-l2-c", 13, 196.7333);
+    tl.fromTo("#scene04-f-l3-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 66 / 15, ease: "steps(66)" }, 202.22);
+    typeLine("#scene04-f-l3-t1", "#scene04-f-l3-c", 24, 206.62);
+    typeLine("#scene04-f-l4-t0", "#scene04-f-l4-c", 27, 223.42);
+    typeLine("#scene04-g-heredoc-t0", "#scene04-g-heredoc-c", 43, 239);
+    typeLine("#scene04-g-restart-t0", "#scene04-g-restart-c", 29, 280.6667);
+    typeLine("#scene04-h-tee-t0", "#scene04-h-tee-c", 49, 320.5);
+    typeLine("#scene04-h-bash-t0", "#scene04-h-bash-c", 43, 349.4367);
+    typeLine("#scene04-i-l1-t0", "#scene04-i-l1-c", 36, 366.5933);
+    
+    fadeIn("#scene04-c-path", "#scene04-c-path-in", 53.06);
+    fadeIn("#scene04-g-path", "#scene04-g-path-in", 234.16);
+    fadeIn("#scene04-h-path", "#scene04-h-path-in", 308);
+    lineFade("#scene04-b-pwd", 28.3933);
+    typeLine("#scene04-b-pwd-t0", "#scene04-b-pwd-c", 5, 28.3933);
+    lineFade("#scene04-b-pwd-out", 28.9267);
+    lineFade("#scene04-e-x509-o1", 141.52);
+    lineFade("#scene04-e-x509-o2", 141.52);
+    lineFade("#scene04-e-ls1-out", 155.74);
+    lineFade("#scene04-e-ls", 173.4);
+    typeLine("#scene04-e-ls-t0", "#scene04-e-ls-c", 7, 173.4);
+    lineFade("#scene04-e-ls-o1", 174.0667);
+    lineFade("#scene04-e-ls-o2", 174.0667);
+    lineFade("#scene04-e-ls-o3", 174.0667);
+    lineFade("#scene04-e-ls-o4", 174.0667);
+    lineFade("#scene04-e-ls-o5", 174.0667);
+    lineFade("#scene04-e-ls-o6", 174.0667);
+    lineFade("#scene04-e-ls-o7", 174.0667);
+    lineFade("#scene04-f-x509-o1", 208.42);
+    lineFade("#scene04-f-x509-o2", 208.42);
+    lineFade("#scene04-f-ls", 227.48);
+    typeLine("#scene04-f-ls-t0", "#scene04-f-ls-c", 30, 227.48);
+    lineFade("#scene04-f-ls-o1", 229.68);
+    lineFade("#scene04-f-ls-o2", 229.68);
+    lineFade("#scene04-c-res-o1", 77.1);
+    lineFade("#scene04-c-res-o2", 77.1);
+    lineFade("#scene04-g-echo-o1", 242.0667);
+    lineFade("#scene04-g-echo-o2", 242.0667);
+    lineFade("#scene04-g-echo-o3", 242.0667);
+    lineFade("#scene04-g-echo-o4", 242.0667);
+    lineFade("#scene04-g-echo-o5", 242.0667);
+    lineFade("#scene04-g-echo-o6", 242.0667);
+    lineFade("#scene04-g-echo-o7", 242.0667);
+    lineFade("#scene04-g-isactive", 284.94);
+    typeLine("#scene04-g-isactive-t0", "#scene04-g-isactive-c", 31, 284.94);
+    lineFade("#scene04-g-active-out", 287.2067);
+    fadeIn("#scene04-g-grep-term", null, 297.8667);
+    lineFade("#scene04-g-grep-cmd", 297.8667);
+    typeLine("#scene04-g-grep-cmd-t0", "#scene04-g-grep-cmd-c", 62, 297.8667);
+    lineFade("#scene04-g-grep-out", 302.2);
+    lineFade("#scene04-h-tee-o1", 323.9667);
+    lineFade("#scene04-h-tee-o2", 323.9667);
+    lineFade("#scene04-h-tee-o3", 323.9667);
+    lineFade("#scene04-h-tee-o4", 323.9667);
+    lineFade("#scene04-h-health-out", 352.5033);
+    lineFade("#scene04-i-out60-1", 369.1933);
+    lineFade("#scene04-i-out60-2", 369.1933);
+    lineFade("#scene04-i-l2", 375.5333);
+    typeLine("#scene04-i-l2-t0", "#scene04-i-l2-c", 42, 375.5333);
+    lineFade("#scene04-i-out55-1", 378.5333);
+    lineFade("#scene04-i-out55-2", 378.5333);
+    fadeIn("#scene04-i-reason60", "#scene04-i-reason60-in", 369.9933);
+    fadeIn("#scene04-i-knote", "#scene04-i-knote-in", 379.3333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene04-v2"] = tl;
+  </script>
+</template>
