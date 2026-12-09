@@ -1,0 +1,13 @@
+# kubectl get nodes
+# kubectl get nodes -o wide
+# kubectl get node ip-172-31-39-226 -o jsonpath='{.spec.podCIDR}{"\n"}'
+# kubectl get node ip-172-31-34-27 -o jsonpath='{.spec.podCIDR}{"\n"}'
+NAME               STATUS   ROLES    AGE   VERSION
+ip-172-31-34-27    Ready    <none>   5s    v1.34.0
+ip-172-31-39-226   Ready    <none>   91s   v1.34.0
+NAME               STATUS   ROLES    AGE   VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION   CONTAINER-RUNTIME
+ip-172-31-34-27    Ready    <none>   5s    v1.34.0   172.31.34.27    <none>        Ubuntu 22.04.5 LTS   6.8.0-1070-aws   containerd://2.2.1
+ip-172-31-39-226   Ready    <none>   91s   v1.34.0   172.31.39.226   <none>        Ubuntu 22.04.5 LTS   6.8.0-1070-aws   containerd://2.2.1
+10.244.0.0/24
+10.244.1.0/24
+# exit code: 0
