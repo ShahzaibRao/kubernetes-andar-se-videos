@@ -1,0 +1,23 @@
+# sudo systemctl status kube-apiserver --no-pager
+● kube-apiserver.service - Kubernetes API Server
+     Loaded: loaded (/etc/systemd/system/kube-apiserver.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:29:03 UTC; 5s ago
+       Docs: https://kubernetes.io
+   Main PID: 8749 (kube-apiserver)
+      Tasks: 9 (limit: 1020)
+     Memory: 177.2M
+        CPU: 2.716s
+     CGroup: /system.slice/kube-apiserver.service
+             └─8749 /usr/local/bin/kube-apiserver --service-cluster-ip-range=10.96.0.0/12 --service-account-issuer=https://kubernetes.default.svc.cluster.local --service-account-key-file=/etc/kubernetes/pki/sa.pub --service-account-signing-key-file=/etc/kubernetes/pki/sa.key --etcd-cafile=/etc/etcd/pki/ca.crt --etcd-certfile=/etc/etcd/pki/client.crt --etcd-keyfile=/etc/etcd/pki/client.key --etcd-servers=https://127.0.0.1:2379
+
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.098950    8749 controller.go:667] quota admission added evaluator for: leases.coordination.k8s.io
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.106904    8749 cidrallocator.go:277] updated ClusterIP allocator for Service CIDR 10.96.0.0/12
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.107878    8749 default_servicecidr_controller.go:137] Shutting down kubernetes-service-cidr-controller
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.873944    8749 storage_scheduling.go:95] created PriorityClass system-node-critical with value 2000001000
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.877877    8749 storage_scheduling.go:95] created PriorityClass system-cluster-critical with value 2000000000
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.877896    8749 storage_scheduling.go:111] all system priority classes are created successfully or already exist.
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.890311    8749 alloc.go:328] "allocated clusterIPs" service="default/kubernetes" clusterIPs={"IPv4":"10.96.0.1"}
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: W1206 10:29:04.896883    8749 lease.go:265] Resetting endpoints for master service "kubernetes" to [172.31.39.12]
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.897920    8749 controller.go:667] quota admission added evaluator for: endpoints
+Dec 06 10:29:04 ip-172-31-39-12 kube-apiserver[8749]: I1206 10:29:04.901827    8749 controller.go:667] quota admission added evaluator for: endpointslices.discovery.k8s.io
+# exit code: 0
