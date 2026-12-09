@@ -1,0 +1,10 @@
+# sleep 15
+kubectl get pods -l app=podinfo
+kubectl get replicaset podinfo
+NAME            READY   STATUS    RESTARTS   AGE
+podinfo-47pc8   0/1     Pending   0          23s
+podinfo-4drkn   0/1     Pending   0          23s
+podinfo-x8xhq   0/1     Pending   0          23s
+NAME      DESIRED   CURRENT   READY   AGE
+podinfo   3         3         0       73s
+# exit code: 0
