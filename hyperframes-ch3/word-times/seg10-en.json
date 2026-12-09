@@ -1,0 +1,417 @@
+{
+ "file": "seg10-first40-en",
+ "duration": 40.0,
+ "language": "en",
+ "words": [
+  {
+   "w": "Now",
+   "start": 0.0,
+   "end": 1.14
+  },
+  {
+   "w": "let's",
+   "start": 1.14,
+   "end": 1.4
+  },
+  {
+   "w": "see",
+   "start": 1.4,
+   "end": 1.4
+  },
+  {
+   "w": "where",
+   "start": 1.4,
+   "end": 1.72
+  },
+  {
+   "w": "the",
+   "start": 1.72,
+   "end": 1.72
+  },
+  {
+   "w": "data",
+   "start": 1.72,
+   "end": 2.06
+  },
+  {
+   "w": "is",
+   "start": 2.06,
+   "end": 2.18
+  },
+  {
+   "w": "in",
+   "start": 2.18,
+   "end": 2.18
+  },
+  {
+   "w": "the",
+   "start": 2.18,
+   "end": 2.26
+  },
+  {
+   "w": "ATCD.",
+   "start": 2.26,
+   "end": 2.5
+  },
+  {
+   "w": "This",
+   "start": 3.52,
+   "end": 4.28
+  },
+  {
+   "w": "is",
+   "start": 4.28,
+   "end": 4.54
+  },
+  {
+   "w": "the",
+   "start": 4.54,
+   "end": 4.54
+  },
+  {
+   "w": "namespace",
+   "start": 4.54,
+   "end": 4.98
+  },
+  {
+   "w": "where",
+   "start": 4.98,
+   "end": 5.18
+  },
+  {
+   "w": "it",
+   "start": 5.18,
+   "end": 6.18
+  },
+  {
+   "w": "is",
+   "start": 6.18,
+   "end": 6.18
+  },
+  {
+   "w": "in",
+   "start": 6.18,
+   "end": 6.18
+  },
+  {
+   "w": "the",
+   "start": 6.18,
+   "end": 6.18
+  },
+  {
+   "w": "ATCD.",
+   "start": 6.18,
+   "end": 6.66
+  },
+  {
+   "w": "ATCD",
+   "start": 7.94,
+   "end": 8.6
+  },
+  {
+   "w": "is",
+   "start": 8.6,
+   "end": 8.74
+  },
+  {
+   "w": "on",
+   "start": 8.74,
+   "end": 8.82
+  },
+  {
+   "w": "the",
+   "start": 8.82,
+   "end": 8.82
+  },
+  {
+   "w": "ethyl",
+   "start": 8.82,
+   "end": 9.06
+  },
+  {
+   "w": "cat",
+   "start": 9.06,
+   "end": 9.3
+  },
+  {
+   "w": "prefix",
+   "start": 9.3,
+   "end": 9.92
+  },
+  {
+   "w": "registry.",
+   "start": 9.92,
+   "end": 10.9
+  },
+  {
+   "w": "Look",
+   "start": 12.87,
+   "end": 13.28
+  },
+  {
+   "w": "at",
+   "start": 13.28,
+   "end": 13.36
+  },
+  {
+   "w": "the",
+   "start": 13.36,
+   "end": 13.42
+  },
+  {
+   "w": "keys",
+   "start": 13.42,
+   "end": 13.42
+  },
+  {
+   "w": "of",
+   "start": 13.42,
+   "end": 13.42
+  },
+  {
+   "w": "all",
+   "start": 13.42,
+   "end": 13.56
+  },
+  {
+   "w": "the",
+   "start": 13.56,
+   "end": 13.68
+  },
+  {
+   "w": "objects.",
+   "start": 13.68,
+   "end": 14.0
+  },
+  {
+   "w": "Then",
+   "start": 16.04,
+   "end": 16.42
+  },
+  {
+   "w": "ATCD",
+   "start": 16.42,
+   "end": 16.92
+  },
+  {
+   "w": "is",
+   "start": 16.92,
+   "end": 17.18
+  },
+  {
+   "w": "on",
+   "start": 17.18,
+   "end": 17.18
+  },
+  {
+   "w": "the",
+   "start": 17.18,
+   "end": 17.18
+  },
+  {
+   "w": "ethyl",
+   "start": 17.18,
+   "end": 17.54
+  },
+  {
+   "w": "cat",
+   "start": 17.54,
+   "end": 17.74
+  },
+  {
+   "w": "prefix",
+   "start": 17.74,
+   "end": 18.24
+  },
+  {
+   "w": "registry.",
+   "start": 18.24,
+   "end": 19.02
+  },
+  {
+   "w": "Then",
+   "start": 22.34,
+   "end": 23.16
+  },
+  {
+   "w": "ATCD",
+   "start": 23.16,
+   "end": 23.7
+  },
+  {
+   "w": "is",
+   "start": 23.7,
+   "end": 24.34
+  },
+  {
+   "w": "on",
+   "start": 24.34,
+   "end": 24.44
+  },
+  {
+   "w": "the",
+   "start": 24.44,
+   "end": 24.44
+  },
+  {
+   "w": "ethyl",
+   "start": 24.44,
+   "end": 24.9
+  },
+  {
+   "w": "cat",
+   "start": 24.9,
+   "end": 25.08
+  },
+  {
+   "w": "registry.",
+   "start": 25.08,
+   "end": 25.56
+  },
+  {
+   "w": "This",
+   "start": 25.56,
+   "end": 25.94
+  },
+  {
+   "w": "is",
+   "start": 25.94,
+   "end": 25.94
+  },
+  {
+   "w": "the",
+   "start": 25.94,
+   "end": 25.94
+  },
+  {
+   "w": "namespace",
+   "start": 25.94,
+   "end": 26.36
+  },
+  {
+   "w": "default",
+   "start": 26.36,
+   "end": 26.78
+  },
+  {
+   "w": "hyphen",
+   "start": 26.78,
+   "end": 27.62
+  },
+  {
+   "w": "hyphen",
+   "start": 27.62,
+   "end": 27.9
+  },
+  {
+   "w": "print",
+   "start": 27.9,
+   "end": 28.18
+  },
+  {
+   "w": "value",
+   "start": 28.18,
+   "end": 28.66
+  },
+  {
+   "w": "only",
+   "start": 28.66,
+   "end": 29.04
+  },
+  {
+   "w": "cloud.",
+   "start": 29.04,
+   "end": 29.3
+  },
+  {
+   "w": "Look",
+   "start": 31.38,
+   "end": 31.78
+  },
+  {
+   "w": "at",
+   "start": 31.78,
+   "end": 31.92
+  },
+  {
+   "w": "the",
+   "start": 31.92,
+   "end": 31.96
+  },
+  {
+   "w": "value.",
+   "start": 31.96,
+   "end": 32.12
+  },
+  {
+   "w": "But",
+   "start": 32.88,
+   "end": 33.48
+  },
+  {
+   "w": "it's",
+   "start": 33.48,
+   "end": 34.1
+  },
+  {
+   "w": "not",
+   "start": 34.1,
+   "end": 34.12
+  },
+  {
+   "w": "difficult",
+   "start": 34.12,
+   "end": 34.34
+  },
+  {
+   "w": "to",
+   "start": 34.34,
+   "end": 34.48
+  },
+  {
+   "w": "read.",
+   "start": 34.48,
+   "end": 34.48
+  },
+  {
+   "w": "Rep",
+   "start": 35.48,
+   "end": 36.14
+  },
+  {
+   "w": "Yadarako,",
+   "start": 36.14,
+   "end": 36.64
+  },
+  {
+   "w": "our",
+   "start": 36.92,
+   "end": 37.02
+  },
+  {
+   "w": "error",
+   "start": 37.02,
+   "end": 37.54
+  },
+  {
+   "w": "reading",
+   "start": 37.54,
+   "end": 37.88
+  },
+  {
+   "w": "server",
+   "start": 37.88,
+   "end": 38.18
+  },
+  {
+   "w": "prefix",
+   "start": 38.18,
+   "end": 38.74
+  },
+  {
+   "w": "EUFI.",
+   "start": 38.74,
+   "end": 39.5
+  }
+ ]
+}
