@@ -1,0 +1,51 @@
+[
+ {
+  "label": "kubectl delete replicaset",
+  "text": "$ kubectl delete replicaset podinfo",
+  "t": 145.8,
+  "n": 35,
+  "rate": 15
+ },
+ {
+  "label": "kubectl apply -f",
+  "text": "$ kubectl apply -f - <<EOF",
+  "t": 182.2,
+  "n": 26,
+  "rate": 15
+ },
+ {
+  "label": "kubectl get svc",
+  "text": "$ kubectl get svc podinfo",
+  "t": 190.2,
+  "n": 25,
+  "rate": 20
+ },
+ {
+  "label": "kubectl get endpointslices",
+  "text": "$ kubectl get endpointslices -l kubernetes.io/service-name=podinfo",
+  "t": 194.4,
+  "n": 66,
+  "rate": 25
+ },
+ {
+  "label": "kubectl get pods",
+  "text": "$ kubectl get pods -l app=podinfo -o wide",
+  "t": 198.1,
+  "n": 41,
+  "rate": 20
+ },
+ {
+  "label": "CLUSTER_IP=$(kubectl get svc",
+  "text": "$ CLUSTER_IP=$(kubectl get svc podinfo -o jsonpath='{.spec.clusterIP}')",
+  "t": 210.5,
+  "n": 71,
+  "rate": 20
+ },
+ {
+  "label": "kubectl exec deploy/podinfo",
+  "text": "$ kubectl exec deploy/podinfo -- curl -fsS --max-time 5 \"http://${CLUSTER_IP}:80\"",
+  "t": 215.0,
+  "n": 81,
+  "rate": 20
+ }
+]
