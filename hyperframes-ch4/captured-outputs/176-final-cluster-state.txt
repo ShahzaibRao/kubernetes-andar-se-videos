@@ -1,0 +1,27 @@
+# kubectl get nodes
+# kubectl get pods -o wide
+# kubectl get svc
+# kubectl get deployments
+# kubectl get csr
+NAME               STATUS   ROLES    AGE   VERSION
+ip-172-31-34-27    Ready    <none>   11m   v1.34.0
+ip-172-31-39-226   Ready    <none>   12m   v1.34.0
+NAME                     READY   STATUS    RESTARTS   AGE     IP           NODE               NOMINATED NODE   READINESS GATES
+client-worker-1          1/1     Running   0          25s     10.244.0.6   ip-172-31-39-226   <none>           <none>
+nginx-86b74b6649-lmd9n   1/1     Running   0          30h     10.4.0.3     ip-172-31-39-226   <none>           <none>
+nginx-86b74b6649-pjpqt   1/1     Running   0          30h     10.4.0.4     ip-172-31-39-226   <none>           <none>
+podinfo-c4d7d59d-6sjlw   1/1     Running   0          21s     10.244.1.8   ip-172-31-34-27    <none>           <none>
+podinfo-c4d7d59d-d6j7f   1/1     Running   0          21s     10.244.1.7   ip-172-31-34-27    <none>           <none>
+podinfo-c4d7d59d-qtzxz   1/1     Running   0          21s     10.244.0.7   ip-172-31-39-226   <none>           <none>
+podinfo-worker-1         1/1     Running   0          4m14s   10.244.0.2   ip-172-31-39-226   <none>           <none>
+podinfo-worker-2         1/1     Running   0          3m59s   10.244.1.2   ip-172-31-34-27    <none>           <none>
+NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+kubernetes   ClusterIP   10.96.0.1      <none>        443/TCP   30h
+podinfo      ClusterIP   10.96.238.75   <none>        80/TCP    3m29s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+nginx     2/2     2            2           30h
+podinfo   3/3     3            3           3m29s
+NAME                                                   AGE   SIGNERNAME                                    REQUESTOR                 REQUESTEDDURATION   CONDITION
+node-csr-UYg_SKcOElSpLDnwWQgYgFWHCp7_Fiy5vIqhtUmKUeI   11m   kubernetes.io/kube-apiserver-client-kubelet   system:bootstrap:abcdef   <none>              Approved,Issued
+node-csr-wl7D0Yogkg8dzGcWG5nVXbJE-5Ox0c6AsIykB_Qxd4g   12m   kubernetes.io/kube-apiserver-client-kubelet   system:bootstrap:abcdef   <none>              Approved,Issued
+# exit code: 0
