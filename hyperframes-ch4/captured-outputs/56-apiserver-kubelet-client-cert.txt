@@ -1,0 +1,11 @@
+# (
+# cd /etc/kubernetes/pki
+# sudo openssl genrsa -out apiserver-kubelet-client.key 2048
+# sudo openssl req -new -key apiserver-kubelet-client.key -out apiserver-kubelet-client.csr -subj "/CN=kube-apiserver-kubelet-client/O=system:masters"
+# sudo openssl x509 -req -in apiserver-kubelet-client.csr -out apiserver-kubelet-client.crt \
+#   -CA ca.crt -CAkey ca.key \
+#   -days 365
+# )
+Certificate request self-signature ok
+subject=CN = kube-apiserver-kubelet-client, O = system:masters
+# exit code: 0
