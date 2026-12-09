@@ -1,0 +1,8 @@
+# scp -o "ProxyCommand nc -X connect -x 198.19.0.1:3128 %h %p" -o StrictHostKeyChecking=no -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -i ~/.ssh/id_ed25519 ubuntu@13.51.207.252:/etc/kubernetes/flannel.conf /tmp/ch4-flannel.conf
+# scp -o "ProxyCommand nc -X connect -x 198.19.0.1:3128 %h %p" -o StrictHostKeyChecking=no -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -i ~/.ssh/id_ed25519 /tmp/ch4-flannel.conf ubuntu@16.171.144.30:/tmp/flannel.conf
+# ssh -o "ProxyCommand nc -X connect -x 198.19.0.1:3128 %h %p" -o StrictHostKeyChecking=no -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -i ~/.ssh/id_ed25519 ubuntu@16.171.144.30 'sudo install -m 644 /tmp/flannel.conf /etc/kubernetes/flannel.conf && sudo chmod 644 /etc/kubernetes/flannel.conf && rm -f /tmp/flannel.conf && ls -l /etc/kubernetes/flannel.conf'
+# rm -f /tmp/ch4-flannel.conf
+scp: remote open "/etc/kubernetes/flannel.conf": Permission denied
+scp: stat local "/tmp/ch4-flannel.conf": No such file or directory
+install: cannot stat '/tmp/flannel.conf': No such file or directory
+# exit code: 0
