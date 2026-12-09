@@ -1,0 +1,6 @@
+# kubectl get pods -l app=podinfo -o wide
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+podinfo-c4d7d59d-6sjlw   1/1     Running   0          13h   10.244.1.8   ip-172-31-34-27    <none>           <none>
+podinfo-c4d7d59d-d6j7f   1/1     Running   0          13h   10.244.1.7   ip-172-31-34-27    <none>           <none>
+podinfo-c4d7d59d-qtzxz   1/1     Running   0          13h   10.244.0.7   ip-172-31-39-226   <none>           <none>
+# exit code: 0
