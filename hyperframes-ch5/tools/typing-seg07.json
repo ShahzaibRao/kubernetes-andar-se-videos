@@ -1,0 +1,79 @@
+[
+ {
+  "label": "sudo systemctl stop",
+  "text": "$ sudo systemctl stop kubelet",
+  "t": 33.0,
+  "n": 29,
+  "rate": 15
+ },
+ {
+  "label": "sleep 60 ",
+  "text": "$ sleep 60   # heartbeat band hone ka wait",
+  "t": 48.5,
+  "n": 42,
+  "rate": 15
+ },
+ {
+  "label": "kubectl get nodes",
+  "text": "$ kubectl get nodes",
+  "t": 52.0,
+  "n": 19,
+  "rate": 15
+ },
+ {
+  "label": "NODE=$(kubectl get nodes",
+  "text": "$ NODE=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')",
+  "t": 68.5,
+  "n": 67,
+  "rate": 20
+ },
+ {
+  "label": "echo \"NODE=$NODE\"",
+  "text": "$ echo \"NODE=$NODE\"",
+  "t": 72.5,
+  "n": 19,
+  "rate": 15
+ },
+ {
+  "label": "kubectl describe node",
+  "text": "$ kubectl describe node ip-172-31-39-226",
+  "t": 79.5,
+  "n": 40,
+  "rate": 20
+ },
+ {
+  "label": "sudo journalctl -u",
+  "text": "$ sudo journalctl -u kubelet -n 100 --no-pager",
+  "t": 87.5,
+  "n": 46,
+  "rate": 20
+ },
+ {
+  "label": "sudo systemctl start",
+  "text": "$ sudo systemctl start kubelet",
+  "t": 117.5,
+  "n": 30,
+  "rate": 15
+ },
+ {
+  "label": "sleep 30",
+  "text": "$ sleep 30",
+  "t": 121.0,
+  "n": 10,
+  "rate": 15
+ },
+ {
+  "label": "kubectl get nodes",
+  "text": "$ kubectl get nodes",
+  "t": 122.5,
+  "n": 19,
+  "rate": 15
+ },
+ {
+  "label": "sudo curl -sk",
+  "text": "$ sudo curl -sk --cert /var/lib/kubelet/pki/kubelet-client-current.pem --key /var/lib/kubelet/pki/kubelet-client-current.pem --cacert /etc/kubernetes/pki/ca.crt https://localhost:10250/healthz",
+  "t": 148.5,
+  "n": 192,
+  "rate": 25
+ }
+]
