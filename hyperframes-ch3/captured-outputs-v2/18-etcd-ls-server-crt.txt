@@ -1,0 +1,4 @@
+# cd /etc/etcd/pki
+ls -l server.crt
+-rw-r--r-- 1 root root 1521 Dec  6 10:27 server.crt
+# exit code: 0
