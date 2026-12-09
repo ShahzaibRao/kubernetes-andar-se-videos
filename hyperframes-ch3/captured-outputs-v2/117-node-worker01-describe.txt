@@ -1,0 +1,64 @@
+# kubectl get node worker-01
+kubectl describe node worker-01
+NAME        STATUS     ROLES    AGE     VERSION
+worker-01   NotReady   <none>   8m17s   
+Name:               worker-01
+Roles:              <none>
+Labels:             <none>
+Annotations:        node.alpha.kubernetes.io/ttl: 0
+CreationTimestamp:  Sun, 06 Dec 2026 10:31:56 +0000
+Taints:             node.kubernetes.io/unreachable:NoSchedule
+Unschedulable:      false
+Lease:              Failed to get lease: leases.coordination.k8s.io "worker-01" not found
+Conditions:
+  Type             Status    LastHeartbeatTime                 LastTransitionTime                Reason                   Message
+  ----             ------    -----------------                 ------------------                ------                   -------
+  Ready            Unknown   Mon, 01 Jan 0001 00:00:00 +0000   Sun, 06 Dec 2026 10:35:10 +0000   NodeStatusUnknown        Kubelet stopped posting node status.
+  MemoryPressure   Unknown   Sun, 06 Dec 2026 10:31:56 +0000   Sun, 06 Dec 2026 10:35:10 +0000   NodeStatusNeverUpdated   Kubelet never posted node status.
+  DiskPressure     Unknown   Sun, 06 Dec 2026 10:31:56 +0000   Sun, 06 Dec 2026 10:35:10 +0000   NodeStatusNeverUpdated   Kubelet never posted node status.
+  PIDPressure      Unknown   Sun, 06 Dec 2026 10:31:56 +0000   Sun, 06 Dec 2026 10:35:10 +0000   NodeStatusNeverUpdated   Kubelet never posted node status.
+Addresses:
+Capacity:
+  cpu:     4
+  memory:  8Gi
+  pods:    110
+Allocatable:
+  cpu:     4
+  memory:  8Gi
+  pods:    110
+System Info:
+  Machine ID:                 
+  System UUID:                
+  Boot ID:                    
+  Kernel Version:             
+  OS Image:                   
+  Operating System:           
+  Architecture:               
+  Container Runtime Version:  
+  Kubelet Version:            
+  Kube-Proxy Version:         
+PodCIDR:                      10.244.0.0/24
+PodCIDRs:                     10.244.0.0/24
+Non-terminated Pods:          (7 in total)
+  Namespace                   Name                   CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                   ----                   ------------  ----------  ---------------  -------------  ---
+  default                     podinfo-47pc8          0 (0%)        0 (0%)      0 (0%)           0 (0%)         5m53s
+  default                     podinfo-4drkn          0 (0%)        0 (0%)      0 (0%)           0 (0%)         5m53s
+  default                     podinfo-node-name      0 (0%)        0 (0%)      0 (0%)           0 (0%)         8m1s
+  default                     podinfo-scheduler      0 (0%)        0 (0%)      0 (0%)           0 (0%)         7m
+  default                     podinfo-unscheduled    0 (0%)        0 (0%)      0 (0%)           0 (0%)         8m21s
+  default                     podinfo-x49cg          0 (0%)        0 (0%)      0 (0%)           0 (0%)         5m28s
+  default                     podinfo-x8xhq          0 (0%)        0 (0%)      0 (0%)           0 (0%)         5m53s
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests  Limits
+  --------           --------  ------
+  cpu                0 (0%)    0 (0%)
+  memory             0 (0%)    0 (0%)
+  ephemeral-storage  0 (0%)    0 (0%)
+Events:
+  Type    Reason          Age    From             Message
+  ----    ------          ----   ----             -------
+  Normal  RegisteredNode  5m53s  node-controller  Node worker-01 event: Registered Node worker-01 in Controller
+  Normal  NodeNotReady    5m3s   node-controller  Node worker-01 status is now: NodeNotReady
+# exit code: 0
