@@ -1,0 +1,161 @@
+<template>
+  <style>
+    /* Scene 02 — Roadmap (28.7s = 861 frames).
+       Port of Remotion SceneRoadmap (scenes.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, panelActive #232e3b.
+       Entrances: header 0.5s (Remotion SceneHeadFlat 15f); cards and
+       note 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Reveal frames: cards 130/241/319/388, note 517. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .cards {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 300px;
+      display: flex;
+      gap: 28px;
+    }
+    .modcard {
+      flex: 1;
+      height: 380px;
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .modcard.active {
+      background: #232e3b;
+      border: 3px solid #7c8cff;
+    }
+    .modnum {
+      color: #7c8cff;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .modnum .tag {
+      margin-left: 12px;
+      background: #7c8cff;
+      color: #ffffff;
+      font-size: 22px;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+    .modname {
+      color: #e5e5f0;
+      font-size: 38px;
+      font-weight: 800;
+      margin-top: 18px;
+      line-height: 1.2;
+    }
+    .modlessons {
+      color: #a5b4fc;
+      font-size: 28px;
+      font-weight: 600;
+      margin-top: 16px;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="scene02" data-width="1920" data-height="1080">
+    <div id="scene02-head" class="clip head" data-start="0" data-duration="28.7" data-track-index="1">
+      <div id="scene02-head-in">
+        <div class="kicker">ROADMAP — POORI PHASE 1</div>
+        <div class="title">13 lessons, 4 modules</div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div id="scene02-card1" class="clip modcard active" data-start="4.3333" data-duration="24.3667" data-track-index="2">
+        <div id="scene02-card1-in">
+          <div class="modnum">01<span class="tag">AAJ</span></div>
+          <div class="modname">Welcome + Tips</div>
+          <div class="modlessons">Lesson 01–02</div>
+        </div>
+      </div>
+      <div id="scene02-card2" class="clip modcard" data-start="8.0333" data-duration="20.6667" data-track-index="2">
+        <div id="scene02-card2-in">
+          <div class="modnum">02</div>
+          <div class="modname">Worker Node</div>
+          <div class="modlessons">Lesson 03–04</div>
+        </div>
+      </div>
+      <div id="scene02-card3" class="clip modcard" data-start="10.6333" data-duration="18.0667" data-track-index="2">
+        <div id="scene02-card3-in">
+          <div class="modnum">03</div>
+          <div class="modname">Control Plane</div>
+          <div class="modlessons">Lesson 05–08</div>
+        </div>
+      </div>
+      <div id="scene02-card4" class="clip modcard" data-start="12.9333" data-duration="15.7667" data-track-index="2">
+        <div id="scene02-card4-in">
+          <div class="modnum">04</div>
+          <div class="modname">Cluster + Capstone</div>
+          <div class="modlessons">Lesson 09–13</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="scene02-note" class="clip note" data-start="17.2333" data-duration="11.4667" data-track-index="3">
+      <div id="scene02-note-in">Har lesson pichle lesson ki state par banta hai — snapshot lo, ya note likh lo. Dobara zero se shuru mat karo.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    // Head at frame 0, fade 15f = 0.5s
+    tl.fromTo("#scene02-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#scene02-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Card 1 at frame 130 (4.3333s), fade 12f = 0.4s
+    tl.fromTo("#scene02-card1", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 4.3333);
+    tl.fromTo("#scene02-card1-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, 4.3333);
+    // Card 2 at frame 241 (8.0333s)
+    tl.fromTo("#scene02-card2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 8.0333);
+    tl.fromTo("#scene02-card2-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, 8.0333);
+    // Card 3 at frame 319 (10.6333s)
+    tl.fromTo("#scene02-card3", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 10.6333);
+    tl.fromTo("#scene02-card3-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, 10.6333);
+    // Card 4 at frame 388 (12.9333s)
+    tl.fromTo("#scene02-card4", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 12.9333);
+    tl.fromTo("#scene02-card4-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, 12.9333);
+    // Note at frame 517 (17.2333s)
+    tl.fromTo("#scene02-note", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 17.2333);
+    tl.fromTo("#scene02-note-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, 17.2333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene02"] = tl;
+  </script>
+</template>
