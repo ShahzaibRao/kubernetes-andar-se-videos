@@ -1,0 +1,5 @@
+# sudo systemctl restart etcd
+sleep 2
+sudo systemctl is-active etcd
+active
+# exit code: 0
