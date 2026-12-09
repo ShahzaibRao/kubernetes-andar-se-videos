@@ -1,0 +1,6 @@
+# CLUSTER_IP=$(kubectl get svc podinfo -o jsonpath='{.spec.clusterIP}')
+# for i in 1 2 3; do kubectl exec deploy/podinfo -- curl -fsS "http://${CLUSTER_IP}:80" | grep '"hostname"'; done
+  "hostname": "podinfo-6b7f4657d-khkwb",
+  "hostname": "podinfo-6b7f4657d-s72j2",
+  "hostname": "podinfo-6b7f4657d-khkwb",
+# exit code: 0
