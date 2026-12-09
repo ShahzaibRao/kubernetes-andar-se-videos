@@ -1,0 +1,359 @@
+{
+ "file": "seg04-b.wav",
+ "offset": 232.0,
+ "language": "en",
+ "duration": 276.0,
+ "text": "certificate, authority, CA, dot CRT, embed, cert, true,  pitcredential, token, A, B, C, D, pitcontext,  pitusecontext, pitcaughts, file, let's see.  Under server or auth, token should be seen.  Now, Kubler.serviceUnit file, let's add two flags,  let's add a new one, setset, exit start line, set,  means find a line to change.  Now, this is exit start user local bin Kubler,  hyphen hyphen config, hyphen dgr, warlib,  kubletconfig.t, now,",
+ "words": [
+  {
+   "w": "certificate,",
+   "start": 232.0,
+   "end": 233.28
+  },
+  {
+   "w": "authority,",
+   "start": 233.68,
+   "end": 234.02
+  },
+  {
+   "w": "CA,",
+   "start": 234.34,
+   "end": 234.52
+  },
+  {
+   "w": "dot",
+   "start": 234.86,
+   "end": 234.92
+  },
+  {
+   "w": "CRT,",
+   "start": 234.92,
+   "end": 235.44
+  },
+  {
+   "w": "embed,",
+   "start": 235.66,
+   "end": 236.86
+  },
+  {
+   "w": "cert,",
+   "start": 237.38,
+   "end": 237.64
+  },
+  {
+   "w": "true,",
+   "start": 237.9,
+   "end": 238.04
+  },
+  {
+   "w": "pitcredential,",
+   "start": 238.88,
+   "end": 239.52
+  },
+  {
+   "w": "token,",
+   "start": 239.96,
+   "end": 240.16
+  },
+  {
+   "w": "A,",
+   "start": 240.36,
+   "end": 240.42
+  },
+  {
+   "w": "B,",
+   "start": 240.42,
+   "end": 240.5
+  },
+  {
+   "w": "C,",
+   "start": 240.56,
+   "end": 240.64
+  },
+  {
+   "w": "D,",
+   "start": 240.7,
+   "end": 241.0
+  },
+  {
+   "w": "pitcontext,",
+   "start": 243.24,
+   "end": 243.88
+  },
+  {
+   "w": "pitusecontext,",
+   "start": 247.58,
+   "end": 248.22
+  },
+  {
+   "w": "pitcaughts,",
+   "start": 248.22,
+   "end": 248.86
+  },
+  {
+   "w": "file,",
+   "start": 248.86,
+   "end": 249.06
+  },
+  {
+   "w": "let's",
+   "start": 249.2,
+   "end": 249.44
+  },
+  {
+   "w": "see.",
+   "start": 249.44,
+   "end": 249.44
+  },
+  {
+   "w": "Under",
+   "start": 250.68,
+   "end": 251.32
+  },
+  {
+   "w": "server",
+   "start": 251.32,
+   "end": 251.6
+  },
+  {
+   "w": "or",
+   "start": 251.6,
+   "end": 251.92
+  },
+  {
+   "w": "auth,",
+   "start": 251.92,
+   "end": 252.74
+  },
+  {
+   "w": "token",
+   "start": 253.1,
+   "end": 253.58
+  },
+  {
+   "w": "should",
+   "start": 253.58,
+   "end": 253.88
+  },
+  {
+   "w": "be",
+   "start": 253.88,
+   "end": 254.0
+  },
+  {
+   "w": "seen.",
+   "start": 254.0,
+   "end": 254.0
+  },
+  {
+   "w": "Now,",
+   "start": 256.26,
+   "end": 256.9
+  },
+  {
+   "w": "Kubler",
+   "start": 257.42,
+   "end": 257.82
+  },
+  {
+   "w": ".serviceUnit",
+   "start": 257.82,
+   "end": 258.86
+  },
+  {
+   "w": "file,",
+   "start": 258.86,
+   "end": 259.08
+  },
+  {
+   "w": "let's",
+   "start": 259.28,
+   "end": 259.6
+  },
+  {
+   "w": "add",
+   "start": 259.6,
+   "end": 259.6
+  },
+  {
+   "w": "two",
+   "start": 259.6,
+   "end": 259.82
+  },
+  {
+   "w": "flags,",
+   "start": 259.82,
+   "end": 260.12
+  },
+  {
+   "w": "let's",
+   "start": 260.42,
+   "end": 260.74
+  },
+  {
+   "w": "add",
+   "start": 260.74,
+   "end": 260.74
+  },
+  {
+   "w": "a",
+   "start": 260.74,
+   "end": 260.8
+  },
+  {
+   "w": "new",
+   "start": 260.8,
+   "end": 260.8
+  },
+  {
+   "w": "one,",
+   "start": 260.8,
+   "end": 260.8
+  },
+  {
+   "w": "setset,",
+   "start": 260.9,
+   "end": 261.48
+  },
+  {
+   "w": "exit",
+   "start": 261.58,
+   "end": 262.5
+  },
+  {
+   "w": "start",
+   "start": 262.5,
+   "end": 262.78
+  },
+  {
+   "w": "line,",
+   "start": 262.78,
+   "end": 262.98
+  },
+  {
+   "w": "set,",
+   "start": 263.56,
+   "end": 263.76
+  },
+  {
+   "w": "means",
+   "start": 263.94,
+   "end": 264.02
+  },
+  {
+   "w": "find",
+   "start": 264.02,
+   "end": 264.34
+  },
+  {
+   "w": "a",
+   "start": 264.34,
+   "end": 264.42
+  },
+  {
+   "w": "line",
+   "start": 264.42,
+   "end": 264.82
+  },
+  {
+   "w": "to",
+   "start": 264.82,
+   "end": 265.34
+  },
+  {
+   "w": "change.",
+   "start": 265.34,
+   "end": 265.86
+  },
+  {
+   "w": "Now,",
+   "start": 266.8,
+   "end": 267.34
+  },
+  {
+   "w": "this",
+   "start": 267.52,
+   "end": 267.72
+  },
+  {
+   "w": "is",
+   "start": 267.72,
+   "end": 267.86
+  },
+  {
+   "w": "exit",
+   "start": 267.86,
+   "end": 268.34
+  },
+  {
+   "w": "start",
+   "start": 268.34,
+   "end": 268.66
+  },
+  {
+   "w": "user",
+   "start": 268.66,
+   "end": 268.96
+  },
+  {
+   "w": "local",
+   "start": 268.96,
+   "end": 269.3
+  },
+  {
+   "w": "bin",
+   "start": 269.3,
+   "end": 269.52
+  },
+  {
+   "w": "Kubler,",
+   "start": 269.52,
+   "end": 269.92
+  },
+  {
+   "w": "hyphen",
+   "start": 270.42,
+   "end": 270.88
+  },
+  {
+   "w": "hyphen",
+   "start": 270.88,
+   "end": 271.06
+  },
+  {
+   "w": "config,",
+   "start": 271.06,
+   "end": 271.4
+  },
+  {
+   "w": "hyphen",
+   "start": 271.58,
+   "end": 271.82
+  },
+  {
+   "w": "dgr,",
+   "start": 271.82,
+   "end": 272.12
+  },
+  {
+   "w": "warlib,",
+   "start": 272.24,
+   "end": 272.6
+  },
+  {
+   "w": "kubletconfig",
+   "start": 273.66,
+   "end": 274.3
+  },
+  {
+   "w": ".t,",
+   "start": 274.3,
+   "end": 274.66
+  },
+  {
+   "w": "now,",
+   "start": 274.96,
+   "end": 275.88
+  }
+ ]
+}
