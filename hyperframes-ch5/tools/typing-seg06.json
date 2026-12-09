@@ -1,0 +1,65 @@
+[
+ {
+  "label": "sudo systemctl stop",
+  "text": "$ sudo systemctl stop kube-scheduler",
+  "t": 57.0,
+  "n": 36,
+  "rate": 15
+ },
+ {
+  "label": "sudo systemctl status",
+  "text": "$ sudo systemctl status kube-scheduler",
+  "t": 62.6,
+  "n": 38,
+  "rate": 15
+ },
+ {
+  "label": "kubectl apply -f",
+  "text": "$ kubectl apply -f - <<EOF",
+  "t": 95.5,
+  "n": 26,
+  "rate": 20
+ },
+ {
+  "label": "kubectl get pod",
+  "text": "$ kubectl get pod podinfo-test -o jsonpath='{.spec.nodeName}'",
+  "t": 116.5,
+  "n": 61,
+  "rate": 20
+ },
+ {
+  "label": "kubectl describe pod",
+  "text": "$ kubectl describe pod podinfo-test",
+  "t": 122.0,
+  "n": 35,
+  "rate": 20
+ },
+ {
+  "label": "sudo journalctl -u",
+  "text": "$ sudo journalctl -u kube-scheduler -n 100 --no-pager",
+  "t": 161.5,
+  "n": 53,
+  "rate": 20
+ },
+ {
+  "label": "sudo systemctl start",
+  "text": "$ sudo systemctl start kube-scheduler",
+  "t": 189.5,
+  "n": 37,
+  "rate": 15
+ },
+ {
+  "label": "kubectl get pod",
+  "text": "$ kubectl get pod podinfo-test -o jsonpath='{.spec.nodeName}'",
+  "t": 193.0,
+  "n": 61,
+  "rate": 20
+ },
+ {
+  "label": "kubectl delete pod",
+  "text": "$ kubectl delete pod podinfo-test",
+  "t": 213.0,
+  "n": 33,
+  "rate": 15
+ }
+]
