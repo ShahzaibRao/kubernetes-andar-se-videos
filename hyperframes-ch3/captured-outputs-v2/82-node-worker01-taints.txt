@@ -1,0 +1,4 @@
+# kubectl get node worker-01 -o jsonpath='{.spec.taints}'
+echo "(taints above, empty = none)"
+[{"effect":"NoSchedule","key":"node.kubernetes.io/not-ready"}](taints above, empty = none)
+# exit code: 0
