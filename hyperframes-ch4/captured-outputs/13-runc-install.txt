@@ -1,0 +1,5 @@
+# RUNC_VERSION=v1.4.0
+# cd ~
+# curl -fsSLO "https://github.com/opencontainers/runc/releases/download/${RUNC_VERSION}/runc.amd64"
+# sudo install -m 755 runc.amd64 /usr/local/bin/runc
+# exit code: 0
