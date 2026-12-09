@@ -1,0 +1,307 @@
+<template>
+  <style>
+    /* seg10 — Chapter 5 Segment 10 (52.9s = 1587 frames @30fps; voice 52.390s).
+       Captures 61-66 (final green verification). Word-times seg10.json (148w; small model + tail-clip EN pass for the outro). OUTRO IMPROVISED — scripted closing NOT said. Sync is to what he ACTUALLY said: 39.62-40.46 'Phase 1 complete'; 40.46-41.30 'Phase 2 complete' (NOT 'Phase 2 mein milte hain'); 41.30-43.48 'Thank you so much. I hope you enjoy this series.'; ~43.5-51.1 blog-links line + 'Thank you'. 'Allah Hafiz' occurs NOWHERE — not shown, not invented. Deleted seg10-12 material (limits, readOnlyPort, Phase 2 preview, homework) appears in NO recording — not built. Recap terminals use static (already typed) commands — seg10 names no new command to type. No buzz. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg10" data-width="1920" data-height="1080">
+    <div id="seg10-e1" class="clip header" data-start="0.6200" data-duration="8.0000" data-track-index="1" style=""><div id="seg10-e1-in"><div class="kicker">CHAPTER 5 &bull; CLUSTER</div><div class="title">Phase 1 complete — cluster kaam kar raha hai</div></div></div>
+    <div id="seg10-term2" class="clip term" data-start="1.0000" data-duration="3.2000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg10-l3" class="clip tline cmd" data-start="1.0000" data-duration="3.2000" data-track-index="4">$ kubectl get pods -l app=podinfo</div>
+<div id="seg10-l4" class="clip tline out" data-start="1.5000" data-duration="2.7000" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READY&nbsp;&nbsp; STATUS&nbsp;&nbsp;&nbsp;&nbsp;RESTARTS&nbsp;&nbsp; AGE</div>
+<div id="seg10-l5" class="clip tline out hl" data-start="1.5000" data-duration="2.7000" data-track-index="4">podinfo-6b7f4657d-khkwb&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7m28s</div>
+<div id="seg10-l6" class="clip tline out" data-start="1.5000" data-duration="2.7000" data-track-index="4">podinfo-6b7f4657d-s72j2&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7m24s</div>
+<div id="seg10-l7" class="clip tline out hl" data-start="1.5000" data-duration="2.7000" data-track-index="4">podinfo-6b7f4657d-srpxp&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6m39s</div>
+</div></div>
+    <div id="seg10-term8" class="clip term" data-start="4.2000" data-duration="4.4000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg10-l9" class="clip tline cmd" data-start="4.2000" data-duration="4.4000" data-track-index="4">$ kubectl exec deploy/podinfo -- curl -fsS "http://${CLUSTER_IP}:80" | head -5</div>
+<div id="seg10-l10" class="clip tline out" data-start="5.0000" data-duration="3.6000" data-track-index="4">{</div>
+<div id="seg10-l11" class="clip tline out" data-start="5.0000" data-duration="3.6000" data-track-index="4">&nbsp;&nbsp;"hostname": "podinfo-6b7f4657d-srpxp",</div>
+<div id="seg10-l12" class="clip tline out hl" data-start="5.0000" data-duration="3.6000" data-track-index="4">&nbsp;&nbsp;"version": "7.0.0",</div>
+<div id="seg10-l13" class="clip tline out" data-start="5.0000" data-duration="3.6000" data-track-index="4">&nbsp;&nbsp;"revision": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",</div>
+<div id="seg10-l14" class="clip tline out" data-start="5.0000" data-duration="3.6000" data-track-index="4">&nbsp;&nbsp;"color": "#1f4e8c",</div>
+</div></div>
+    <div id="seg10-e15" class="clip pill green" data-start="0.6200" data-duration="7.9000" data-track-index="3" style="left:80px; top:560px; width:340px; height:56px; font-size:24px;"><div id="seg10-e15-in">&#9679; 3 Pods Running</div></div>
+    <div id="seg10-e16" class="clip pill green" data-start="4.0600" data-duration="4.5000" data-track-index="3" style="left:460px; top:560px; width:560px; height:56px; font-size:24px;"><div id="seg10-e16-in">&#9679; DNS aur ClusterIP chal rahe hain</div></div>
+    <div id="seg10-e17" class="clip pill green" data-start="4.0600" data-duration="4.5000" data-track-index="3" style="left:1060px; top:560px; width:560px; height:56px; font-size:24px;"><div id="seg10-e17-in">&#9679; Pod delete &rarr; replacement aaya</div></div>
+    <div id="seg10-e18" class="clip line green" data-start="6.5000" data-duration="2.1000" data-track-index="3" style="left:80px; top:640px; width:1200px; height:34px;"><div id="seg10-e18-in">Cluster <b>kaam kar raha hai</b></div></div>
+    <div id="seg10-e19" class="clip panel" data-start="8.6000" data-duration="8.6000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:380px;"><div id="seg10-e19-in"></div></div>
+    <div id="seg10-e20" class="clip stitle" data-start="8.6000" data-duration="8.6000" data-track-index="3" style="left:110px; top:172px; width:1500px; height:34px;"><div id="seg10-e20-in">Kubernetes kya hai, asal mein? <b>Monolith nahi hai</b></div></div>
+    <div id="seg10-e21" class="clip line small" data-start="13.6800" data-duration="3.6000" data-track-index="3" style="left:110px; top:240px; width:1650px; height:34px;"><div id="seg10-e21-in">Ye <b>focused components</b> ka set hai, jo <b>well-defined APIs</b> se baat karte hain</div></div>
+    <div id="seg10-e22" class="clip pill orange" data-start="13.6800" data-duration="3.6000" data-track-index="3" style="left:110px; top:320px; width:200px; height:56px; font-size:26px;"><div id="seg10-e22-in">etcd</div></div>
+    <div id="seg10-e23" class="clip pill orange" data-start="14.5000" data-duration="2.8000" data-track-index="3" style="left:330px; top:320px; width:260px; height:56px; font-size:26px;"><div id="seg10-e23-in">scheduler</div></div>
+    <div id="seg10-e24" class="clip pill orange" data-start="15.0000" data-duration="2.3000" data-track-index="3" style="left:610px; top:320px; width:400px; height:56px; font-size:26px;"><div id="seg10-e24-in">controller-manager</div></div>
+    <div id="seg10-e25" class="clip pill orange" data-start="15.5000" data-duration="1.8000" data-track-index="3" style="left:1030px; top:320px; width:260px; height:56px; font-size:26px;"><div id="seg10-e25-in">apiserver</div></div>
+    <div id="seg10-e26" class="clip pill orange" data-start="16.0000" data-duration="1.3000" data-track-index="3" style="left:1310px; top:320px; width:220px; height:56px; font-size:26px;"><div id="seg10-e26-in">kubelet</div></div>
+    <div id="seg10-e27" class="clip line" data-start="17.2400" data-duration="3.0000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg10-e27-in">Etcd <b>source of truth</b> hai</div></div>
+    <div id="seg10-e28" class="clip line" data-start="20.0000" data-duration="3.0000" data-track-index="3" style="left:80px; top:250px; width:1200px; height:34px;"><div id="seg10-e28-in">Scheduler <b>placement</b> decide karta hai</div></div>
+    <div id="seg10-e29" class="clip line" data-start="23.0000" data-duration="2.6000" data-track-index="3" style="left:80px; top:300px; width:1600px; height:34px;"><div id="seg10-e29-in">Controller-manager <b>actual state</b> ko <b>desired state</b> se milata rehta hai</div></div>
+    <div id="seg10-e30" class="clip line small" data-start="25.5400" data-duration="3.6000" data-track-index="3" style="left:80px; top:350px; width:1500px; height:34px;"><div id="seg10-e30-in">Har flag ya config file yaad rakhne ki zaroorat nahi hai</div></div>
+    <div id="seg10-e31" class="clip line small" data-start="29.1000" data-duration="5.6000" data-track-index="3" style="left:80px; top:400px; width:1760px; height:34px;"><div id="seg10-e31-in">Jo zaroori hai woh ye hai: tumhe pata ho ke har component <b>kis cheez ka zimmedar</b> hai, <b>kis par dependent</b> hai</div></div>
+    <div id="seg10-e32" class="clip line" data-start="34.6800" data-duration="4.9000" data-track-index="3" style="left:80px; top:450px; width:1500px; height:34px;"><div id="seg10-e32-in">Aur us ke gayab hone par <b>failure kaisa dikhta hai</b></div></div>
+    <div id="seg10-e33" class="clip pill red" data-start="29.1000" data-duration="10.5000" data-track-index="3" style="left:80px; top:520px; width:860px; height:56px; font-size:22px;"><div id="seg10-e33-in">scheduler band &rarr; Pod Pending, nodeName khaali</div></div>
+    <div id="seg10-e34" class="clip pill red" data-start="31.0000" data-duration="8.6000" data-track-index="3" style="left:980px; top:520px; width:860px; height:56px; font-size:22px;"><div id="seg10-e34-in">kubelet band &rarr; Node NotReady</div></div>
+    <div id="seg10-e35" class="clip pill red" data-start="33.0000" data-duration="6.6000" data-track-index="3" style="left:80px; top:600px; width:860px; height:56px; font-size:22px;"><div id="seg10-e35-in">etcd band &rarr; kubectl Timeout</div></div>
+    <div id="seg10-e36" class="clip pill red" data-start="35.0000" data-duration="4.6000" data-track-index="3" style="left:980px; top:600px; width:860px; height:56px; font-size:22px;"><div id="seg10-e36-in">apiserver band &rarr; connection refused</div></div>
+    <div id="seg10-e37" class="clip line green" data-start="39.6200" data-duration="0.8400" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px; font-size:40px;"><div id="seg10-e37-in">Phase 1 complete.</div></div>
+    <div id="seg10-e38" class="clip line green" data-start="40.4600" data-duration="0.8400" data-track-index="3" style="left:80px; top:260px; width:1200px; height:34px; font-size:40px;"><div id="seg10-e38-in">Phase 2 complete.</div></div>
+    <div id="seg10-e39" class="clip line" data-start="41.3000" data-duration="2.1800" data-track-index="3" style="left:80px; top:330px; width:1700px; height:34px; font-size:32px;"><div id="seg10-e39-in">Thank you so much. I hope you enjoy this series.</div></div>
+    <div id="seg10-e40" class="clip panel" data-start="43.5000" data-duration="8.8900" data-track-index="2" style="left:80px; top:150px; width:1760px; height:220px;"><div id="seg10-e40-in"></div></div>
+    <div id="seg10-e41" class="clip stitle" data-start="43.5000" data-duration="8.8900" data-track-index="3" style="left:110px; top:172px; width:1650px; height:34px;"><div id="seg10-e41-in">For performing these labs, the <b>links are in my blog</b> &mdash; blog.raoshahzaib.site</div></div>
+    <div id="seg10-e42" class="clip line" data-start="46.9800" data-duration="4.4000" data-track-index="3" style="left:110px; top:240px; width:1400px; height:34px;"><div id="seg10-e42-in">You can read it and perform it. <b>Thank you.</b></div></div>
+    <div id="seg10-e43" class="clip line muted small" data-start="47.5000" data-duration="4.0000" data-track-index="3" style="left:110px; top:300px; width:1500px; height:34px; font-size:20px;"><div id="seg10-e43-in">Kubernetes Andar Se &mdash; Chapter 1&ndash;5, notes + commands</div></div>
+    <div id="seg10-e44" class="clip panel" data-start="43.5000" data-duration="8.8900" data-track-index="2" style="left:80px; top:400px; width:1760px; height:380px;"><div id="seg10-e44-in"></div></div>
+    <div id="seg10-e45" class="clip stitle" data-start="43.5000" data-duration="8.8900" data-track-index="3" style="left:110px; top:422px; width:1500px; height:34px;"><div id="seg10-e45-in">Final check &mdash; <b>sab green</b> (captures 61, 64&ndash;66)</div></div>
+    <div id="seg10-e46" class="clip line small mono" data-start="44.5000" data-duration="7.9000" data-track-index="3" style="left:110px; top:490px; width:1650px; height:34px; font-size:22px;"><div id="seg10-e46-in">kubectl get nodes &mdash; <b>dono Ready</b> (ip-172-31-39-226, ip-172-31-34-27)</div></div>
+    <div id="seg10-e47" class="clip line small" data-start="45.5000" data-duration="6.9000" data-track-index="3" style="left:110px; top:550px; width:1650px; height:34px;"><div id="seg10-e47-in">control-plane: etcd, kube-apiserver, kube-scheduler, kube-controller-manager, coredns &mdash; <b>active</b> (5/5)</div></div>
+    <div id="seg10-e48" class="clip line small" data-start="46.5000" data-duration="5.9000" data-track-index="3" style="left:110px; top:610px; width:1700px; height:34px;"><div id="seg10-e48-in">worker-1: kubelet, flanneld, kube-proxy &mdash; <b>active</b> (3/3) &nbsp;&nbsp; worker-2: kubelet, flanneld, kube-proxy &mdash; <b>active</b> (3/3)</div></div>
+    <div id="seg10-e49" class="clip line small" data-start="47.5000" data-duration="4.9000" data-track-index="3" style="left:110px; top:670px; width:1500px; height:34px;"><div id="seg10-e49-in">Pod delete ke baad replacement &mdash; <b>srpxp</b>, ClusterIP curl <b>7.0.0</b></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg10-e1", "#seg10-e1-in", 0.6200);
+    fadeIn("#seg10-term2", null, 1.0000);
+    lineFade("#seg10-l3", 1.0000);
+    lineFade("#seg10-l4", 1.5000);
+    lineFade("#seg10-l5", 1.5000);
+    lineFade("#seg10-l6", 1.5000);
+    lineFade("#seg10-l7", 1.5000);
+    fadeIn("#seg10-term8", null, 4.2000);
+    lineFade("#seg10-l9", 4.2000);
+    lineFade("#seg10-l10", 5.0000);
+    lineFade("#seg10-l11", 5.0000);
+    lineFade("#seg10-l12", 5.0000);
+    lineFade("#seg10-l13", 5.0000);
+    lineFade("#seg10-l14", 5.0000);
+    fadeIn("#seg10-e15", "#seg10-e15-in", 0.6200);
+    fadeIn("#seg10-e16", "#seg10-e16-in", 4.0600);
+    fadeIn("#seg10-e17", "#seg10-e17-in", 4.0600);
+    fadeIn("#seg10-e18", "#seg10-e18-in", 6.5000);
+    fadeIn("#seg10-e19", "#seg10-e19-in", 8.6000);
+    fadeIn("#seg10-e20", "#seg10-e20-in", 8.6000);
+    fadeIn("#seg10-e21", "#seg10-e21-in", 13.6800);
+    fadeIn("#seg10-e22", "#seg10-e22-in", 13.6800);
+    fadeIn("#seg10-e23", "#seg10-e23-in", 14.5000);
+    fadeIn("#seg10-e24", "#seg10-e24-in", 15.0000);
+    fadeIn("#seg10-e25", "#seg10-e25-in", 15.5000);
+    fadeIn("#seg10-e26", "#seg10-e26-in", 16.0000);
+    fadeIn("#seg10-e27", "#seg10-e27-in", 17.2400);
+    fadeIn("#seg10-e28", "#seg10-e28-in", 20.0000);
+    fadeIn("#seg10-e29", "#seg10-e29-in", 23.0000);
+    fadeIn("#seg10-e30", "#seg10-e30-in", 25.5400);
+    fadeIn("#seg10-e31", "#seg10-e31-in", 29.1000);
+    fadeIn("#seg10-e32", "#seg10-e32-in", 34.6800);
+    fadeIn("#seg10-e33", "#seg10-e33-in", 29.1000);
+    fadeIn("#seg10-e34", "#seg10-e34-in", 31.0000);
+    fadeIn("#seg10-e35", "#seg10-e35-in", 33.0000);
+    fadeIn("#seg10-e36", "#seg10-e36-in", 35.0000);
+    fadeIn("#seg10-e37", "#seg10-e37-in", 39.6200);
+    fadeIn("#seg10-e38", "#seg10-e38-in", 40.4600);
+    fadeIn("#seg10-e39", "#seg10-e39-in", 41.3000);
+    fadeIn("#seg10-e40", "#seg10-e40-in", 43.5000);
+    fadeIn("#seg10-e41", "#seg10-e41-in", 43.5000);
+    fadeIn("#seg10-e42", "#seg10-e42-in", 46.9800);
+    fadeIn("#seg10-e43", "#seg10-e43-in", 47.5000);
+    fadeIn("#seg10-e44", "#seg10-e44-in", 43.5000);
+    fadeIn("#seg10-e45", "#seg10-e45-in", 43.5000);
+    fadeIn("#seg10-e46", "#seg10-e46-in", 44.5000);
+    fadeIn("#seg10-e47", "#seg10-e47-in", 45.5000);
+    fadeIn("#seg10-e48", "#seg10-e48-in", 46.5000);
+    fadeIn("#seg10-e49", "#seg10-e49-in", 47.5000);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg10"] = tl;
+  </script>
+</template>
