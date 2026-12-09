@@ -1,0 +1,164 @@
+{
+ "file": "seg04-c.wav",
+ "offset": 274.0,
+ "language": "en",
+ "duration": 290.0,
+ "text": "Now let's make it and add two flags in the end.  Iphone FN boost trap, Cube config, ATC, Kubernetes, Boost trap, Cubelet.config  or Iphone, Iphone, Cube config, ATC, Cubelet.config",
+ "words": [
+  {
+   "w": "Now",
+   "start": 274.0,
+   "end": 274.7
+  },
+  {
+   "w": "let's",
+   "start": 274.7,
+   "end": 276.3
+  },
+  {
+   "w": "make",
+   "start": 276.3,
+   "end": 276.3
+  },
+  {
+   "w": "it",
+   "start": 276.3,
+   "end": 276.32
+  },
+  {
+   "w": "and",
+   "start": 276.32,
+   "end": 276.56
+  },
+  {
+   "w": "add",
+   "start": 276.56,
+   "end": 276.88
+  },
+  {
+   "w": "two",
+   "start": 276.88,
+   "end": 277.0
+  },
+  {
+   "w": "flags",
+   "start": 277.0,
+   "end": 277.26
+  },
+  {
+   "w": "in",
+   "start": 277.26,
+   "end": 278.18
+  },
+  {
+   "w": "the",
+   "start": 278.18,
+   "end": 278.18
+  },
+  {
+   "w": "end.",
+   "start": 278.18,
+   "end": 278.18
+  },
+  {
+   "w": "Iphone",
+   "start": 278.26,
+   "end": 278.7
+  },
+  {
+   "w": "FN",
+   "start": 278.7,
+   "end": 278.88
+  },
+  {
+   "w": "boost",
+   "start": 278.88,
+   "end": 279.06
+  },
+  {
+   "w": "trap,",
+   "start": 279.06,
+   "end": 279.3
+  },
+  {
+   "w": "Cube",
+   "start": 279.44,
+   "end": 279.52
+  },
+  {
+   "w": "config,",
+   "start": 279.52,
+   "end": 279.94
+  },
+  {
+   "w": "ATC,",
+   "start": 280.42,
+   "end": 280.92
+  },
+  {
+   "w": "Kubernetes,",
+   "start": 281.16,
+   "end": 281.44
+  },
+  {
+   "w": "Boost",
+   "start": 281.68,
+   "end": 281.8
+  },
+  {
+   "w": "trap,",
+   "start": 281.8,
+   "end": 282.06
+  },
+  {
+   "w": "Cubelet",
+   "start": 282.68,
+   "end": 283.08
+  },
+  {
+   "w": ".config",
+   "start": 283.08,
+   "end": 283.7
+  },
+  {
+   "w": "or",
+   "start": 283.7,
+   "end": 284.36
+  },
+  {
+   "w": "Iphone,",
+   "start": 284.36,
+   "end": 284.84
+  },
+  {
+   "w": "Iphone,",
+   "start": 285.0,
+   "end": 285.48
+  },
+  {
+   "w": "Cube",
+   "start": 285.64,
+   "end": 285.82
+  },
+  {
+   "w": "config,",
+   "start": 285.82,
+   "end": 286.1
+  },
+  {
+   "w": "ATC,",
+   "start": 286.28,
+   "end": 286.6
+  },
+  {
+   "w": "Cubelet",
+   "start": 286.78,
+   "end": 286.96
+  },
+  {
+   "w": ".config",
+   "start": 286.96,
+   "end": 288.4
+  }
+ ]
+}
