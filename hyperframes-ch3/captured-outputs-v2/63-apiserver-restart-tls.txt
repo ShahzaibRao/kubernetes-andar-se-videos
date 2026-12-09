@@ -1,0 +1,6 @@
+# sudo systemctl daemon-reload
+sudo systemctl restart kube-apiserver
+sleep 3
+sudo systemctl is-active kube-apiserver
+active
+# exit code: 0
