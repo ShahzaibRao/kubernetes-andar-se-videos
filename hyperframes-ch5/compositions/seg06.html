@@ -1,0 +1,456 @@
+<template>
+  <style>
+    /* seg06 — Chapter 5 Segment 06 (221.7s = 6650 frames @30fps; voice 221.160s).
+       Captures 30-39. Word-times seg06.json (423w). Deviations: 169.9-174.2s is a VERIFIED REAL SILENCE (silencedetect 169.90-174.52s) — the journalctl tail panel rides it, nothing invented to fill it. The podinfo-test YAML is applied via stdin heredoc (kubectl apply -f - <<EOF), not a file on disk — the filepanel path bar says so. Buzz @120.8 on the empty nodeName reveal (the predicted symptom). journalctl -n 100 (capture 36, 59 lines): decisive tail 8 lines shown verbatim + note naming the full capture. Describe (capture 35): full 23 lines verbatim at 15px. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg06" data-width="1920" data-height="1080">
+    <div id="seg06-e1" class="clip header" data-start="1.9200" data-duration="10.0000" data-track-index="1" style=""><div id="seg06-e1-in"><div class="kicker">CHAPTER 5 &bull; CLUSTER</div><div class="title">Scheduler band: Pod assign nahi hota</div></div></div>
+    <div id="seg06-e2" class="clip line" data-start="1.9200" data-duration="4.1000" data-track-index="3" style="left:80px; top:200px; width:1760px; height:34px;"><div id="seg06-e2-in">Demo ho gaya &mdash; ab doosri taraf dekhte hain: ek hissa <b>band</b> ho jaye to kya toot-ta hai?</div></div>
+    <div id="seg06-e3" class="clip line" data-start="6.0600" data-duration="5.7000" data-track-index="3" style="left:80px; top:250px; width:1700px; height:34px;"><div id="seg06-e3-in">Ab todte hain aur fix karte hain &mdash; <b>ek waqt mein ek component</b></div></div>
+    <div id="seg06-e4" class="clip line" data-start="11.7800" data-duration="5.0000" data-track-index="3" style="left:80px; top:300px; width:1700px; height:34px;"><div id="seg06-e4-in">Pehle symptom <b>predict</b> karte hain, phir fix karte hain aur verify karte hain</div></div>
+    <div id="seg06-e5" class="clip panel" data-start="16.8000" data-duration="12.9000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:300px;"><div id="seg06-e5-in"></div></div>
+    <div id="seg06-e6" class="clip stitle" data-start="16.8000" data-duration="12.9000" data-track-index="3" style="left:110px; top:172px; width:1500px; height:34px;"><div id="seg06-e6-in">Har test se pehle &mdash; baseline <b>sab green</b> hona chahiye</div></div>
+    <div id="seg06-e7" class="clip pill green" data-start="18.5000" data-duration="11.2000" data-track-index="3" style="left:110px; top:260px; width:560px; height:56px; font-size:24px;"><div id="seg06-e7-in">&#9679; kubectl get nodes &mdash; Ready</div></div>
+    <div id="seg06-e8" class="clip pill green" data-start="21.0000" data-duration="8.7000" data-track-index="3" style="left:110px; top:330px; width:760px; height:56px; font-size:24px;"><div id="seg06-e8-in">&#9679; kubectl get pods -l app=podinfo &mdash; Running</div></div>
+    <div id="seg06-e9" class="clip pill green" data-start="23.5000" data-duration="6.2000" data-track-index="3" style="left:110px; top:400px; width:560px; height:56px; font-size:24px;"><div id="seg06-e9-in">&#9679; ClusterIP curl &mdash; chalta hua</div></div>
+    <div id="seg06-e10" class="clip line small" data-start="25.5000" data-duration="4.2000" data-track-index="3" style="left:80px; top:480px; width:1500px; height:34px;"><div id="seg06-e10-in">Sirf <b>stop aur start</b> &mdash; koi file delete nahi, koi config change nahi</div></div>
+    <div id="seg06-e11" class="clip line" data-start="29.6800" data-duration="4.1000" data-track-index="3" style="left:80px; top:200px; width:1200px; height:34px;"><div id="seg06-e11-in">Scheduler kya karta hai?</div></div>
+    <div id="seg06-e12" class="clip line" data-start="33.8000" data-duration="5.1000" data-track-index="3" style="left:80px; top:250px; width:1400px; height:34px;"><div id="seg06-e12-in">Har naye Pod ko ek <b>Node</b> deta hai</div></div>
+    <div id="seg06-e13" class="clip line" data-start="38.9000" data-duration="5.0000" data-track-index="3" style="left:80px; top:300px; width:1400px; height:34px;"><div id="seg06-e13-in">Pehla test &mdash; <b>kube-scheduler</b> band karte hain</div></div>
+    <div id="seg06-e14" class="clip line small" data-start="43.9000" data-duration="8.8000" data-track-index="3" style="left:80px; top:350px; width:1760px; height:34px;"><div id="seg06-e14-in">Predict karte hain: scheduler <b>naya Pod assign nahi karta</b>, pehle se chalte Pods par koi farq nahi parta</div></div>
+    <div id="seg06-e15" class="clip line" data-start="52.7000" data-duration="4.0000" data-track-index="3" style="left:80px; top:400px; width:1200px; height:34px;"><div id="seg06-e15-in">Band karte hain</div></div>
+    <div id="seg06-term16" class="clip term" data-start="57.0000" data-duration="14.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg06-l17" class="clip tline cmd" data-start="57.0000" data-duration="14.0000" data-track-index="4"><span id="seg06-l17-t0" class="tw" style="--nch:36">$ sudo systemctl stop kube-scheduler</span><span id="seg06-l17-c" class="caret">&#9612;</span></div>
+<div id="seg06-l18" class="clip tline cmd" data-start="62.6000" data-duration="8.4000" data-track-index="4"><span id="seg06-l18-t0" class="tw" style="--nch:38">$ sudo systemctl status kube-scheduler</span><span id="seg06-l18-c" class="caret">&#9612;</span></div>
+<div id="seg06-l19" class="clip tline out" data-start="66.0000" data-duration="5.0000" data-track-index="4">○ kube-scheduler.service - Kubernetes Scheduler</div>
+<div id="seg06-l20" class="clip tline out hl" data-start="66.0000" data-duration="5.0000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp; Active: inactive (dead) since Tue 2026-12-08 06:15:54 UTC; 2s ago</div>
+<div id="seg06-l21" class="clip tline out" data-start="66.0000" data-duration="5.0000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;Process: 15647 ExecStart=/usr/local/bin/kube-scheduler --kubeconfig=/etc/kubernetes/scheduler.conf (code=exited, status=0/SUCCESS)</div>
+<div id="seg06-l22" class="clip tline out" data-start="66.0000" data-duration="5.0000" data-track-index="4">Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: Stopped Kubernetes Scheduler.</div>
+</div></div>
+    <div id="seg06-e23" class="clip pill red" data-start="66.0000" data-duration="5.0000" data-track-index="3" style="left:80px; top:700px; width:480px; height:56px; font-size:26px;"><div id="seg06-e23-in">&#9679; Service inactive (dead)</div></div>
+    <div id="seg06-e24" class="clip pathbar" data-start="75.0000" data-duration="20.0000" data-track-index="2" style="left:80px; top:16px; width:1180px; height:56px;"><div id="seg06-e24-in">Pod manifest — kubectl apply -f - &lt;&lt;EOF&nbsp;&nbsp;(stdin heredoc, koi file nahi)</div></div>
+    <div id="seg06-e25" class="clip codeblock" data-start="75.0000" data-duration="20.0000" data-track-index="2" style="left:80px; top:170px; width:1180px; height:300px;"><div id="seg06-e25-in"></div></div>
+    <div id="seg06-e26" class="clip pill green" data-start="75.0000" data-duration="20.0000" data-track-index="3" style="left:930px; top:112px; width:300px; height:44px; font-size:22px;"><div id="seg06-e26-in">+ ADDED &mdash; nayi file</div></div>
+    <div id="seg06-cl27" class="clip codeline " data-start="75.0000" data-duration="20.0000" data-track-index="3" style="left:140px; top:186px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl27-in">apiVersion: v1</div></div>
+    <div id="seg06-cl28" class="clip codeline " data-start="75.0000" data-duration="20.0000" data-track-index="3" style="left:140px; top:215px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl28-in">kind: Pod</div></div>
+    <div id="seg06-cl29" class="clip codeline " data-start="75.0000" data-duration="20.0000" data-track-index="3" style="left:140px; top:244px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl29-in">metadata:</div></div>
+    <div id="seg06-cl30" class="clip codeline " data-start="85.4800" data-duration="9.5200" data-track-index="3" style="left:140px; top:273px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl30-in">&nbsp;&nbsp;name: podinfo-test</div></div>
+    <div id="seg06-hl31" class="clip hl" data-start="85.4800" data-duration="9.5200" data-track-index="2" style="left:110px; top:271px; width:1120px; height:29px;"></div>
+    <div id="seg06-cl32" class="clip codeline " data-start="75.0000" data-duration="20.0000" data-track-index="3" style="left:140px; top:302px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl32-in">spec:</div></div>
+    <div id="seg06-cl33" class="clip codeline " data-start="87.5000" data-duration="7.5000" data-track-index="3" style="left:140px; top:331px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl33-in">&nbsp;&nbsp;automountServiceAccountToken: false</div></div>
+    <div id="seg06-hl34" class="clip hl" data-start="87.5000" data-duration="7.5000" data-track-index="2" style="left:110px; top:329px; width:1120px; height:29px;"></div>
+    <div id="seg06-cl35" class="clip codeline " data-start="75.0000" data-duration="20.0000" data-track-index="3" style="left:140px; top:360px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl35-in">&nbsp;&nbsp;containers:</div></div>
+    <div id="seg06-cl36" class="clip codeline " data-start="90.1000" data-duration="4.9000" data-track-index="3" style="left:140px; top:389px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl36-in">&nbsp;&nbsp;&nbsp;&nbsp;- name: podinfo</div></div>
+    <div id="seg06-hl37" class="clip hl" data-start="90.1000" data-duration="4.9000" data-track-index="2" style="left:110px; top:387px; width:1120px; height:29px;"></div>
+    <div id="seg06-cl38" class="clip codeline " data-start="90.1000" data-duration="4.9000" data-track-index="3" style="left:140px; top:418px; width:1060px; height:30px; font-size:20px;"><div id="seg06-cl38-in">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;image: ghcr.io/stefanprodan/podinfo:latest</div></div>
+    <div id="seg06-hl39" class="clip hl" data-start="90.1000" data-duration="4.9000" data-track-index="2" style="left:110px; top:416px; width:1120px; height:29px;"></div>
+    <div id="seg06-e40" class="clip line small" data-start="85.4800" data-duration="5.0000" data-track-index="3" style="left:1330px; top:200px; width:510px; height:34px;"><div id="seg06-e40-in">Pod ka naam <b>podinfo-test</b> hai</div></div>
+    <div id="seg06-e41" class="clip line small" data-start="87.5000" data-duration="3.0000" data-track-index="3" style="left:1330px; top:280px; width:510px; height:34px;"><div id="seg06-e41-in">automountServiceAccountToken <b>false</b></div></div>
+    <div id="seg06-e42" class="clip line small" data-start="90.1000" data-duration="4.9000" data-track-index="3" style="left:1330px; top:360px; width:510px; height:34px;"><div id="seg06-e42-in">Image wahi <b>podinfo</b> hai</div></div>
+    <div id="seg06-e43" class="clip line" data-start="71.0200" data-duration="4.0000" data-track-index="3" style="left:80px; top:620px; width:1400px; height:34px;"><div id="seg06-e43-in">Naya naam taake purane Pod se <b>clash na ho</b></div></div>
+    <div id="seg06-term44" class="clip term" data-start="95.5000" data-duration="5.5000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg06-l45" class="clip tline cmd" data-start="95.5000" data-duration="5.5000" data-track-index="4"><span id="seg06-l45-t0" class="tw" style="--nch:26">$ kubectl apply -f - <<EOF</span><span id="seg06-l45-c" class="caret">&#9612;</span></div>
+<div id="seg06-l46" class="clip tline out" data-start="98.5000" data-duration="2.5000" data-track-index="4">pod/podinfo-test created</div>
+</div></div>
+    <div id="seg06-e47" class="clip line" data-start="100.9400" data-duration="3.5000" data-track-index="3" style="left:80px; top:200px; width:1500px; height:34px;"><div id="seg06-e47-in">Pod ke andar ek field hoti hai &mdash; <b>spec.nodeName</b></div></div>
+    <div id="seg06-e48" class="clip line" data-start="104.4200" data-duration="6.0000" data-track-index="3" style="left:80px; top:250px; width:1500px; height:34px;"><div id="seg06-e48-in">Is mein likha hota hai ke ye Pod <b>kis Node</b> par chalega</div></div>
+    <div id="seg06-e49" class="clip line small" data-start="110.4400" data-duration="5.7000" data-track-index="3" style="left:80px; top:300px; width:1760px; height:34px;"><div id="seg06-e49-in">Ye field <b>scheduler likhta hai</b> &mdash; abhi Pod naya bana hai, scheduler band hai, to ye field khaali hai</div></div>
+    <div id="seg06-term50" class="clip term" data-start="116.5000" data-duration="4.5000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg06-l51" class="clip tline cmd" data-start="116.5000" data-duration="4.5000" data-track-index="4"><span id="seg06-l51-t0" class="tw" style="--nch:61">$ kubectl get pod podinfo-test -o jsonpath='{.spec.nodeName}'</span><span id="seg06-l51-c" class="caret">&#9612;</span></div>
+<div id="seg06-l52" class="clip tline out" data-start="120.8000" data-duration="0.2000" data-track-index="4"></div>
+</div></div>
+    <div id="seg06-e53" class="clip line muted small" data-start="120.8000" data-duration="4.0000" data-track-index="3" style="left:80px; top:470px; width:1500px; height:34px; font-size:20px;"><div id="seg06-e53-in">Output: khaali line &mdash; nodeName field mein kuch nahi (capture 34 ki asal output blank hai)</div></div>
+    <div id="seg06-e54" class="clip pill red" data-start="120.8000" data-duration="4.0000" data-track-index="3" style="left:80px; top:560px; width:420px; height:56px; font-size:26px;"><div id="seg06-e54-in">&#10007; nodeName khaali hai</div></div>
+    <div id="seg06-term55" class="clip term" data-start="121.0000" data-duration="20.5000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:15px;">
+<div id="seg06-l56" class="clip tline cmd" data-start="122.0000" data-duration="19.5000" data-track-index="4"><span id="seg06-l56-t0" class="tw" style="--nch:35">$ kubectl describe pod podinfo-test</span><span id="seg06-l56-c" class="caret">&#9612;</span></div>
+<div id="seg06-l57" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Name:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; podinfo-test</div>
+<div id="seg06-l58" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Namespace:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default</div>
+<div id="seg06-l59" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Priority:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0</div>
+<div id="seg06-l60" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Service Account:&nbsp;&nbsp;default</div>
+<div id="seg06-l61" class="clip tline out hl" data-start="126.0000" data-duration="15.5000" data-track-index="4">Node:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg06-l62" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Labels:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg06-l63" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Annotations:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;</div>
+<div id="seg06-l64" class="clip tline out hl" data-start="126.0000" data-duration="15.5000" data-track-index="4">Status:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Pending</div>
+<div id="seg06-l65" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">IP:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </div>
+<div id="seg06-l66" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">IPs:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;</div>
+<div id="seg06-l67" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Containers:</div>
+<div id="seg06-l68" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">&nbsp;&nbsp;podinfo:</div>
+<div id="seg06-l69" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;Image:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ghcr.io/stefanprodan/podinfo:latest</div>
+<div id="seg06-l70" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;Port:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg06-l71" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;Host Port:&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;</div>
+<div id="seg06-l72" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;Environment:&nbsp;&nbsp;&lt;none&gt;</div>
+<div id="seg06-l73" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;Mounts:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg06-l74" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Volumes:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;</div>
+<div id="seg06-l75" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">QoS Class:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BestEffort</div>
+<div id="seg06-l76" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Node-Selectors:&nbsp;&nbsp; &lt;none&gt;</div>
+<div id="seg06-l77" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">Tolerations:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node.kubernetes.io/not-ready:NoExecute op=Exists for 300s</div>
+<div id="seg06-l78" class="clip tline out" data-start="126.0000" data-duration="15.5000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node.kubernetes.io/unreachable:NoExecute op=Exists for 300s</div>
+<div id="seg06-l79" class="clip tline out hl" data-start="126.0000" data-duration="15.5000" data-track-index="4">Events:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;none&gt;</div>
+</div></div>
+    <div id="seg06-e80" class="clip line" data-start="128.6200" data-duration="7.2000" data-track-index="3" style="left:80px; top:880px; width:1760px; height:34px;"><div id="seg06-e80-in">Pod <b>Pending</b> hai &mdash; matlab Pod bana hua hai, lekin abhi kisi Node par chala nahi</div></div>
+    <div id="seg06-e81" class="clip line small" data-start="135.8400" data-duration="5.5000" data-track-index="3" style="left:80px; top:930px; width:1760px; height:34px;"><div id="seg06-e81-in">Events mein kuch nahi hai, koi <b>FailedScheduling</b> bhi nahi &mdash; kyunki scheduler hai hi nahi jo try kare aur fail ho</div></div>
+    <div id="seg06-e82" class="clip panel" data-start="141.5000" data-duration="15.8000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:300px;"><div id="seg06-e82-in"></div></div>
+    <div id="seg06-e83" class="clip stitle" data-start="141.5000" data-duration="15.8000" data-track-index="3" style="left:110px; top:172px; width:1400px; height:34px;"><div id="seg06-e83-in">Ye farq yaad rakhte hain</div></div>
+    <div id="seg06-e84" class="clip line small" data-start="146.8400" data-duration="6.4000" data-track-index="3" style="left:110px; top:240px; width:1650px; height:34px;"><div id="seg06-e84-in">Scheduler <b>chal raha ho</b> aur node na mile &rarr; <b>FailedScheduling</b> event aata hai</div></div>
+    <div id="seg06-e85" class="clip line small" data-start="153.2400" data-duration="4.1000" data-track-index="3" style="left:110px; top:300px; width:1650px; height:34px;"><div id="seg06-e85-in">Scheduler <b>band</b> ho &rarr; <b>event hi nahi aata</b> &mdash; Events: &lt;none&gt;</div></div>
+    <div id="seg06-e86" class="clip line" data-start="157.3400" data-duration="4.0000" data-track-index="3" style="left:80px; top:480px; width:1200px; height:34px;"><div id="seg06-e86-in">journalctl &mdash; systemd ki diary</div></div>
+    <div id="seg06-term87" class="clip term" data-start="161.5000" data-duration="14.7000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:16px;">
+<div id="seg06-l88" class="clip tline cmd" data-start="161.5000" data-duration="14.7000" data-track-index="4"><span id="seg06-l88-t0" class="tw" style="--nch:53">$ sudo journalctl -u kube-scheduler -n 100 --no-pager</span><span id="seg06-l88-c" class="caret">&#9612;</span></div>
+<div id="seg06-l89" class="clip tline out" data-start="165.0000" data-duration="11.2000" data-track-index="4">Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.369642&nbsp;&nbsp; 15647 tlsconfig.go:258] "Shutting down DynamicServingCertificateController"</div>
+<div id="seg06-l90" class="clip tline out" data-start="165.0000" data-duration="11.2000" data-track-index="4">Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.369574&nbsp;&nbsp; 15647 server.go:263] "[graceful-termination] secure server has stopped listening"</div>
+<div id="seg06-l91" class="clip tline out" data-start="165.0000" data-duration="11.2000" data-track-index="4">Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.370497&nbsp;&nbsp; 15647 server.go:265] "[graceful-termination] secure server is exiting"</div>
+<div id="seg06-l92" class="clip tline out" data-start="165.0000" data-duration="11.2000" data-track-index="4">Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.370507&nbsp;&nbsp; 15647 server.go:315] "Requested to terminate, exiting"</div>
+<div id="seg06-l93" class="clip tline out hl" data-start="165.0000" data-duration="11.2000" data-track-index="4">Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Deactivated successfully.</div>
+<div id="seg06-l94" class="clip tline out hl" data-start="165.0000" data-duration="11.2000" data-track-index="4">Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: Stopped Kubernetes Scheduler.</div>
+<div id="seg06-l95" class="clip tline out" data-start="165.0000" data-duration="11.2000" data-track-index="4">Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Consumed 1min 7.736s CPU time.</div>
+</div></div>
+    <div id="seg06-e96" class="clip line muted small" data-start="167.7400" data-duration="8.4000" data-track-index="3" style="left:80px; top:880px; width:1760px; height:34px; font-size:20px;"><div id="seg06-e96-in">Service band hai, is liye <b>nayi lines nahi aati</b> &mdash; tail 8 lines, poora 100-line log capture 36 mein</div></div>
+    <div id="seg06-e97" class="clip line" data-start="176.1600" data-duration="6.2000" data-track-index="3" style="left:80px; top:200px; width:1500px; height:34px;"><div id="seg06-e97-in">Kyun? Scheduler hi <b>spec.nodeName</b> likhta hai, Binding se</div></div>
+    <div id="seg06-e98" class="clip line" data-start="182.3800" data-duration="4.5000" data-track-index="3" style="left:80px; top:250px; width:1500px; height:34px;"><div id="seg06-e98-in">Woh band ho to Pod banta hai, lekin kisi Node par <b>assign nahi hota</b></div></div>
+    <div id="seg06-e99" class="clip line" data-start="186.9000" data-duration="2.5000" data-track-index="3" style="left:80px; top:300px; width:1200px; height:34px;"><div id="seg06-e99-in">Fix karte hain</div></div>
+    <div id="seg06-term100" class="clip term" data-start="189.0000" data-duration="13.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg06-l101" class="clip tline cmd" data-start="189.5000" data-duration="12.5000" data-track-index="4"><span id="seg06-l101-t0" class="tw" style="--nch:37">$ sudo systemctl start kube-scheduler</span><span id="seg06-l101-c" class="caret">&#9612;</span></div>
+<div id="seg06-l102" class="clip tline cmd" data-start="193.0000" data-duration="9.0000" data-track-index="4"><span id="seg06-l102-t0" class="tw" style="--nch:61">$ kubectl get pod podinfo-test -o jsonpath='{.spec.nodeName}'</span><span id="seg06-l102-c" class="caret">&#9612;</span></div>
+<div id="seg06-l103" class="clip tline out hl" data-start="196.5000" data-duration="5.5000" data-track-index="4">ip-172-31-34-27</div>
+<div id="seg06-l104" class="clip tline out" data-start="196.5000" data-duration="5.5000" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; READY&nbsp;&nbsp; STATUS&nbsp;&nbsp;&nbsp;&nbsp;RESTARTS&nbsp;&nbsp; AGE</div>
+<div id="seg06-l105" class="clip tline out hl" data-start="196.5000" data-duration="5.5000" data-track-index="4">podinfo-test&nbsp;&nbsp; 1/1&nbsp;&nbsp;&nbsp;&nbsp; Running&nbsp;&nbsp; 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;22s</div>
+</div></div>
+    <div id="seg06-e106" class="clip pill green" data-start="196.5000" data-duration="5.5000" data-track-index="3" style="left:80px; top:700px; width:720px; height:56px; font-size:24px;"><div id="seg06-e106-in">&#9679; nodeName mil gaya &mdash; ip-172-31-34-27 (worker-2)</div></div>
+    <div id="seg06-e107" class="clip line small" data-start="198.0000" data-duration="4.6000" data-track-index="3" style="left:80px; top:770px; width:1760px; height:34px;"><div id="seg06-e107-in">NodeName mein node ka naam dikh raha hai &mdash; scheduler wapas aate hi Pod ko <b>assign kar deta hai</b></div></div>
+    <div id="seg06-e108" class="clip line" data-start="202.6200" data-duration="5.0000" data-track-index="3" style="left:80px; top:820px; width:1500px; height:34px;"><div id="seg06-e108-in">Ye sabit hua: <b>scheduler hi Pod ko Node deta hai</b></div></div>
+    <div id="seg06-term109" class="clip term" data-start="212.0000" data-duration="9.1600" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg06-l110" class="clip tline cmd" data-start="213.0000" data-duration="8.1600" data-track-index="4"><span id="seg06-l110-t0" class="tw" style="--nch:33">$ kubectl delete pod podinfo-test</span><span id="seg06-l110-c" class="caret">&#9612;</span></div>
+<div id="seg06-l111" class="clip tline out" data-start="216.0000" data-duration="5.1600" data-track-index="4">pod "podinfo-test" deleted from default namespace</div>
+</div></div>
+    <div id="seg06-e112" class="clip line green" data-start="217.0000" data-duration="4.1600" data-track-index="3" style="left:80px; top:560px; width:1500px; height:34px;"><div id="seg06-e112-in">Test Pod hata dete hain &mdash; <b>scheduler test green</b></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg06-e1", "#seg06-e1-in", 1.9200);
+    fadeIn("#seg06-e2", "#seg06-e2-in", 1.9200);
+    fadeIn("#seg06-e3", "#seg06-e3-in", 6.0600);
+    fadeIn("#seg06-e4", "#seg06-e4-in", 11.7800);
+    fadeIn("#seg06-e5", "#seg06-e5-in", 16.8000);
+    fadeIn("#seg06-e6", "#seg06-e6-in", 16.8000);
+    fadeIn("#seg06-e7", "#seg06-e7-in", 18.5000);
+    fadeIn("#seg06-e8", "#seg06-e8-in", 21.0000);
+    fadeIn("#seg06-e9", "#seg06-e9-in", 23.5000);
+    fadeIn("#seg06-e10", "#seg06-e10-in", 25.5000);
+    fadeIn("#seg06-e11", "#seg06-e11-in", 29.6800);
+    fadeIn("#seg06-e12", "#seg06-e12-in", 33.8000);
+    fadeIn("#seg06-e13", "#seg06-e13-in", 38.9000);
+    fadeIn("#seg06-e14", "#seg06-e14-in", 43.9000);
+    fadeIn("#seg06-e15", "#seg06-e15-in", 52.7000);
+    fadeIn("#seg06-term16", null, 57.0000);
+    tl.fromTo("#seg06-l17-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4000, ease: "steps(36)" }, 57.0000);
+    tl.to("#seg06-l17-c", { opacity: 0, duration: 0.01 }, 59.4000);
+    lineFade("#seg06-l17", 57.0000);
+    tl.fromTo("#seg06-l18-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.5333, ease: "steps(38)" }, 62.6000);
+    tl.to("#seg06-l18-c", { opacity: 0, duration: 0.01 }, 65.1333);
+    lineFade("#seg06-l18", 62.6000);
+    lineFade("#seg06-l19", 66.0000);
+    lineFade("#seg06-l20", 66.0000);
+    lineFade("#seg06-l21", 66.0000);
+    lineFade("#seg06-l22", 66.0000);
+    fadeIn("#seg06-e23", "#seg06-e23-in", 66.0000);
+    fadeIn("#seg06-e24", "#seg06-e24-in", 75.0000);
+    fadeIn("#seg06-e25", "#seg06-e25-in", 75.0000);
+    fadeIn("#seg06-e26", "#seg06-e26-in", 75.0000);
+    fadeIn("#seg06-cl27", "#seg06-cl27-in", 75.0000);
+    fadeIn("#seg06-cl28", "#seg06-cl28-in", 75.0000);
+    fadeIn("#seg06-cl29", "#seg06-cl29-in", 75.0000);
+    fadeIn("#seg06-cl30", "#seg06-cl30-in", 85.4800);
+    fadeIn("#seg06-hl31", null, 85.4800);
+    fadeIn("#seg06-cl32", "#seg06-cl32-in", 75.0000);
+    fadeIn("#seg06-cl33", "#seg06-cl33-in", 87.5000);
+    fadeIn("#seg06-hl34", null, 87.5000);
+    fadeIn("#seg06-cl35", "#seg06-cl35-in", 75.0000);
+    fadeIn("#seg06-cl36", "#seg06-cl36-in", 90.1000);
+    fadeIn("#seg06-hl37", null, 90.1000);
+    fadeIn("#seg06-cl38", "#seg06-cl38-in", 90.1000);
+    fadeIn("#seg06-hl39", null, 90.1000);
+    fadeIn("#seg06-e40", "#seg06-e40-in", 85.4800);
+    fadeIn("#seg06-e41", "#seg06-e41-in", 87.5000);
+    fadeIn("#seg06-e42", "#seg06-e42-in", 90.1000);
+    fadeIn("#seg06-e43", "#seg06-e43-in", 71.0200);
+    fadeIn("#seg06-term44", null, 95.5000);
+    tl.fromTo("#seg06-l45-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.3000, ease: "steps(26)" }, 95.5000);
+    tl.to("#seg06-l45-c", { opacity: 0, duration: 0.01 }, 96.8000);
+    lineFade("#seg06-l45", 95.5000);
+    lineFade("#seg06-l46", 98.5000);
+    fadeIn("#seg06-e47", "#seg06-e47-in", 100.9400);
+    fadeIn("#seg06-e48", "#seg06-e48-in", 104.4200);
+    fadeIn("#seg06-e49", "#seg06-e49-in", 110.4400);
+    fadeIn("#seg06-term50", null, 116.5000);
+    tl.fromTo("#seg06-l51-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.0500, ease: "steps(61)" }, 116.5000);
+    tl.to("#seg06-l51-c", { opacity: 0, duration: 0.01 }, 119.5500);
+    lineFade("#seg06-l51", 116.5000);
+    lineFade("#seg06-l52", 120.8000);
+    fadeIn("#seg06-e53", "#seg06-e53-in", 120.8000);
+    fadeIn("#seg06-e54", "#seg06-e54-in", 120.8000);
+    fadeIn("#seg06-term55", null, 121.0000);
+    tl.fromTo("#seg06-l56-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.7500, ease: "steps(35)" }, 122.0000);
+    tl.to("#seg06-l56-c", { opacity: 0, duration: 0.01 }, 123.7500);
+    lineFade("#seg06-l56", 122.0000);
+    lineFade("#seg06-l57", 126.0000);
+    lineFade("#seg06-l58", 126.0000);
+    lineFade("#seg06-l59", 126.0000);
+    lineFade("#seg06-l60", 126.0000);
+    lineFade("#seg06-l61", 126.0000);
+    lineFade("#seg06-l62", 126.0000);
+    lineFade("#seg06-l63", 126.0000);
+    lineFade("#seg06-l64", 126.0000);
+    lineFade("#seg06-l65", 126.0000);
+    lineFade("#seg06-l66", 126.0000);
+    lineFade("#seg06-l67", 126.0000);
+    lineFade("#seg06-l68", 126.0000);
+    lineFade("#seg06-l69", 126.0000);
+    lineFade("#seg06-l70", 126.0000);
+    lineFade("#seg06-l71", 126.0000);
+    lineFade("#seg06-l72", 126.0000);
+    lineFade("#seg06-l73", 126.0000);
+    lineFade("#seg06-l74", 126.0000);
+    lineFade("#seg06-l75", 126.0000);
+    lineFade("#seg06-l76", 126.0000);
+    lineFade("#seg06-l77", 126.0000);
+    lineFade("#seg06-l78", 126.0000);
+    lineFade("#seg06-l79", 126.0000);
+    fadeIn("#seg06-e80", "#seg06-e80-in", 128.6200);
+    fadeIn("#seg06-e81", "#seg06-e81-in", 135.8400);
+    fadeIn("#seg06-e82", "#seg06-e82-in", 141.5000);
+    fadeIn("#seg06-e83", "#seg06-e83-in", 141.5000);
+    fadeIn("#seg06-e84", "#seg06-e84-in", 146.8400);
+    fadeIn("#seg06-e85", "#seg06-e85-in", 153.2400);
+    fadeIn("#seg06-e86", "#seg06-e86-in", 157.3400);
+    fadeIn("#seg06-term87", null, 161.5000);
+    tl.fromTo("#seg06-l88-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.6500, ease: "steps(53)" }, 161.5000);
+    tl.to("#seg06-l88-c", { opacity: 0, duration: 0.01 }, 164.1500);
+    lineFade("#seg06-l88", 161.5000);
+    lineFade("#seg06-l89", 165.0000);
+    lineFade("#seg06-l90", 165.0000);
+    lineFade("#seg06-l91", 165.0000);
+    lineFade("#seg06-l92", 165.0000);
+    lineFade("#seg06-l93", 165.0000);
+    lineFade("#seg06-l94", 165.0000);
+    lineFade("#seg06-l95", 165.0000);
+    fadeIn("#seg06-e96", "#seg06-e96-in", 167.7400);
+    fadeIn("#seg06-e97", "#seg06-e97-in", 176.1600);
+    fadeIn("#seg06-e98", "#seg06-e98-in", 182.3800);
+    fadeIn("#seg06-e99", "#seg06-e99-in", 186.9000);
+    fadeIn("#seg06-term100", null, 189.0000);
+    tl.fromTo("#seg06-l101-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4667, ease: "steps(37)" }, 189.5000);
+    tl.to("#seg06-l101-c", { opacity: 0, duration: 0.01 }, 191.9667);
+    lineFade("#seg06-l101", 189.5000);
+    tl.fromTo("#seg06-l102-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.0500, ease: "steps(61)" }, 193.0000);
+    tl.to("#seg06-l102-c", { opacity: 0, duration: 0.01 }, 196.0500);
+    lineFade("#seg06-l102", 193.0000);
+    lineFade("#seg06-l103", 196.5000);
+    lineFade("#seg06-l104", 196.5000);
+    lineFade("#seg06-l105", 196.5000);
+    fadeIn("#seg06-e106", "#seg06-e106-in", 196.5000);
+    fadeIn("#seg06-e107", "#seg06-e107-in", 198.0000);
+    fadeIn("#seg06-e108", "#seg06-e108-in", 202.6200);
+    fadeIn("#seg06-term109", null, 212.0000);
+    tl.fromTo("#seg06-l110-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.2000, ease: "steps(33)" }, 213.0000);
+    tl.to("#seg06-l110-c", { opacity: 0, duration: 0.01 }, 215.2000);
+    lineFade("#seg06-l110", 213.0000);
+    lineFade("#seg06-l111", 216.0000);
+    fadeIn("#seg06-e112", "#seg06-e112-in", 217.0000);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg06"] = tl;
+  </script>
+</template>
