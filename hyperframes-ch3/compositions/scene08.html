@@ -1,0 +1,376 @@
+<template>
+  <style>
+    /* Scene 08 — Chapter 3 Segment 8: "kubectl: dostana chehra"
+       (81.6667s = 2450 frames @30fps; voice 81.152s).
+       Word-sync: word-times/seg08-small.json PRIMARY (77 words, first
+       0.0s, last 79.22s); seg08-base.json (82 words, first 0.53s, last
+       79.08s) as cross-check. BOTH models miss the kubeconfig-commands
+       stretch ~32-54s (small jumps 24.46 -> 54.46; base jumps 32.0 ->
+       62.84). Energy-checked against assets/seg08.wav (0.25s RMS bins):
+       speech bursts at 33.75-35.25, 36.0-37.5, 38.5-41.0, 41.25-42.0,
+       42.5-44.5 (set-cluster sentence, ends 44.5; 3s silence after),
+       47.5-49.5 + 50.25-51.0 (set-credentials), 52.75-53.75
+       (set-context), 54.75-55.75 (use-context; small agrees 54.46).
+       ESTIMATED beats (both models fail): set-cluster typing 33.75,
+       flag chip 38.5 (burst C), URL chip 42.5 (burst E), cluster chip
+       44.75 (sentence end), set-credentials typing 47.5, set-context
+       fade-in 52.75, use-context typing 54.75. ADJUSTED beats: "Ye
+       seekhne ke liye hai" line 30.25 (energy onset; base 29.66 is
+       ~0.6s early, wav silent 28.5-30.25); phase-4 panel 57.5 (spoken
+       "Check karo" 56.78 small, delayed so use-context typing, ending
+       57.15, is not cut); check pill 28.5 (flag phrase ends 28.34).
+       set-context is a FADE-IN row, not typewriter: 67 chars would
+       need 4.5s at 15c/s but the window to use-context is only 2.0s
+       (scene07 CRUD precedent). Phase 3 persists to 57.5 for the same
+       reason. All typewriter lines are SINGLE chunks (no wraps) — the
+       seg04 glued-space bug cannot occur here; longest line 95 chars
+       = 1254px < 1704px body width. FIX 2026-12-06 (still check of
+       render 1): --nch/typeLine N hand-counted 1-2 short on 3 lines,
+       truncating the tail ("v1.34." / "localhost:64" / "iximiu") —
+       all counts now verified programmatically (len of the literal
+       span text): l1 22, cfg1 95, cfg2 56; re-rendered.
+       [VERIFY ON VM] kubectl cluster-info exact output is NOT in
+       the chapter: no output text invented — only a green
+       the narration claims) and the namespaces pill in Rao's own
+       words; no namespace names listed. No FAIL in this segment, so
+       NO buzz (master SFX cue is only "ding cluster-info par").
+       30 dings, one per distinct reveal time; 1 whoosh at slice
+       start t=0. Flat palette (locked): bg #0b0e13, panels #1c2530,
+       borders #33414f, orange #f59e0b, green #22c55e (success only),
+       muted #8b98a5, red #ef4444 (unused here). Entrances: 0.5s
+       ease-in-out fade + 8px rise (Ch1/Ch2 pattern). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    /* top-level clips only: nested terminal lines stay in flow inside
+       .term-body (Ch2 lesson: whitespace text nodes inside .tline
+       would add empty line boxes under pre-wrap) */
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; font-size: 22px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+  </style>
+  <div id="root" data-composition-id="scene08" data-width="1920" data-height="1080">
+    <!-- Header: "Ab" 0.5s (small 0.0, base 0.53) -->
+    <div id="scene08-header" class="clip header" data-start="0.5" data-duration="81.1667" data-track-index="1">
+      <div id="scene08-header-in">
+        <div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div>
+        <div class="title">kubectl &mdash; dostana chehra</div>
+      </div>
+    </div>
+
+    <!-- ============ PHASE 1: install terminal (ends 22.72) ============ -->
+    <div id="scene08-term-install" class="clip term" data-start="2.8" data-duration="19.92" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"><div id="scene08-l1" class="clip tline cmd" data-start="3.7" data-duration="19.02" data-track-index="4"><span id="scene08-l1-t" class="tw" style="--nch:22">$ KUBE_VERSION=v1.34.0</span><span id="scene08-l1-c" class="caret">&#9612;</span></div><div id="scene08-l2" class="clip tline cmd" data-start="5.98" data-duration="16.74" data-track-index="4"><span id="scene08-l2-t" class="tw" style="--nch:6">$ cd ~</span><span id="scene08-l2-c" class="caret">&#9612;</span></div><div id="scene08-l3" class="clip tline cmd" data-start="8.04" data-duration="14.68" data-track-index="4"><span id="scene08-l3-t" class="tw" style="--nch:71">$ curl -fsSLO https://dl.k8s.io/${KUBE_VERSION}/bin/linux/amd64/kubectl</span><span id="scene08-l3-c" class="caret">&#9612;</span></div><div id="scene08-l4" class="clip tline cmd" data-start="13.04" data-duration="9.68" data-track-index="4"><span id="scene08-l4-t" class="tw" style="--nch:44">$ sudo install -m 755 kubectl /usr/local/bin</span><span id="scene08-l4-c" class="caret">&#9612;</span></div><div id="scene08-l5" class="clip tline cmd" data-start="16.74" data-duration="5.98" data-track-index="4"><span id="scene08-l5-t" class="tw" style="--nch:67">$ kubectl completion bash | sudo tee /etc/bash_completion.d/kubectl</span><span id="scene08-l5-c" class="caret">&#9612;</span></div></div></div>
+
+    <!-- Step chips: 1 version lock 3.7s -->
+    <div id="scene08-s1" class="clip chip" data-start="3.7" data-duration="19.02" data-track-index="3" style="left:80px; top:500px; width:320px; height:56px;">
+      <div id="scene08-s1-in">1 &middot; version lock</div>
+    </div>
+    <!-- 2 cd ~ 5.98s -->
+    <div id="scene08-s2" class="clip chip" data-start="5.98" data-duration="16.74" data-track-index="3" style="left:420px; top:500px; width:320px; height:56px;">
+      <div id="scene08-s2-in">2 &middot; cd ~</div>
+    </div>
+    <!-- 3 curl 8.04s -->
+    <div id="scene08-s3" class="clip chip" data-start="8.04" data-duration="14.68" data-track-index="3" style="left:760px; top:500px; width:320px; height:56px;">
+      <div id="scene08-s3-in">3 &middot; curl</div>
+    </div>
+    <!-- 4 sudo install 13.04s -->
+    <div id="scene08-s4" class="clip chip" data-start="13.04" data-duration="9.68" data-track-index="3" style="left:1100px; top:500px; width:320px; height:56px;">
+      <div id="scene08-s4-in">4 &middot; sudo install</div>
+    </div>
+    <!-- 5 completion 16.74s -->
+    <div id="scene08-s5" class="clip chip" data-start="16.74" data-duration="5.98" data-track-index="3" style="left:1440px; top:500px; width:320px; height:56px;">
+      <div id="scene08-s5-in">5 &middot; completion</div>
+    </div>
+
+    <!-- ============ PHASE 2: pehla kubeconfig (ends 33.75) ============ -->
+    <div id="scene08-kc" class="clip panel" data-start="22.72" data-duration="11.03" data-track-index="2" style="left:80px; top:170px; width:1760px; height:380px;"></div>
+    <div id="scene08-kctitle" class="clip utitle" data-start="22.72" data-duration="11.03" data-track-index="3" style="left:110px; top:200px; width:1200px; height:44px;">
+      <div id="scene08-kctitle-in">Pehla kubeconfig banao</div>
+    </div>
+    <!-- token chip 24.52s (base) -->
+    <div id="scene08-token" class="clip chip mono" data-start="24.52" data-duration="9.23" data-track-index="3" style="left:110px; top:280px; width:180px; height:60px;">
+      <div id="scene08-token-in">token</div>
+    </div>
+    <!-- + 25.52s (base) -->
+    <div id="scene08-plus" class="clip line" data-start="25.52" data-duration="8.23" data-track-index="3" style="left:305px; top:280px; width:40px; height:60px; font-size:30px; display:flex; align-items:center; justify-content:center;">
+      <div id="scene08-plus-in">+</div>
+    </div>
+    <!-- insecure-skip-tls-verify chip 25.9s (base) -->
+    <div id="scene08-insecure" class="clip chip mono" data-start="25.9" data-duration="7.85" data-track-index="3" style="left:360px; top:280px; width:480px; height:60px;">
+      <div id="scene08-insecure-in">insecure-skip-tls-verify</div>
+    </div>
+    <!-- flag-phrase completion check 28.5s (energy: phrase ends 28.34) -->
+    <div id="scene08-check" class="clip pill green" data-start="28.5" data-duration="5.25" data-track-index="3" style="left:860px; top:280px; width:60px; height:60px; font-size:30px;">
+      <div id="scene08-check-in">&#10003;</div>
+    </div>
+    <!-- "Ye seekhne ke liye hai" 30.25s (energy onset; base 29.66 early) -->
+    <div id="scene08-seekhne" class="clip line" data-start="30.25" data-duration="3.5" data-track-index="3" style="left:110px; top:380px; width:1200px; height:34px; font-size:28px;">
+      <div id="scene08-seekhne-in">Ye seekhne ke liye hai</div>
+    </div>
+    <!-- "production mein kabhi nahi" pill 31.12s (base) -->
+    <div id="scene08-prod" class="clip pill orange" data-start="31.12" data-duration="2.63" data-track-index="3" style="left:110px; top:440px; width:520px; height:60px; font-size:28px;">
+      <div id="scene08-prod-in">production mein kabhi nahi</div>
+    </div>
+
+    <!-- ============ PHASE 3: kubectl config commands (ends 57.5) ============ -->
+    <div id="scene08-term-config" class="clip term" data-start="33.75" data-duration="23.75" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"><div id="scene08-cfg1" class="clip tline cmd" data-start="33.75" data-duration="23.75" data-track-index="4"><span id="scene08-cfg1-t" class="tw" style="--nch:95">$ kubectl config set-cluster default --insecure-skip-tls-verify --server=https://localhost:6443</span><span id="scene08-cfg1-c" class="caret">&#9612;</span></div><div id="scene08-cfg2" class="clip tline cmd" data-start="47.5" data-duration="10" data-track-index="4"><span id="scene08-cfg2-t" class="tw" style="--nch:56">$ kubectl config set-credentials default --token=iximiuz</span><span id="scene08-cfg2-c" class="caret">&#9612;</span></div><div id="scene08-cfg3" class="clip tline cmd" data-start="52.75" data-duration="4.75" data-track-index="4">$ kubectl config set-context default --cluster=default --user=default</div><div id="scene08-cfg4" class="clip tline cmd" data-start="54.75" data-duration="2.75" data-track-index="4"><span id="scene08-cfg4-t" class="tw" style="--nch:36">$ kubectl config use-context default</span><span id="scene08-cfg4-c" class="caret">&#9612;</span></div></div></div>
+
+    <!-- Command-part chips (spoken parts of the set-cluster sentence) -->
+    <!-- --insecure-skip-tls-verify 38.5s (estimated, burst C) -->
+    <div id="scene08-flag" class="clip chip mono" data-start="38.5" data-duration="19" data-track-index="3" style="left:80px; top:430px; width:440px; height:56px;">
+      <div id="scene08-flag-in">--insecure-skip-tls-verify</div>
+    </div>
+    <!-- https://localhost:6443 42.5s (estimated, burst E) -->
+    <div id="scene08-url" class="clip chip mono" data-start="42.5" data-duration="15" data-track-index="3" style="left:540px; top:430px; width:380px; height:56px;">
+      <div id="scene08-url-in">https://localhost:6443</div>
+    </div>
+    <!-- cluster: default 44.75s (estimated, sentence end) -->
+    <div id="scene08-clusterdef" class="clip chip mono" data-start="44.75" data-duration="12.75" data-track-index="3" style="left:940px; top:430px; width:300px; height:56px;">
+      <div id="scene08-clusterdef-in">cluster: default</div>
+    </div>
+
+    <!-- Step chips: set-cluster 33.75s -->
+    <div id="scene08-p1" class="clip chip mono" data-start="33.75" data-duration="23.75" data-track-index="3" style="left:80px; top:520px; width:280px; height:56px;">
+      <div id="scene08-p1-in">set-cluster</div>
+    </div>
+    <!-- set-credentials 47.5s (estimated) -->
+    <div id="scene08-p2" class="clip chip mono" data-start="47.5" data-duration="10" data-track-index="3" style="left:380px; top:520px; width:340px; height:56px;">
+      <div id="scene08-p2-in">set-credentials</div>
+    </div>
+    <!-- set-context 52.75s (estimated) -->
+    <div id="scene08-p3" class="clip chip mono" data-start="52.75" data-duration="4.75" data-track-index="3" style="left:740px; top:520px; width:280px; height:56px;">
+      <div id="scene08-p3-in">set-context</div>
+    </div>
+    <!-- use-context 54.75s (small agrees) -->
+    <div id="scene08-p4" class="clip chip mono" data-start="54.75" data-duration="2.75" data-track-index="3" style="left:1040px; top:520px; width:280px; height:56px;">
+      <div id="scene08-p4-in">use-context</div>
+    </div>
+
+    <!-- ============ PHASE 4: check — cluster-info + get namespaces (ends 69.0) ============ -->
+    <div id="scene08-checkpanel" class="clip panel" data-start="57.5" data-duration="11.5" data-track-index="2" style="left:80px; top:170px; width:1760px; height:390px;"></div>
+    <div id="scene08-checktitle" class="clip stitle" data-start="57.5" data-duration="11.5" data-track-index="3" style="left:110px; top:200px; width:800px; height:44px;">
+      <div id="scene08-checktitle-in">Check karo</div>
+    </div>
+    <!-- cluster-info typing 59.1s -->
+    <div id="scene08-ci" class="clip tline cmd" data-start="59.1" data-duration="9.9" data-track-index="4" style="left:110px; top:270px; width:1600px; font-size:22px;"><span id="scene08-ci-t" class="tw" style="--nch:22">$ kubectl cluster-info</span><span id="scene08-ci-c" class="caret">&#9612;</span></div>
+    <!-- cluster-info ran 61.16s (no output text invented — [VERIFY ON VM]) -->
+    <div id="scene08-cipill" class="clip pill green" data-start="61.16" data-duration="7.84" data-track-index="3" style="left:110px; top:330px; width:420px; height:60px; font-size:28px;">
+      <div id="scene08-cipill-in">&#10003; cluster-info chala</div>
+    </div>
+    <!-- get namespaces typing 63.12s -->
+    <div id="scene08-getns" class="clip tline cmd" data-start="63.12" data-duration="5.88" data-track-index="4" style="left:110px; top:410px; width:1600px; font-size:22px;"><span id="scene08-getns-t" class="tw" style="--nch:24">$ kubectl get namespaces</span><span id="scene08-getns-c" class="caret">&#9612;</span></div>
+    <!-- "Dekho, namespaces dikh rahe hain" 65.96s -->
+    <div id="scene08-nspill" class="clip pill green" data-start="65.96" data-duration="3.04" data-track-index="3" style="left:110px; top:470px; width:560px; height:60px; font-size:28px;">
+      <div id="scene08-nspill-in">&#10003; namespaces dikh rahe hain</div>
+    </div>
+
+    <!-- ============ PHASE 5: create namespace (to end) ============ -->
+    <div id="scene08-createpanel" class="clip panel" data-start="69" data-duration="12.6667" data-track-index="2" style="left:80px; top:170px; width:1760px; height:380px;"></div>
+    <div id="scene08-createtitle" class="clip stitle" data-start="69" data-duration="12.6667" data-track-index="3" style="left:110px; top:200px; width:1200px; height:44px;">
+      <div id="scene08-createtitle-in">kubectl create namespace</div>
+    </div>
+    <!-- create typing 69.4s -->
+    <div id="scene08-create" class="clip tline cmd" data-start="69.4" data-duration="12.2667" data-track-index="4" style="left:110px; top:270px; width:1600px; font-size:22px;"><span id="scene08-create-t" class="tw" style="--nch:39">$ kubectl create namespace test-kubectl</span><span id="scene08-create-c" class="caret">&#9612;</span></div>
+    <!-- get typing 74.56s -->
+    <div id="scene08-get" class="clip tline cmd" data-start="74.56" data-duration="7.1067" data-track-index="4" style="left:110px; top:350px; width:1600px; font-size:22px;"><span id="scene08-get-t" class="tw" style="--nch:36">$ kubectl get namespace test-kubectl</span><span id="scene08-get-c" class="caret">&#9612;</span></div>
+    <!-- "Dekho, namespace ban gaya hai" 77.78s -->
+    <div id="scene08-result" class="clip pill green" data-start="77.78" data-duration="3.8867" data-track-index="3" style="left:110px; top:430px; width:520px; height:60px; font-size:28px;">
+      <div id="scene08-result-in">&#10003; namespace ban gaya hai</div>
+    </div>
+    <!-- test-kubectl 77.78s -->
+    <div id="scene08-testchip" class="clip chip mono orange" data-start="77.78" data-duration="3.8867" data-track-index="3" style="left:650px; top:430px; width:260px; height:60px;">
+      <div id="scene08-testchip-in">test-kubectl</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.267, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#scene08-header", "#scene08-header-in", 0.5);
+    fadeIn("#scene08-term-install", null, 2.8);
+    fadeIn("#scene08-s1", "#scene08-s1-in", 3.7);
+    fadeIn("#scene08-s2", "#scene08-s2-in", 5.98);
+    fadeIn("#scene08-s3", "#scene08-s3-in", 8.04);
+    fadeIn("#scene08-s4", "#scene08-s4-in", 13.04);
+    fadeIn("#scene08-s5", "#scene08-s5-in", 16.74);
+    fadeIn("#scene08-kc", null, 22.72);
+    fadeIn("#scene08-kctitle", "#scene08-kctitle-in", 22.72);
+    fadeIn("#scene08-token", "#scene08-token-in", 24.52);
+    fadeIn("#scene08-plus", "#scene08-plus-in", 25.52);
+    fadeIn("#scene08-insecure", "#scene08-insecure-in", 25.9);
+    fadeIn("#scene08-check", "#scene08-check-in", 28.5);
+    fadeIn("#scene08-seekhne", "#scene08-seekhne-in", 30.25);
+    fadeIn("#scene08-prod", "#scene08-prod-in", 31.12);
+    fadeIn("#scene08-term-config", null, 33.75);
+    fadeIn("#scene08-flag", "#scene08-flag-in", 38.5);
+    fadeIn("#scene08-url", "#scene08-url-in", 42.5);
+    fadeIn("#scene08-clusterdef", "#scene08-clusterdef-in", 44.75);
+    fadeIn("#scene08-p1", "#scene08-p1-in", 33.75);
+    fadeIn("#scene08-p2", "#scene08-p2-in", 47.5);
+    fadeIn("#scene08-p3", "#scene08-p3-in", 52.75);
+    fadeIn("#scene08-p4", "#scene08-p4-in", 54.75);
+    fadeIn("#scene08-checkpanel", null, 57.5);
+    fadeIn("#scene08-checktitle", "#scene08-checktitle-in", 57.5);
+    fadeIn("#scene08-cipill", "#scene08-cipill-in", 61.16);
+    fadeIn("#scene08-nspill", "#scene08-nspill-in", 65.96);
+    fadeIn("#scene08-createpanel", null, 69);
+    fadeIn("#scene08-createtitle", "#scene08-createtitle-in", 69);
+    fadeIn("#scene08-result", "#scene08-result-in", 77.78);
+    fadeIn("#scene08-testchip", "#scene08-testchip-in", 77.78);
+    lineFade("#scene08-l1", 3.7);
+    lineFade("#scene08-l2", 5.98);
+    lineFade("#scene08-l3", 8.04);
+    lineFade("#scene08-l4", 13.04);
+    lineFade("#scene08-l5", 16.74);
+    lineFade("#scene08-cfg1", 33.75);
+    lineFade("#scene08-cfg2", 47.5);
+    lineFade("#scene08-cfg3", 52.75);
+    lineFade("#scene08-cfg4", 54.75);
+    lineFade("#scene08-ci", 59.1);
+    lineFade("#scene08-getns", 63.12);
+    lineFade("#scene08-create", 69.4);
+    lineFade("#scene08-get", 74.56);
+    typeLine("#scene08-l1-t", "#scene08-l1-c", 22, 3.7);
+    typeLine("#scene08-l2-t", "#scene08-l2-c", 6, 5.98);
+    typeLine("#scene08-l3-t", "#scene08-l3-c", 71, 8.04);
+    typeLine("#scene08-l4-t", "#scene08-l4-c", 44, 13.04);
+    typeLine("#scene08-l5-t", "#scene08-l5-c", 67, 16.74);
+    typeLine("#scene08-cfg1-t", "#scene08-cfg1-c", 95, 33.75);
+    typeLine("#scene08-cfg2-t", "#scene08-cfg2-c", 56, 47.5);
+    typeLine("#scene08-cfg4-t", "#scene08-cfg4-c", 36, 54.75);
+    typeLine("#scene08-ci-t", "#scene08-ci-c", 22, 59.1);
+    typeLine("#scene08-getns-t", "#scene08-getns-c", 24, 63.12);
+    typeLine("#scene08-create-t", "#scene08-create-c", 39, 69.4);
+    typeLine("#scene08-get-t", "#scene08-get-c", 36, 74.56);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene08"] = tl;
+  </script>
+</template>
