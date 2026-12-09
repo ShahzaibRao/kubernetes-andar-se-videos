@@ -1,0 +1,25 @@
+# sudo mkdir -p /etc/coredns
+# sudo tee /etc/coredns/Corefile > /dev/null <<'EOF'
+# .:53 {
+#     bind ens5
+#     errors
+#     health {
+#         lameduck 5s
+#     }
+#     ready
+#     kubernetes cluster.local in-addr.arpa ip6.arpa {
+#         kubeconfig /etc/kubernetes/coredns.conf
+#         pods insecure
+#         fallthrough in-addr.arpa ip6.arpa
+#         ttl 30
+#     }
+#     forward . /etc/resolv.conf {
+#         max_concurrent 1000
+#     }
+#     cache 30
+#     loop
+#     reload
+#     loadbalance
+# }
+# EOF
+# exit code: 0
