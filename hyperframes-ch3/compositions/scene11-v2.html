@@ -1,0 +1,433 @@
+<template>
+  <style>
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header { left: 0; right: 0; top: 36px; text-align: center; }
+    .header .kicker { color: #f59e0b; font-size: 26px; font-weight: 800; letter-spacing: 6px; }
+    .header .title { color: #e5e5f0; font-size: 44px; font-weight: 800; margin-top: 10px; }
+    .panel { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; }
+    .panel .ptitle { color: #e5e5f0; font-size: 30px; font-weight: 800; }
+    .term { background: #10141b; border: 2px solid #33414f; border-radius: 20px; overflow: hidden; }
+    .term-head { display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: #141a22; border-bottom: 1px solid #33414f; }
+    .term-head .d { width: 18px; height: 18px; border-radius: 50%; }
+    .term-head .t { color: #8b98a5; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 600; margin-left: 12px; }
+    .term-body { padding: 22px 28px; }
+    .tline { font-family: "JetBrains Mono", monospace; font-size: 22px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.out { color: #e5e5f0; font-weight: 600; }
+    .tline.out-green { color: #22c55e; font-weight: 700; }
+    .tline.err { color: #ef4444; font-weight: 700; }
+    .tw { display: inline-block; vertical-align: top; max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch); overflow: hidden; white-space: nowrap; }
+    .caret { font-family: "JetBrains Mono", monospace; color: #a5b4fc; font-weight: 700; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .card { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; padding: 20px 30px; }
+    .card .ctitle { color: #e5e5f0; font-size: 30px; font-weight: 800; }
+    .card .csub { color: #8b98a5; font-size: 24px; font-weight: 600; margin-top: 8px; }
+    .chip { background: #12161d; border: 2px solid #33414f; border-radius: 12px; color: #e5e5f0; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .chip.mono { font-size: 24px; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .pill { background: #12161d; border: 2px solid #33414f; border-radius: 999px; color: #e5e5f0; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line { color: #e5e5f0; font-size: 26px; font-weight: 600; }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .stitle { color: #e5e5f0; font-size: 32px; font-weight: 800; }
+    .ylabel { color: #f59e0b; font-size: 30px; font-weight: 800; letter-spacing: 4px; }
+    .crow { font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 600; color: #e5e5f0; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .crow.cmd { color: #a5b4fc; font-weight: 700; }
+    .crow.out { color: #e5e5f0; }
+    .crow.out-green { color: #22c55e; font-weight: 700; }
+    .pathhead { color: #f59e0b; font-family: "JetBrains Mono", monospace; font-weight: 800; white-space: nowrap; }
+    .frow { font-family: "JetBrains Mono", monospace; font-size: 18px; line-height: 1.32; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .urow { font-family: "JetBrains Mono", monospace; font-size: 17px; line-height: 1.3; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .drow { font-family: "JetBrains Mono", monospace; font-size: 15px; line-height: 1.3; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .frow .jk, .urow .jk, .drow .jk { color: #f59e0b; font-weight: 800; }
+    .hlrow { border-left: 4px solid transparent; padding-left: 12px; background: transparent; }
+    .added-badge { color: #22c55e; font-weight: 800; font-size: 16px; opacity: 0; }
+    .oline { color: #d7dee8; font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 600; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .oline .jk { color: #f59e0b; font-weight: 800; }
+    .oline.sm { font-size: 18px; }
+  </style>
+  <!--
+  Scene 11 v2 — Chapter 3 Segment 11: "Scheduler sirf ek field likhta hai"
+       Rework for Rao's 6 rules (V2-RULES.md) under the PAUSE RULE (2026-12-07):
+       NO artificial audio cuts — voice is the ORIGINAL seg11.wav (390.22s),
+       word-times/seg11-v2.json is UNSHIFTED (small primary 821w; base for
+       219-250s taint check/fix and 269-302s direct nodeName + jsonpath; base
+       drops 327.4-361.6s curl-Binding explanation — model drop, small covers).
+       Scene 390.7333s = ceil(390.22*30)+15 frames.
+       Rule 1/6: YAML panels show FULL heredoc content + highlights as named
+       (podinfo-unscheduled 9 lines, worker-01 Node 16 lines, podinfo-node-name
+       10 lines); patch is CONDITIONAL ("agar capacity na ho to...") and the
+       captured output is literally `node/worker-01 patched (no change)` — never
+       presented as a fix that changed something.
+       Rule 2: every command FULL input + FULL captured output verbatim
+       (captures 77-88 + 127): SA create/get, heredoc applies, jsonpath empty
+       then worker-01, taint JSON, untaint, binding curl (7 wrapped lines) +
+       Status JSON, get pods -o wide (3 lines).
+       Ad-lib ending (BOTH models agree, not in the script): "Jo kaam hum ne
+       manually kiya hai, scheduler ye kaam kar raha hota hai" @385.8-389.4s —
+       synced to what he SAID: closing summary card (manual SA/nodeName/Binding).
+       Flat palette (locked). Dings = one per distinct reveal time.
+       No buzz (SA error + taint are explained, not live FAILs).
+       Typing windows (natural pauses, no shifts): s11v2-sa-create 27.60-30.20@15c/s, s11v2-sa-get 41.12-42.99@15c/s, s11v2-apply1 80.00-81.73@15c/s, s11v2-jp1 108.66-113.19@15c/s, s11v2-apply2 125.90-127.63@15c/s, s11v2-taint-get 219.70-223.50@15c/s, s11v2-untaint 237.10-241.17@15c/s, s11v2-apply3 286.72-288.45@15c/s, s11v2-jp2 290.60-295.00@15c/s, s11v2-jp3 349.90-354.43@15c/s, s11v2-wide 356.60-358.33@15c/s.
+  -->
+  <div id="root" data-composition-id="scene11-v2" data-width="1920" data-height="1080">
+    <div id="s11v2-header" class="clip header" data-start="0.64" data-duration="389.58" data-track-index="1" style="left:0px; top:36px; width:1920px; height:120px;"><div id="s11v2-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">Scheduler sirf ek field likhta hai</div></div></div>
+    <div id="s11v2-q" class="clip line" data-start="2" data-duration="14.3" data-track-index="3" style="left:80px; top:165px; width:1760px; height:34px;"><div id="s11v2-q-in">Pod banne ke baad woh <b>kis node</b> par chalega?</div></div>
+    <div id="s11v2-diag-pod" class="clip panel" data-start="5.5" data-duration="10.8" data-track-index="3" style="left:80px; top:300px; width:520px; height:180px;"><div id="s11v2-diag-pod-in"><div style="padding:24px 30px;"><div class="ptitle" style="font-size:36px;">Pod</div><div class="line" style="margin-top:14px;">nodeName: <b>— khaali</b></div></div></div></div>
+    <div id="s11v2-diag-a1" class="clip line" data-start="13.28" data-duration="3.02" data-track-index="3" style="left:640px; top:380px; width:260px; height:34px;"><div id="s11v2-diag-a1-in">nodeName likhta hai &rarr;</div></div>
+    <div id="s11v2-diag-sched" class="clip pill orange" data-start="13.28" data-duration="3.02" data-track-index="3" style="left:920px; top:360px; width:320px; height:80px;"><div id="s11v2-diag-sched-in">scheduler</div></div>
+    <div id="s11v2-diag-a2" class="clip line" data-start="15.16" data-duration="1.14" data-track-index="3" style="left:1280px; top:380px; width:80px; height:34px;"><div id="s11v2-diag-a2-in">&rarr;</div></div>
+    <div id="s11v2-diag-node" class="clip panel" data-start="15.16" data-duration="1.14" data-track-index="3" style="left:1400px; top:300px; width:440px; height:180px;"><div id="s11v2-diag-node-in"><div style="padding:24px 30px;"><div class="ptitle" style="font-size:36px;">worker-01</div><div class="line" style="margin-top:14px;">nodeName: <b style="color:#22c55e;">worker-01</b></div></div></div></div>
+    <div id="s11v2-lesson" class="clip pill" data-start="16.3" data-duration="11.3" data-track-index="3" style="left:80px; top:520px; width:520px; height:56px;"><div id="s11v2-lesson-in">Lesson 07 &middot; kube-scheduler</div></div>
+    <div id="s11v2-job" class="clip card" data-start="17.44" data-duration="10.16" data-track-index="3" style="left:80px; top:600px; width:860px; height:200px;"><div id="s11v2-job-in"><div class="ctitle" style="font-size:36px;">Scheduler ka kaam</div><div class="csub" style="margin-top:12px;">naye Pods ko Nodes par assign karna. Bas.</div></div></div>
+    <div id="s11v2-job-no" class="clip line" data-start="22.78" data-duration="4.82" data-track-index="3" style="left:980px; top:640px; width:860px; height:34px;"><div id="s11v2-job-no-in">Woh Pod <b>nahi chalata</b></div></div>
+    <div id="s11v2-job-only" class="clip line" data-start="24.24" data-duration="3.36" data-track-index="3" style="left:980px; top:700px; width:860px; height:34px;"><div id="s11v2-job-only-in">Woh sirf <b>decide</b> karta hai ke Pod kis Node par chalega</div></div>
+    <div id="s11v2-term1" class="clip term" data-start="27.6" data-duration="36.7" data-track-index="2" style="left:80px; top:500px; width:1760px; height:380px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s11v2-sa-create" class="clip tline cmd" data-start="27.6" data-duration="36.7" data-track-index="4" style="left:108px; top:573px; width:1700px;"><span id="s11v2-sa-create-t" class="tw" style="--nch:39">$ kubectl create serviceaccount default</span><span id="s11v2-sa-create-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-sa-out" class="clip tline out" data-start="40.26" data-duration="24.04" data-track-index="4" style="left:108px; top:606px; width:1700px;"><div id="s11v2-sa-out-in">serviceaccount/default created</div></div>
+    <div id="s11v2-sa-get" class="clip tline cmd" data-start="41.12" data-duration="23.18" data-track-index="4" style="left:108px; top:639px; width:1700px;"><span id="s11v2-sa-get-t" class="tw" style="--nch:28">$ kubectl get serviceaccount</span><span id="s11v2-sa-get-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-sa-tbl1" class="clip tline out" data-start="43.64" data-duration="20.66" data-track-index="4" style="left:108px; top:672px; width:1700px;"><div id="s11v2-sa-tbl1-in">NAME      SECRETS   AGE</div></div>
+    <div id="s11v2-sa-tbl2" class="clip tline out" data-start="43.64" data-duration="20.66" data-track-index="4" style="left:108px; top:705px; width:1700px;"><div id="s11v2-sa-tbl2-in">default   0         0s</div></div>
+    <div id="s11v2-sa-err" class="clip pill orange" data-start="44.58" data-duration="19.72" data-track-index="3" style="left:80px; top:165px; width:760px; height:56px;"><div id="s11v2-sa-err-in">Warna: serviceaccount "default" not found</div></div>
+    <div id="s11v2-sa-why1" class="clip line" data-start="47.3" data-duration="17" data-track-index="3" style="left:80px; top:240px; width:1400px; height:34px;"><div id="s11v2-sa-why1-in">default ServiceAccount <b>controller-manager</b> banata hai</div></div>
+    <div id="s11v2-sa-why2" class="clip line" data-start="51.16" data-duration="13.14" data-track-index="3" style="left:80px; top:290px; width:1400px; height:34px;"><div id="s11v2-sa-why2-in">aur woh <b>Lesson 08</b> mein install hoga, abhi nahi</div></div>
+    <div id="s11v2-sa-why3" class="clip line" data-start="53.88" data-duration="10.42" data-track-index="3" style="left:80px; top:340px; width:1400px; height:34px;"><div id="s11v2-sa-why3-in"><b>automountServiceAccountToken: false</b> se farq nahi parta</div></div>
+    <div id="s11v2-sa-why4" class="clip line" data-start="56.62" data-duration="7.68" data-track-index="3" style="left:80px; top:390px; width:1400px; height:34px;"><div id="s11v2-sa-why4-in">apiserver Pod create karte waqt SA ko <b>lookup</b> karta hi hai</div></div>
+    <div id="s11v2-sa-why5" class="clip line" data-start="60.74" data-duration="3.56" data-track-index="3" style="left:80px; top:440px; width:1400px; height:34px;"><div id="s11v2-sa-why5-in">Lesson 08 ke baad ye kaam <b>khud</b> hone lagta hai</div></div>
+    <div id="s11v2-demo" class="clip line" data-start="64.26" data-duration="15.72" data-track-index="3" style="left:80px; top:165px; width:1200px; height:34px;"><div id="s11v2-demo-in">Pehle ye <b>demo</b> karte hain.</div></div>
+    <div id="s11v2-nn-what" class="clip line" data-start="65.96" data-duration="14.02" data-track-index="3" style="left:80px; top:215px; width:1760px; height:34px;"><div id="s11v2-nn-what-in"><b>nodeName</b> woh field hai jo batata hai ke Pod kis node par chalega</div></div>
+    <div id="s11v2-nn-empty" class="clip line" data-start="71.04" data-duration="8.94" data-track-index="3" style="left:80px; top:265px; width:1760px; height:34px;"><div id="s11v2-nn-empty-in">Naye Pod mein ye <b>khaali</b> hota hai — abhi kisi ne faisla nahi kiya</div></div>
+    <div id="s11v2-nn-see" class="clip line" data-start="76.1" data-duration="3.88" data-track-index="3" style="left:80px; top:315px; width:1760px; height:34px;"><div id="s11v2-nn-see-in">Ab hum Pod bana kar ye khaali field <b>screen par</b> dekhte hain</div></div>
+    <div id="s11v2-yaml1" class="clip panel" data-start="80" data-duration="45.9" data-track-index="2" style="left:80px; top:150px; width:1760px; height:330px;"></div>
+    <div id="s11v2-yaml1-title" class="clip stitle" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:172px; width:1200px; height:44px;"><div id="s11v2-yaml1-title-in">podinfo-unscheduled — Pod YAML</div></div>
+    <div id="s11v2-yaml1-r0" class="clip" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:232.0px; width:1700px;"><div class="frow">apiVersion: v1</div></div>
+    <div id="s11v2-yaml1-r1" class="clip" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:255.8px; width:1700px;"><div class="frow">kind: Pod</div></div>
+    <div id="s11v2-yaml1-r2" class="clip" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:279.5px; width:1700px;"><div class="frow">metadata:</div></div>
+    <div id="s11v2-yaml1-r3" class="clip hlrow" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:303.3px; width:1700px;"><div id="s11v2-yaml1-r3-in" class="frow" style="padding-left:0;">  name: podinfo-unscheduled</div></div>
+    <div id="s11v2-yaml1-r4" class="clip" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:327.0px; width:1700px;"><div class="frow">spec:</div></div>
+    <div id="s11v2-yaml1-r5" class="clip hlrow" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:350.8px; width:1700px;"><div id="s11v2-yaml1-r5-in" class="frow" style="padding-left:0;">  automountServiceAccountToken: false</div></div>
+    <div id="s11v2-yaml1-r6" class="clip" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:374.6px; width:1700px;"><div class="frow">  containers:</div></div>
+    <div id="s11v2-yaml1-r7" class="clip" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:398.3px; width:1700px;"><div class="frow">    - name: podinfo</div></div>
+    <div id="s11v2-yaml1-r8" class="clip hlrow" data-start="80" data-duration="45.9" data-track-index="3" style="left:110px; top:422.1px; width:1700px;"><div id="s11v2-yaml1-r8-in" class="frow" style="padding-left:0;">      image: ghcr.io/stefanprodan/podinfo:latest</div></div>
+    <div id="s11v2-term2" class="clip term" data-start="80" data-duration="45.9" data-track-index="2" style="left:80px; top:500px; width:1760px; height:380px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s11v2-apply1" class="clip tline cmd" data-start="80" data-duration="45.9" data-track-index="4" style="left:108px; top:573px; width:1700px;"><span id="s11v2-apply1-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s11v2-apply1-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-apply1-out" class="clip tline out" data-start="107.7" data-duration="18.2" data-track-index="4" style="left:108px; top:606px; width:1700px;"><div id="s11v2-apply1-out-in">pod/podinfo-unscheduled created</div></div>
+    <div id="s11v2-jp1" class="clip tline cmd" data-start="108.66" data-duration="17.24" data-track-index="4" style="left:108px; top:639px; width:1700px; font-size:19px;"><span id="s11v2-jp1-t" class="tw" style="--nch:68">$ kubectl get pod podinfo-unscheduled -o jsonpath=&#x27;{.spec.nodeName}&#x27;</span><span id="s11v2-jp1-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-jp1-out" class="clip tline out" data-start="115.86" data-duration="10.04" data-track-index="4" style="left:108px; top:672px; width:1700px;"><div id="s11v2-jp1-out-in">(empty above = unscheduled)</div></div>
+    <div id="s11v2-jp1-pill" class="clip pill orange" data-start="117.6" data-duration="8.3" data-track-index="3" style="left:80px; top:900px; width:620px; height:56px;"><div id="s11v2-jp1-pill-in">output khaali — Pod unscheduled hai</div></div>
+    <div id="s11v2-jp1-proof" class="clip line" data-start="120.5" data-duration="5.4" data-track-index="3" style="left:80px; top:970px; width:1600px; height:34px;"><div id="s11v2-jp1-proof-in">Ye sabit hua: Pod bante hi <b>nodeName khaali</b> hota hai — faisla abhi baaki hai</div></div>
+    <div id="s11v2-node-need" class="clip line" data-start="128.92" data-duration="11.08" data-track-index="3" style="left:80px; top:165px; width:1600px; height:34px;"><div id="s11v2-node-need-in">Scheduler ko faisla karne ke liye <b>koi node</b> chahiye</div></div>
+    <div id="s11v2-node-fake" class="clip line" data-start="133.6" data-duration="6.4" data-track-index="3" style="left:80px; top:215px; width:1600px; height:34px;"><div id="s11v2-node-fake-in">Asli worker abhi nahi hai, is liye haath se ek <b>fake Node</b> banate hain</div></div>
+    <div id="s11v2-node-yaml-why" class="clip line" data-start="140" data-duration="29.34" data-track-index="3" style="left:80px; top:165px; width:1600px; height:34px;"><div id="s11v2-node-yaml-why-in">Node ki YAML mein <b>capacity</b> aur <b>allocatable</b> likhte hain</div></div>
+    <div id="s11v2-node-yaml-why2" class="clip line" data-start="144.5" data-duration="24.84" data-track-index="3" style="left:80px; top:215px; width:1600px; height:34px;"><div id="s11v2-node-yaml-why2-in">ye batate hain ke node par <b>kitne Pod</b> fit hote hain</div></div>
+    <div id="s11v2-yaml2" class="clip panel" data-start="140" data-duration="29.34" data-track-index="2" style="left:80px; top:260px; width:1100px; height:480px;"></div>
+    <div id="s11v2-yaml2-title" class="clip stitle" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:282px; width:800px; height:40px;"><div id="s11v2-yaml2-title-in">worker-01 — Node YAML</div></div>
+    <div id="s11v2-yaml2-r0" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:332.0px; width:1040px;"><div class="frow" style="font-size:16px;">apiVersion: v1</div></div>
+    <div id="s11v2-yaml2-r1" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:351.0px; width:1040px;"><div class="frow" style="font-size:16px;">kind: Node</div></div>
+    <div id="s11v2-yaml2-r2" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:370.0px; width:1040px;"><div class="frow" style="font-size:16px;">metadata:</div></div>
+    <div id="s11v2-yaml2-r3" class="clip hlrow" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:389.0px; width:1040px;"><div id="s11v2-yaml2-r3-in" class="frow" style="font-size:16px; padding-left:0;">  name: worker-01</div></div>
+    <div id="s11v2-yaml2-r4" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:408.0px; width:1040px;"><div class="frow" style="font-size:16px;">status:</div></div>
+    <div id="s11v2-yaml2-r5" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:427.0px; width:1040px;"><div class="frow" style="font-size:16px;">  capacity:</div></div>
+    <div id="s11v2-yaml2-r6" class="clip hlrow" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:446.0px; width:1040px;"><div id="s11v2-yaml2-r6-in" class="frow" style="font-size:16px; padding-left:0;">    cpu: &quot;4&quot;</div></div>
+    <div id="s11v2-yaml2-r7" class="clip hlrow" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:465.0px; width:1040px;"><div id="s11v2-yaml2-r7-in" class="frow" style="font-size:16px; padding-left:0;">    memory: 8Gi</div></div>
+    <div id="s11v2-yaml2-r8" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:484.0px; width:1040px;"><div class="frow" style="font-size:16px;">    pods: &quot;110&quot;</div></div>
+    <div id="s11v2-yaml2-r9" class="clip hlrow" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:503.0px; width:1040px;"><div id="s11v2-yaml2-r9-in" class="frow" style="font-size:16px; padding-left:0;">  allocatable:</div></div>
+    <div id="s11v2-yaml2-r10" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:522.0px; width:1040px;"><div class="frow" style="font-size:16px;">    cpu: &quot;4&quot;</div></div>
+    <div id="s11v2-yaml2-r11" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:541.0px; width:1040px;"><div class="frow" style="font-size:16px;">    memory: 8Gi</div></div>
+    <div id="s11v2-yaml2-r12" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:560.0px; width:1040px;"><div class="frow" style="font-size:16px;">    pods: &quot;110&quot;</div></div>
+    <div id="s11v2-yaml2-r13" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:579.0px; width:1040px;"><div class="frow" style="font-size:16px;">  conditions:</div></div>
+    <div id="s11v2-yaml2-r14" class="clip hlrow" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:598.0px; width:1040px;"><div id="s11v2-yaml2-r14-in" class="frow" style="font-size:16px; padding-left:0;">    - type: Ready</div></div>
+    <div id="s11v2-yaml2-r15" class="clip" data-start="140" data-duration="29.34" data-track-index="3" style="left:110px; top:617.0px; width:1040px;"><div class="frow" style="font-size:16px;">      status: &quot;True&quot;</div></div>
+    <div id="s11v2-cap-why" class="clip line" data-start="169.34" data-duration="20.66" data-track-index="3" style="left:1220px; top:300px; width:620px; height:70px;"><div id="s11v2-cap-why-in">Scheduler <b>status.allocatable</b> se dekhta hai</div></div>
+    <div id="s11v2-cap-zero" class="clip line" data-start="176.42" data-duration="13.58" data-track-index="3" style="left:1220px; top:380px; width:620px; height:70px;"><div id="s11v2-cap-zero-in">capacity khaali ho to scheduler samajhta hai:</div></div>
+    <div id="s11v2-cap-zero2" class="clip line" data-start="177.62" data-duration="12.38" data-track-index="3" style="left:1220px; top:450px; width:620px; height:34px;"><div id="s11v2-cap-zero2-in">node par <b>zero Pod</b> fit hote hain</div></div>
+    <div id="s11v2-cap-fail" class="clip pill orange" data-start="181.5" data-duration="8.5" data-track-index="3" style="left:1220px; top:500px; width:620px; height:56px;"><div id="s11v2-cap-fail-in">FailedScheduling: Too many pods</div></div>
+    <div id="s11v2-cap-kubelet" class="clip line" data-start="185.32" data-duration="4.68" data-track-index="3" style="left:1220px; top:580px; width:620px; height:34px;"><div id="s11v2-cap-kubelet-in">Asli cluster mein ye <b>kubelet</b> bharta hai</div></div>
+    <div id="s11v2-cap-fake" class="clip line" data-start="187.14" data-duration="2.86" data-track-index="3" style="left:1220px; top:630px; width:620px; height:34px;"><div id="s11v2-cap-fake-in">fake node mein humein <b>khud</b> likhna parta hai</div></div>
+    <div id="s11v2-term3" class="clip term" data-start="125.9" data-duration="64.1" data-track-index="2" style="left:80px; top:760px; width:1760px; height:220px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s11v2-apply2" class="clip tline cmd" data-start="125.9" data-duration="64.1" data-track-index="4" style="left:108px; top:833px; width:1700px;"><span id="s11v2-apply2-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s11v2-apply2-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-apply2-out" class="clip tline out" data-start="168.5" data-duration="21.5" data-track-index="4" style="left:108px; top:866px; width:1700px;"><div id="s11v2-apply2-out-in">node/worker-01 created</div></div>
+    <div id="s11v2-patch-if" class="clip pill orange" data-start="189.78" data-duration="21.22" data-track-index="3" style="left:80px; top:165px; width:620px; height:56px;"><div id="s11v2-patch-if-in">AGAR capacity khaali ho &rarr; patch</div></div>
+    <div id="s11v2-patch-why" class="clip line" data-start="191.1" data-duration="19.9" data-track-index="3" style="left:80px; top:240px; width:1760px; height:34px;"><div id="s11v2-patch-why-in">Agar node pehle se bana hua hai, <b>baghair capacity</b> ke, to us ka status patch karte hain</div></div>
+    <div id="s11v2-term4" class="clip term" data-start="196" data-duration="15" data-track-index="2" style="left:80px; top:300px; width:1760px; height:330px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s11v2-patch-l1" class="clip crow cmd" data-start="196" data-duration="15" data-track-index="4" style="left:108px; top:373px; width:1700px; height:30px;"><div id="s11v2-patch-l1-in">$ kubectl patch node worker-01 --subresource=status --type=merge \</div></div>
+    <div id="s11v2-patch-l2" class="clip crow cmd" data-start="198.22" data-duration="12.78" data-track-index="4" style="left:108px; top:406px; width:1700px; height:30px;"><div id="s11v2-patch-l2-in">    -p &#x27;{&quot;status&quot;:{&quot;capacity&quot;:{&quot;cpu&quot;:&quot;4&quot;,&quot;memory&quot;:&quot;8Gi&quot;,&quot;pods&quot;:&quot;110&quot;},</div></div>
+    <div id="s11v2-patch-l3" class="clip crow cmd" data-start="200.2" data-duration="10.8" data-track-index="4" style="left:108px; top:439px; width:1700px; height:30px;"><div id="s11v2-patch-l3-in">    &quot;allocatable&quot;:{&quot;cpu&quot;:&quot;4&quot;,&quot;memory&quot;:&quot;8Gi&quot;,&quot;pods&quot;:&quot;110&quot;}}}&#x27;</div></div>
+    <div id="s11v2-patch-out" class="clip crow out-green" data-start="205.9" data-duration="5.1" data-track-index="4" style="left:108px; top:472px; width:1700px; height:30px;"><div id="s11v2-patch-out-in">node/worker-01 patched (no change)</div></div>
+    <div id="s11v2-patch-note" class="clip line" data-start="206.5" data-duration="4.5" data-track-index="3" style="left:80px; top:660px; width:1400px; height:34px;"><div id="s11v2-patch-note-in">is node par capacity pehle se thi — is liye <b>(no change)</b></div></div>
+    <div id="s11v2-patch-apply" class="clip line" data-start="207.5" data-duration="3.5" data-track-index="3" style="left:80px; top:710px; width:1400px; height:34px;"><div id="s11v2-patch-apply-in"><b>kubectl apply</b> dobara status nahi badalta</div></div>
+    <div id="s11v2-trap" class="clip pill orange" data-start="211.71" data-duration="57.09" data-track-index="3" style="left:80px; top:165px; width:380px; height:56px;"><div id="s11v2-trap-in">! TRAP — TAINT</div></div>
+    <div id="s11v2-taint-what" class="clip line" data-start="212.02" data-duration="56.78" data-track-index="3" style="left:80px; top:240px; width:1600px; height:34px;"><div id="s11v2-taint-what-in">Taint ek nishan hai jo kehta hai: <b>is node par Pod mat bhejo</b></div></div>
+    <div id="s11v2-taint-check" class="clip line" data-start="215.59" data-duration="53.21" data-track-index="3" style="left:80px; top:290px; width:1600px; height:34px;"><div id="s11v2-taint-check-in">Ab check karte hain ke node par koi taint to nahi lagi</div></div>
+    <div id="s11v2-term5" class="clip term" data-start="219.7" data-duration="49.1" data-track-index="2" style="left:80px; top:340px; width:1760px; height:360px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s11v2-taint-get" class="clip tline cmd" data-start="219.7" data-duration="49.1" data-track-index="4" style="left:108px; top:413px; width:1700px; font-size:19px;"><span id="s11v2-taint-get-t" class="tw" style="--nch:57">$ kubectl get node worker-01 -o jsonpath=&#x27;{.spec.taints}&#x27;</span><span id="s11v2-taint-get-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-taint-out" class="clip tline out" data-start="228.84" data-duration="39.96" data-track-index="4" style="left:108px; top:446px; width:1700px;"><div id="s11v2-taint-out-in">[{&quot;effect&quot;:&quot;NoSchedule&quot;,&quot;key&quot;:&quot;node.kubernetes.io/not-ready&quot;}]</div></div>
+    <div id="s11v2-untaint" class="clip tline cmd" data-start="237.1" data-duration="31.7" data-track-index="4" style="left:108px; top:479px; width:1700px; font-size:19px;"><span id="s11v2-untaint-t" class="tw" style="--nch:61">$ kubectl taint nodes worker-01 node.kubernetes.io/not-ready-</span><span id="s11v2-untaint-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-untaint-out" class="clip tline out-green" data-start="249.09" data-duration="19.71" data-track-index="4" style="left:108px; top:512px; width:1700px;"><div id="s11v2-untaint-out-in">node/worker-01 untainted</div></div>
+    <div id="s11v2-untaint-out2" class="clip tline out" data-start="249.09" data-duration="19.71" data-track-index="4" style="left:108px; top:545px; width:1700px;"><div id="s11v2-untaint-out2-in">(taints above, empty = removed)</div></div>
+    <div id="s11v2-taint-if" class="clip line" data-start="229.54" data-duration="39.26" data-track-index="3" style="left:80px; top:720px; width:1760px; height:34px;"><div id="s11v2-taint-if-in">Agar <b>node.kubernetes.io/not-ready</b> taint lagi ho to scheduler Pod ko us node par nahi bhejta</div></div>
+    <div id="s11v2-taint-fix" class="clip line" data-start="239.89" data-duration="28.91" data-track-index="3" style="left:80px; top:770px; width:1760px; height:34px;"><div id="s11v2-taint-fix-in"><b>Fix ye hai:</b> taint hatao — naam ke aakhir mein minus (-)</div></div>
+    <div id="s11v2-taint-why" class="clip line" data-start="250.04" data-duration="18.76" data-track-index="3" style="left:80px; top:830px; width:1760px; height:34px;"><div id="s11v2-taint-why-in">Taint apiserver ke admission plugin <b>TaintNodesByCondition</b> lagata hai</div></div>
+    <div id="s11v2-taint-why2" class="clip line" data-start="255.76" data-duration="13.04" data-track-index="3" style="left:80px; top:880px; width:1760px; height:34px;"><div id="s11v2-taint-why2-in">Node create karte waqt plugin Ready condition nahi dekh pata — is liye taint laga deta hai</div></div>
+    <div id="s11v2-taint-why3" class="clip line" data-start="265.96" data-duration="2.84" data-track-index="3" style="left:80px; top:930px; width:1760px; height:34px;"><div id="s11v2-taint-why3-in">Taint hatane ke baad <b>wapas nahi aati</b></div></div>
+    <div id="s11v2-direct" class="clip line" data-start="268.76" data-duration="31.44" data-track-index="3" style="left:80px; top:165px; width:1760px; height:34px;"><div id="s11v2-direct-in">Ab <b>direct nodeName</b> se Pod banate hain — scheduler ki zaroorat hi nahi parti</div></div>
+    <div id="s11v2-yaml3" class="clip panel" data-start="280.04" data-duration="20.16" data-track-index="2" style="left:80px; top:220px; width:1760px; height:300px;"></div>
+    <div id="s11v2-yaml3-title" class="clip stitle" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:242px; width:1200px; height:44px;"><div id="s11v2-yaml3-title-in">podinfo-node-name — Pod YAML</div></div>
+    <div id="s11v2-yaml3-r0" class="clip" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:302.0px; width:1700px;"><div class="frow" style="font-size:16px;">apiVersion: v1</div></div>
+    <div id="s11v2-yaml3-r1" class="clip" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:321.0px; width:1700px;"><div class="frow" style="font-size:16px;">kind: Pod</div></div>
+    <div id="s11v2-yaml3-r2" class="clip" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:340.0px; width:1700px;"><div class="frow" style="font-size:16px;">metadata:</div></div>
+    <div id="s11v2-yaml3-r3" class="clip hlrow" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:359.0px; width:1700px;"><div id="s11v2-yaml3-r3-in" class="frow" style="font-size:16px; padding-left:0;">  name: podinfo-node-name</div></div>
+    <div id="s11v2-yaml3-r4" class="clip" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:378.0px; width:1700px;"><div class="frow" style="font-size:16px;">spec:</div></div>
+    <div id="s11v2-yaml3-r5" class="clip hlrow" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:397.0px; width:1700px;"><div id="s11v2-yaml3-r5-in" class="frow" style="font-size:16px; padding-left:0;">  nodeName: worker-01</div></div>
+    <div id="s11v2-yaml3-r6" class="clip" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:416.0px; width:1700px;"><div class="frow" style="font-size:16px;">  automountServiceAccountToken: false</div></div>
+    <div id="s11v2-yaml3-r7" class="clip" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:435.0px; width:1700px;"><div class="frow" style="font-size:16px;">  containers:</div></div>
+    <div id="s11v2-yaml3-r8" class="clip" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:454.0px; width:1700px;"><div class="frow" style="font-size:16px;">    - name: podinfo</div></div>
+    <div id="s11v2-yaml3-r9" class="clip" data-start="280.04" data-duration="20.16" data-track-index="3" style="left:110px; top:473.0px; width:1700px;"><div class="frow" style="font-size:16px;">      image: ghcr.io/stefanprodan/podinfo:latest</div></div>
+    <div id="s11v2-term6" class="clip term" data-start="286.72" data-duration="13.48" data-track-index="2" style="left:80px; top:540px; width:1760px; height:330px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s11v2-apply3" class="clip tline cmd" data-start="286.72" data-duration="13.48" data-track-index="4" style="left:108px; top:613px; width:1700px;"><span id="s11v2-apply3-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="s11v2-apply3-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-apply3-out" class="clip tline out" data-start="289.74" data-duration="10.46" data-track-index="4" style="left:108px; top:646px; width:1700px;"><div id="s11v2-apply3-out-in">pod/podinfo-node-name created</div></div>
+    <div id="s11v2-jp2" class="clip tline cmd" data-start="290.6" data-duration="9.6" data-track-index="4" style="left:108px; top:679px; width:1700px; font-size:19px;"><span id="s11v2-jp2-t" class="tw" style="--nch:66">$ kubectl get pod podinfo-node-name -o jsonpath=&#x27;{.spec.nodeName}&#x27;</span><span id="s11v2-jp2-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-jp2-out" class="clip tline out-green" data-start="297.85" data-duration="2.35" data-track-index="4" style="left:108px; top:712px; width:1700px;"><div id="s11v2-jp2-out-in">worker-01</div></div>
+    <div id="s11v2-jp2-pill" class="clip pill green" data-start="297.85" data-duration="2.35" data-track-index="3" style="left:80px; top:900px; width:420px; height:56px;"><div id="s11v2-jp2-pill-in">&#10003; worker-01 aa raha hai</div></div>
+    <div id="s11v2-bind-what" class="clip line" data-start="301.09" data-duration="19.21" data-track-index="3" style="left:80px; top:165px; width:1760px; height:34px;"><div id="s11v2-bind-what-in"><b>Binding</b> ek chhota object hai — is Pod ko is node par lagate hain</div></div>
+    <div id="s11v2-bind-sched" class="clip line" data-start="306.52" data-duration="13.78" data-track-index="3" style="left:80px; top:215px; width:1760px; height:34px;"><div id="s11v2-bind-sched-in">Scheduler andar se <b>yahi</b> karta hai — ab hum haath se wohi karte hain</div></div>
+    <div id="s11v2-bind-manual" class="clip line" data-start="311.89" data-duration="8.41" data-track-index="3" style="left:80px; top:265px; width:1760px; height:34px;"><div id="s11v2-bind-manual-in">Ab <b>manual Binding</b> se unscheduled Pod ko assign karte hain</div></div>
+    <div id="s11v2-term7" class="clip term" data-start="320.3" data-duration="29.6" data-track-index="2" style="left:80px; top:320px; width:1760px; height:620px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s11v2-curl-l1" class="clip crow cmd" data-start="320.3" data-duration="29.6" data-track-index="4" style="left:108px; top:393px; width:1700px; height:30px;"><div id="s11v2-curl-l1-in">$ curl -f -k https://127.0.0.1:6443/api/v1/namespaces/default/pods/podinfo-unscheduled/binding \</div></div>
+    <div id="s11v2-curl-l2" class="clip crow cmd" data-start="322.22" data-duration="27.68" data-track-index="4" style="left:108px; top:423px; width:1700px; height:30px;"><div id="s11v2-curl-l2-in">    --cacert /etc/kubernetes/pki/ca.crt \</div></div>
+    <div id="s11v2-curl-l3" class="clip crow cmd" data-start="324" data-duration="25.9" data-track-index="4" style="left:108px; top:453px; width:1700px; height:30px;"><div id="s11v2-curl-l3-in">    --cert /etc/kubernetes/pki/admin.crt \</div></div>
+    <div id="s11v2-curl-l4" class="clip crow cmd" data-start="325.5" data-duration="24.4" data-track-index="4" style="left:108px; top:483px; width:1700px; height:30px;"><div id="s11v2-curl-l4-in">    --key /etc/kubernetes/pki/admin.key \</div></div>
+    <div id="s11v2-curl-l5" class="clip crow cmd" data-start="327" data-duration="22.9" data-track-index="4" style="left:108px; top:513px; width:1700px; height:30px;"><div id="s11v2-curl-l5-in">    -X POST \</div></div>
+    <div id="s11v2-curl-l6" class="clip crow cmd" data-start="328.5" data-duration="21.4" data-track-index="4" style="left:108px; top:543px; width:1700px; height:30px;"><div id="s11v2-curl-l6-in">    -H &quot;Content-Type: application/json&quot; \</div></div>
+    <div id="s11v2-curl-l7" class="clip crow cmd" data-start="329.5" data-duration="20.4" data-track-index="4" style="left:108px; top:573px; width:1700px; height:30px;"><div id="s11v2-curl-l7-in">    -d &#x27;{&quot;apiVersion&quot;: &quot;v1&quot;, &quot;kind&quot;: &quot;Binding&quot;, &quot;metadata&quot;: {&quot;name&quot;: &quot;podinfo-unscheduled&quot;},</div></div>
+    <div id="s11v2-curl-l8" class="clip crow cmd" data-start="330.32" data-duration="19.58" data-track-index="4" style="left:108px; top:603px; width:1700px; height:30px;"><div id="s11v2-curl-l8-in">    &quot;target&quot;: {&quot;apiVersion&quot;: &quot;v1&quot;, &quot;kind&quot;: &quot;Node&quot;, &quot;name&quot;: &quot;worker-01&quot;}}&#x27;</div></div>
+    <div id="s11v2-bindj-l1" class="clip crow out" data-start="340.46" data-duration="9.44" data-track-index="4" style="left:108px; top:633px; width:1700px; height:30px;"><div id="s11v2-bindj-l1-in">{</div></div>
+    <div id="s11v2-bindj-l2" class="clip crow out" data-start="340.46" data-duration="9.44" data-track-index="4" style="left:108px; top:663px; width:1700px; height:30px;"><div id="s11v2-bindj-l2-in">  &quot;kind&quot;: &quot;Status&quot;,</div></div>
+    <div id="s11v2-bindj-l3" class="clip crow out" data-start="340.46" data-duration="9.44" data-track-index="4" style="left:108px; top:693px; width:1700px; height:30px;"><div id="s11v2-bindj-l3-in">  &quot;apiVersion&quot;: &quot;v1&quot;,</div></div>
+    <div id="s11v2-bindj-l4" class="clip crow out" data-start="340.46" data-duration="9.44" data-track-index="4" style="left:108px; top:723px; width:1700px; height:30px;"><div id="s11v2-bindj-l4-in">  &quot;metadata&quot;: {},</div></div>
+    <div id="s11v2-bindj-l5" class="clip crow out" data-start="340.46" data-duration="9.44" data-track-index="4" style="left:108px; top:753px; width:1700px; height:30px;"><div id="s11v2-bindj-l5-in">  &quot;status&quot;: &quot;Success&quot;,</div></div>
+    <div id="s11v2-bindj-l6" class="clip crow out" data-start="340.46" data-duration="9.44" data-track-index="4" style="left:108px; top:783px; width:1700px; height:30px;"><div id="s11v2-bindj-l6-in">  &quot;code&quot;: 201</div></div>
+    <div id="s11v2-bindj-l7" class="clip crow out" data-start="340.46" data-duration="9.44" data-track-index="4" style="left:108px; top:813px; width:1700px; height:30px;"><div id="s11v2-bindj-l7-in">}</div></div>
+    <div id="s11v2-bind-kind" class="clip pill orange" data-start="342.46" data-duration="7.44" data-track-index="3" style="left:80px; top:990px; width:700px; height:56px;"><div id="s11v2-bind-kind-in">Kind: Binding &middot; target: Node worker-01</div></div>
+    <div id="s11v2-term8" class="clip term" data-start="349.9" data-duration="25.1" data-track-index="2" style="left:80px; top:320px; width:1760px; height:560px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="s11v2-jp3" class="clip tline cmd" data-start="349.9" data-duration="25.1" data-track-index="4" style="left:108px; top:393px; width:1700px; font-size:19px;"><span id="s11v2-jp3-t" class="tw" style="--nch:68">$ kubectl get pod podinfo-unscheduled -o jsonpath=&#x27;{.spec.nodeName}&#x27;</span><span id="s11v2-jp3-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-jp3-out" class="clip tline out-green" data-start="355.5" data-duration="19.5" data-track-index="4" style="left:108px; top:426px; width:1700px;"><div id="s11v2-jp3-out-in">worker-01</div></div>
+    <div id="s11v2-wide" class="clip tline cmd" data-start="356.6" data-duration="18.4" data-track-index="4" style="left:108px; top:459px; width:1700px;"><span id="s11v2-wide-t" class="tw" style="--nch:26">$ kubectl get pods -o wide</span><span id="s11v2-wide-c" class="caret">&#9612;</span></div>
+    <div id="s11v2-wide-l1" class="clip tline out" data-start="360.48" data-duration="14.52" data-track-index="4" style="left:108px; top:492px; width:1700px;"><div id="s11v2-wide-l1-in">NAME                  READY   STATUS    RESTARTS   AGE   IP       NODE        NOMINATED NODE   READINESS GATES</div></div>
+    <div id="s11v2-wide-l2" class="clip tline out" data-start="360.48" data-duration="14.52" data-track-index="4" style="left:108px; top:525px; width:1700px;"><div id="s11v2-wide-l2-in">podinfo-node-name     0/1     Pending   0          9s    &lt;none&gt;   worker-01   &lt;none&gt;           &lt;none&gt;</div></div>
+    <div id="s11v2-wide-l3" class="clip tline out" data-start="360.48" data-duration="14.52" data-track-index="4" style="left:108px; top:558px; width:1700px;"><div id="s11v2-wide-l3-in">podinfo-unscheduled   0/1     Pending   0          29s   &lt;none&gt;   worker-01   &lt;none&gt;           &lt;none&gt;</div></div>
+    <div id="s11v2-close1" class="clip line" data-start="361.6" data-duration="24.2" data-track-index="3" style="left:80px; top:900px; width:1760px; height:34px;"><div id="s11v2-close1-in">Scheduler ka poora kaam yehi hai — <b>Binding</b> subresource se <b>spec.nodeName</b> likhna</div></div>
+    <div id="s11v2-close2" class="clip line" data-start="368.34" data-duration="17.46" data-track-index="3" style="left:80px; top:950px; width:1760px; height:34px;"><div id="s11v2-close2-in">Pod mostly <b>immutable</b> hoti hai — poora Pod update nahi, sirf Binding se node set karte hain</div></div>
+    <div id="s11v2-close3" class="clip line" data-start="374.78" data-duration="11.02" data-track-index="3" style="left:80px; top:1000px; width:1760px; height:34px;"><div id="s11v2-close3-in">Ye samajh lein to scheduling ka <b>aadha raaz</b> khul gaya</div></div>
+    <div id="s11v2-adlib" class="clip panel" data-start="385.8" data-duration="4.42" data-track-index="3" style="left:80px; top:165px; width:1760px; height:300px;"><div id="s11v2-adlib-in"><div style="padding:24px 30px;"><div class="ptitle" style="font-size:34px;">Jo kaam hum ne <b style="color:#f59e0b;">manually</b> kiya hai,</div><div class="ptitle" style="font-size:34px; margin-top:10px;">scheduler <b style="color:#22c55e;">ye kaam</b> kar raha hota hai</div><div class="line" style="margin-top:18px;">haath se: ServiceAccount &#10003; &middot; nodeName &#10003; &middot; Binding &#10003;</div><div class="line muted" style="margin-top:10px;">agle segment mein: asal scheduler install karte hain</div></div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at, rate) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / rate, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / rate);
+    }
+    function hlRow(sel, at, color) {
+      const bg = color === "green" ? "rgba(34,197,94,0.16)" : "rgba(245,158,11,0.16)";
+      const bd = color === "green" ? "#22c55e" : "#f59e0b";
+      tl.to(sel, { backgroundColor: bg, borderLeftColor: bd, duration: 0.3, ease: "none" }, at);
+    }
+    function badgeIn(sel, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, at);
+    }
+    fadeIn("#s11v2-header", "#s11v2-header-in", 0.64);
+    fadeIn("#s11v2-q", "#s11v2-q-in", 2);
+    fadeIn("#s11v2-diag-pod", "#s11v2-diag-pod-in", 5.5);
+    fadeIn("#s11v2-diag-a1", "#s11v2-diag-a1-in", 13.28);
+    fadeIn("#s11v2-diag-sched", "#s11v2-diag-sched-in", 13.28);
+    fadeIn("#s11v2-diag-a2", "#s11v2-diag-a2-in", 15.16);
+    fadeIn("#s11v2-diag-node", "#s11v2-diag-node-in", 15.16);
+    fadeIn("#s11v2-lesson", "#s11v2-lesson-in", 16.3);
+    fadeIn("#s11v2-job", "#s11v2-job-in", 17.44);
+    fadeIn("#s11v2-job-no", "#s11v2-job-no-in", 22.78);
+    fadeIn("#s11v2-job-only", "#s11v2-job-only-in", 24.24);
+    fadeIn("#s11v2-term1", null, 27.6);
+    fadeIn("#s11v2-sa-err", "#s11v2-sa-err-in", 44.58);
+    fadeIn("#s11v2-sa-why1", "#s11v2-sa-why1-in", 47.3);
+    fadeIn("#s11v2-sa-why2", "#s11v2-sa-why2-in", 51.16);
+    fadeIn("#s11v2-sa-why3", "#s11v2-sa-why3-in", 53.88);
+    fadeIn("#s11v2-sa-why4", "#s11v2-sa-why4-in", 56.62);
+    fadeIn("#s11v2-sa-why5", "#s11v2-sa-why5-in", 60.74);
+    fadeIn("#s11v2-demo", "#s11v2-demo-in", 64.26);
+    fadeIn("#s11v2-nn-what", "#s11v2-nn-what-in", 65.96);
+    fadeIn("#s11v2-nn-empty", "#s11v2-nn-empty-in", 71.04);
+    fadeIn("#s11v2-nn-see", "#s11v2-nn-see-in", 76.1);
+    fadeIn("#s11v2-yaml1", null, 80);
+    fadeIn("#s11v2-yaml1-title", "#s11v2-yaml1-title-in", 80);
+    fadeIn("#s11v2-yaml1-r0", null, 80);
+    fadeIn("#s11v2-yaml1-r1", null, 80);
+    fadeIn("#s11v2-yaml1-r2", null, 80);
+    fadeIn("#s11v2-yaml1-r3", "#s11v2-yaml1-r3-in", 80);
+    fadeIn("#s11v2-yaml1-r4", null, 80);
+    fadeIn("#s11v2-yaml1-r5", "#s11v2-yaml1-r5-in", 80);
+    fadeIn("#s11v2-yaml1-r6", null, 80);
+    fadeIn("#s11v2-yaml1-r7", null, 80);
+    fadeIn("#s11v2-yaml1-r8", "#s11v2-yaml1-r8-in", 80);
+    fadeIn("#s11v2-term2", null, 80);
+    fadeIn("#s11v2-jp1-pill", "#s11v2-jp1-pill-in", 117.6);
+    fadeIn("#s11v2-jp1-proof", "#s11v2-jp1-proof-in", 120.5);
+    fadeIn("#s11v2-node-need", "#s11v2-node-need-in", 128.92);
+    fadeIn("#s11v2-node-fake", "#s11v2-node-fake-in", 133.6);
+    fadeIn("#s11v2-node-yaml-why", "#s11v2-node-yaml-why-in", 140);
+    fadeIn("#s11v2-node-yaml-why2", "#s11v2-node-yaml-why2-in", 144.5);
+    fadeIn("#s11v2-yaml2", null, 140);
+    fadeIn("#s11v2-yaml2-title", "#s11v2-yaml2-title-in", 140);
+    fadeIn("#s11v2-yaml2-r0", null, 140);
+    fadeIn("#s11v2-yaml2-r1", null, 140);
+    fadeIn("#s11v2-yaml2-r2", null, 140);
+    fadeIn("#s11v2-yaml2-r3", "#s11v2-yaml2-r3-in", 140);
+    fadeIn("#s11v2-yaml2-r4", null, 140);
+    fadeIn("#s11v2-yaml2-r5", null, 140);
+    fadeIn("#s11v2-yaml2-r6", "#s11v2-yaml2-r6-in", 140);
+    fadeIn("#s11v2-yaml2-r7", "#s11v2-yaml2-r7-in", 140);
+    fadeIn("#s11v2-yaml2-r8", null, 140);
+    fadeIn("#s11v2-yaml2-r9", "#s11v2-yaml2-r9-in", 140);
+    fadeIn("#s11v2-yaml2-r10", null, 140);
+    fadeIn("#s11v2-yaml2-r11", null, 140);
+    fadeIn("#s11v2-yaml2-r12", null, 140);
+    fadeIn("#s11v2-yaml2-r13", null, 140);
+    fadeIn("#s11v2-yaml2-r14", "#s11v2-yaml2-r14-in", 140);
+    fadeIn("#s11v2-yaml2-r15", null, 140);
+    fadeIn("#s11v2-cap-why", "#s11v2-cap-why-in", 169.34);
+    fadeIn("#s11v2-cap-zero", "#s11v2-cap-zero-in", 176.42);
+    fadeIn("#s11v2-cap-zero2", "#s11v2-cap-zero2-in", 177.62);
+    fadeIn("#s11v2-cap-fail", "#s11v2-cap-fail-in", 181.5);
+    fadeIn("#s11v2-cap-kubelet", "#s11v2-cap-kubelet-in", 185.32);
+    fadeIn("#s11v2-cap-fake", "#s11v2-cap-fake-in", 187.14);
+    fadeIn("#s11v2-term3", null, 125.9);
+    fadeIn("#s11v2-patch-if", "#s11v2-patch-if-in", 189.78);
+    fadeIn("#s11v2-patch-why", "#s11v2-patch-why-in", 191.1);
+    fadeIn("#s11v2-term4", null, 196);
+    fadeIn("#s11v2-patch-note", "#s11v2-patch-note-in", 206.5);
+    fadeIn("#s11v2-patch-apply", "#s11v2-patch-apply-in", 207.5);
+    fadeIn("#s11v2-trap", "#s11v2-trap-in", 211.71);
+    fadeIn("#s11v2-taint-what", "#s11v2-taint-what-in", 212.02);
+    fadeIn("#s11v2-taint-check", "#s11v2-taint-check-in", 215.59);
+    fadeIn("#s11v2-term5", null, 219.7);
+    fadeIn("#s11v2-taint-if", "#s11v2-taint-if-in", 229.54);
+    fadeIn("#s11v2-taint-fix", "#s11v2-taint-fix-in", 239.89);
+    fadeIn("#s11v2-taint-why", "#s11v2-taint-why-in", 250.04);
+    fadeIn("#s11v2-taint-why2", "#s11v2-taint-why2-in", 255.76);
+    fadeIn("#s11v2-taint-why3", "#s11v2-taint-why3-in", 265.96);
+    fadeIn("#s11v2-direct", "#s11v2-direct-in", 268.76);
+    fadeIn("#s11v2-yaml3", null, 280.04);
+    fadeIn("#s11v2-yaml3-title", "#s11v2-yaml3-title-in", 280.04);
+    fadeIn("#s11v2-yaml3-r0", null, 280.04);
+    fadeIn("#s11v2-yaml3-r1", null, 280.04);
+    fadeIn("#s11v2-yaml3-r2", null, 280.04);
+    fadeIn("#s11v2-yaml3-r3", "#s11v2-yaml3-r3-in", 280.04);
+    fadeIn("#s11v2-yaml3-r4", null, 280.04);
+    fadeIn("#s11v2-yaml3-r5", "#s11v2-yaml3-r5-in", 280.04);
+    fadeIn("#s11v2-yaml3-r6", null, 280.04);
+    fadeIn("#s11v2-yaml3-r7", null, 280.04);
+    fadeIn("#s11v2-yaml3-r8", null, 280.04);
+    fadeIn("#s11v2-yaml3-r9", null, 280.04);
+    fadeIn("#s11v2-term6", null, 286.72);
+    fadeIn("#s11v2-jp2-pill", "#s11v2-jp2-pill-in", 297.85);
+    fadeIn("#s11v2-bind-what", "#s11v2-bind-what-in", 301.09);
+    fadeIn("#s11v2-bind-sched", "#s11v2-bind-sched-in", 306.52);
+    fadeIn("#s11v2-bind-manual", "#s11v2-bind-manual-in", 311.89);
+    fadeIn("#s11v2-term7", null, 320.3);
+    fadeIn("#s11v2-bind-kind", "#s11v2-bind-kind-in", 342.46);
+    fadeIn("#s11v2-term8", null, 349.9);
+    fadeIn("#s11v2-close1", "#s11v2-close1-in", 361.6);
+    fadeIn("#s11v2-close2", "#s11v2-close2-in", 368.34);
+    fadeIn("#s11v2-close3", "#s11v2-close3-in", 374.78);
+    fadeIn("#s11v2-adlib", "#s11v2-adlib-in", 385.8);
+    hlRow("#s11v2-yaml1-r3", 84, "orange");
+    hlRow("#s11v2-yaml1-r5", 100, "orange");
+    hlRow("#s11v2-yaml1-r8", 96, "orange");
+    hlRow("#s11v2-yaml2-r3", 146, "orange");
+    hlRow("#s11v2-yaml2-r6", 155.5, "orange");
+    hlRow("#s11v2-yaml2-r7", 156.5, "orange");
+    hlRow("#s11v2-yaml2-r9", 160, "orange");
+    hlRow("#s11v2-yaml2-r14", 162, "orange");
+    hlRow("#s11v2-yaml3-r3", 281.1, "orange");
+    hlRow("#s11v2-yaml3-r5", 285, "orange");
+    lineFade("#s11v2-sa-create", 27.6);
+    lineFade("#s11v2-sa-out", 40.26);
+    lineFade("#s11v2-sa-get", 41.12);
+    lineFade("#s11v2-sa-tbl1", 43.64);
+    lineFade("#s11v2-sa-tbl2", 43.64);
+    lineFade("#s11v2-apply1", 80);
+    lineFade("#s11v2-apply1-out", 107.7);
+    lineFade("#s11v2-jp1", 108.66);
+    lineFade("#s11v2-jp1-out", 115.86);
+    lineFade("#s11v2-apply2", 125.9);
+    lineFade("#s11v2-apply2-out", 168.5);
+    lineFade("#s11v2-patch-l1", 196);
+    lineFade("#s11v2-patch-l2", 198.22);
+    lineFade("#s11v2-patch-l3", 200.2);
+    lineFade("#s11v2-patch-out", 205.9);
+    lineFade("#s11v2-taint-get", 219.7);
+    lineFade("#s11v2-taint-out", 228.84);
+    lineFade("#s11v2-untaint", 237.1);
+    lineFade("#s11v2-untaint-out", 249.09);
+    lineFade("#s11v2-untaint-out2", 249.09);
+    lineFade("#s11v2-apply3", 286.72);
+    lineFade("#s11v2-apply3-out", 289.74);
+    lineFade("#s11v2-jp2", 290.6);
+    lineFade("#s11v2-jp2-out", 297.85);
+    lineFade("#s11v2-curl-l1", 320.3);
+    lineFade("#s11v2-curl-l2", 322.22);
+    lineFade("#s11v2-curl-l3", 324);
+    lineFade("#s11v2-curl-l4", 325.5);
+    lineFade("#s11v2-curl-l5", 327);
+    lineFade("#s11v2-curl-l6", 328.5);
+    lineFade("#s11v2-curl-l7", 329.5);
+    lineFade("#s11v2-curl-l8", 330.32);
+    lineFade("#s11v2-bindj-l1", 340.46);
+    lineFade("#s11v2-bindj-l2", 340.46);
+    lineFade("#s11v2-bindj-l3", 340.46);
+    lineFade("#s11v2-bindj-l4", 340.46);
+    lineFade("#s11v2-bindj-l5", 340.46);
+    lineFade("#s11v2-bindj-l6", 340.46);
+    lineFade("#s11v2-bindj-l7", 340.46);
+    lineFade("#s11v2-jp3", 349.9);
+    lineFade("#s11v2-jp3-out", 355.5);
+    lineFade("#s11v2-wide", 356.6);
+    lineFade("#s11v2-wide-l1", 360.48);
+    lineFade("#s11v2-wide-l2", 360.48);
+    lineFade("#s11v2-wide-l3", 360.48);
+    typeLine("#s11v2-sa-create-t", "#s11v2-sa-create-c", 39, 27.6, 15.0);
+    typeLine("#s11v2-sa-get-t", "#s11v2-sa-get-c", 28, 41.12, 15.0);
+    typeLine("#s11v2-apply1-t", "#s11v2-apply1-c", 26, 80, 15.0);
+    typeLine("#s11v2-jp1-t", "#s11v2-jp1-c", 68, 108.66, 15.0);
+    typeLine("#s11v2-apply2-t", "#s11v2-apply2-c", 26, 125.9, 15.0);
+    typeLine("#s11v2-taint-get-t", "#s11v2-taint-get-c", 57, 219.7, 15.0);
+    typeLine("#s11v2-untaint-t", "#s11v2-untaint-c", 61, 237.1, 15.0);
+    typeLine("#s11v2-apply3-t", "#s11v2-apply3-c", 26, 286.72, 15.0);
+    typeLine("#s11v2-jp2-t", "#s11v2-jp2-c", 66, 290.6, 15.0);
+    typeLine("#s11v2-jp3-t", "#s11v2-jp3-c", 68, 349.9, 15.0);
+    typeLine("#s11v2-wide-t", "#s11v2-wide-c", 26, 356.6, 15.0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene11-v2"] = tl;
+  </script>
+</template>
