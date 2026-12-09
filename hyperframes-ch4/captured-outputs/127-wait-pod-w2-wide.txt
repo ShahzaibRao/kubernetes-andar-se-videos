@@ -1,0 +1,27 @@
+# kubectl delete pod podinfo-worker-2
+# kubectl apply -f - <<EOF
+# apiVersion: v1
+# kind: Pod
+# metadata:
+#   name: podinfo-worker-2
+# spec:
+#   nodeName: ip-172-31-34-27
+#   containers:
+#     - name: podinfo
+#       image: ghcr.io/stefanprodan/podinfo:latest
+#       ports:
+#         - containerPort: 9898
+# EOF
+# kubectl wait --for=condition=Ready pod podinfo-worker-2 --timeout=300s
+# kubectl get pods -o wide
+pod "podinfo-worker-2" deleted from default namespace
+pod/podinfo-worker-2 created
+pod/podinfo-worker-2 condition met
+NAME                     READY   STATUS    RESTARTS   AGE     IP              NODE               NOMINATED NODE   READINESS GATES
+client-worker-1          1/1     Running   0          17s     10.244.0.3      ip-172-31-39-226   <none>           <none>
+nginx-86b74b6649-lmd9n   1/1     Running   0          30h     10.4.0.3        ip-172-31-39-226   <none>           <none>
+nginx-86b74b6649-pjpqt   1/1     Running   0          30h     10.4.0.4        ip-172-31-39-226   <none>           <none>
+podinfo-8qsq5            1/1     Running   0          8m15s   172.31.39.226   ip-172-31-39-226   <none>           <none>
+podinfo-worker-1         1/1     Running   0          17s     10.244.0.2      ip-172-31-39-226   <none>           <none>
+podinfo-worker-2         1/1     Running   0          2s      10.244.1.2      ip-172-31-34-27    <none>           <none>
+# exit code: 0
