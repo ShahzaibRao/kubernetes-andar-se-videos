@@ -1,0 +1,193 @@
+{
+ "segment": "seg09-v2",
+ "type_rate_chars_per_s": 15.0,
+ "total_gap_seconds": 78.2,
+ "audio_orig_seconds": 276.5653,
+ "audio_new_seconds": 354.7653,
+ "gaps": [
+  {
+   "id": "mkdir",
+   "command": "$ sudo mkdir -p /etc/kubernetes/pki",
+   "original_start": 9.75,
+   "gap_seconds": 2.3333,
+   "new_start": 9.75,
+   "new_end": 12.0833
+  },
+  {
+   "id": "cd",
+   "command": "$ cd /etc/kubernetes/pki",
+   "original_start": 13.55,
+   "gap_seconds": 1.6,
+   "new_start": 15.8833,
+   "new_end": 17.4833
+  },
+  {
+   "id": "genrsa-ca",
+   "command": "$ sudo openssl genrsa -out ca.key 2048",
+   "original_start": 15.2,
+   "gap_seconds": 2.5333,
+   "new_start": 19.1333,
+   "new_end": 21.6667
+  },
+  {
+   "id": "req-ca",
+   "command": "$ sudo openssl req -x509 -new -nodes -key ca.key -out ca.crt -subj \"/CN=kubernetes\" -sha256 -days 3650",
+   "original_start": 21.4,
+   "gap_seconds": 6.8,
+   "new_start": 27.8667,
+   "new_end": 34.6667
+  },
+  {
+   "id": "heredoc",
+   "command": "$ cat <<EOF | sudo tee apiserver.cnf",
+   "original_start": 69.25,
+   "gap_seconds": 2.4,
+   "new_start": 82.5167,
+   "new_end": 84.9167
+  },
+  {
+   "id": "genrsa-api",
+   "command": "$ sudo openssl genrsa -out apiserver.key 2048",
+   "original_start": 95.25,
+   "gap_seconds": 3.0,
+   "new_start": 110.9167,
+   "new_end": 113.9167
+  },
+  {
+   "id": "req-api",
+   "command": "$ sudo openssl req -new -key apiserver.key -out apiserver.csr -config apiserver.cnf",
+   "original_start": 102.75,
+   "gap_seconds": 5.5333,
+   "new_start": 121.4167,
+   "new_end": 126.95
+  },
+  {
+   "id": "x509a",
+   "command": "$ sudo openssl x509 -req -in apiserver.csr -out apiserver.crt",
+   "original_start": 108.4,
+   "gap_seconds": 4.0667,
+   "new_start": 132.6,
+   "new_end": 136.6667
+  },
+  {
+   "id": "x509b",
+   "command": " -CA ca.crt -CAkey ca.key -days 365 -extfile apiserver.cnf -extensions req_ext",
+   "original_start": 112.53,
+   "gap_seconds": 5.2,
+   "new_start": 140.7967,
+   "new_end": 145.9967
+  },
+  {
+   "id": "ls",
+   "command": "$ ls -l apiserver.crt",
+   "original_start": 118.0,
+   "gap_seconds": 1.4,
+   "new_start": 151.4667,
+   "new_end": 152.8667
+  },
+  {
+   "id": "genrsa-admin",
+   "command": "$ sudo openssl genrsa -out admin.key 2048",
+   "original_start": 125.5,
+   "gap_seconds": 2.7333,
+   "new_start": 160.3667,
+   "new_end": 163.1
+  },
+  {
+   "id": "req-admin",
+   "command": "$ sudo openssl req -new -key admin.key -out admin.csr -subj \"/CN=admin/O=system:masters\"",
+   "original_start": 132.26,
+   "gap_seconds": 5.8667,
+   "new_start": 169.86,
+   "new_end": 175.7267
+  },
+  {
+   "id": "x509-admin",
+   "command": "$ sudo openssl x509 -req -in admin.csr -out admin.crt -CA ca.crt -CAkey ca.key -days 365",
+   "original_start": 142.0,
+   "gap_seconds": 5.8667,
+   "new_start": 185.4667,
+   "new_end": 191.3333
+  },
+  {
+   "id": "chmod",
+   "command": "$ sudo chmod 644 admin.key",
+   "original_start": 149.0,
+   "gap_seconds": 1.7333,
+   "new_start": 198.3333,
+   "new_end": 200.0667
+  },
+  {
+   "id": "tee-unit",
+   "command": "$ sudo tee /etc/systemd/system/kube-apiserver.service > /dev/null <<'EOF'",
+   "original_start": 179.75,
+   "gap_seconds": 4.8667,
+   "new_start": 230.8167,
+   "new_end": 235.6833
+  },
+  {
+   "id": "reload",
+   "command": "$ sudo systemctl daemon-reload",
+   "original_start": 209.75,
+   "gap_seconds": 2.0,
+   "new_start": 265.6833,
+   "new_end": 267.6833
+  },
+  {
+   "id": "restart",
+   "command": "$ sudo systemctl restart kube-apiserver",
+   "original_start": 213.0,
+   "gap_seconds": 2.6,
+   "new_start": 270.9333,
+   "new_end": 273.5333
+  },
+  {
+   "id": "is-active",
+   "command": "$ sudo systemctl is-active kube-apiserver",
+   "original_start": 213.3,
+   "gap_seconds": 2.7333,
+   "new_start": 273.8333,
+   "new_end": 276.5667
+  },
+  {
+   "id": "sc1",
+   "command": "$ kubectl config set-cluster default --certificate-authority=/etc/kubernetes/pki/ca.crt",
+   "original_start": 225.0,
+   "gap_seconds": 5.8,
+   "new_start": 288.2667,
+   "new_end": 294.0667
+  },
+  {
+   "id": "sc2",
+   "command": " --embed-certs=true --server=https://127.0.0.1:6443",
+   "original_start": 230.8,
+   "gap_seconds": 3.4,
+   "new_start": 299.8667,
+   "new_end": 303.2667
+  },
+  {
+   "id": "ci",
+   "command": "$ kubectl cluster-info",
+   "original_start": 254.5,
+   "gap_seconds": 1.4667,
+   "new_start": 326.9667,
+   "new_end": 328.4333
+  },
+  {
+   "id": "unset",
+   "command": "$ kubectl config unset users.default.token",
+   "original_start": 267.8,
+   "gap_seconds": 2.8,
+   "new_start": 341.7333,
+   "new_end": 344.5333
+  },
+  {
+   "id": "ci2",
+   "command": "$ kubectl cluster-info",
+   "original_start": 268.1,
+   "gap_seconds": 1.4667,
+   "new_start": 344.8333,
+   "new_end": 346.3
+  }
+ ]
+}
