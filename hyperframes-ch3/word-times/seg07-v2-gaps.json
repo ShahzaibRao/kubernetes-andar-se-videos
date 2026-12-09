@@ -1,0 +1,87 @@
+{
+ "segment": "07",
+ "orig_duration": 183.4667,
+ "new_duration": 250.0667,
+ "total_gap": 66.6,
+ "scene_frames": 7517,
+ "scene_duration": 250.5667,
+ "gaps": [
+  {
+   "t_orig": 25.72,
+   "t_new": 25.72,
+   "duration": 5.4,
+   "kind": "type",
+   "label": "echo tokens.csv"
+  },
+  {
+   "t_orig": 73.14,
+   "t_new": 78.54,
+   "duration": 2.0,
+   "kind": "type",
+   "label": "daemon-reload"
+  },
+  {
+   "t_orig": 77.52,
+   "t_new": 84.92,
+   "duration": 2.6,
+   "kind": "type",
+   "label": "restart kube-apiserver"
+  },
+  {
+   "t_orig": 83.12,
+   "t_new": 93.12,
+   "duration": 3.5333,
+   "kind": "type",
+   "label": "curl no-token"
+  },
+  {
+   "t_orig": 96.5,
+   "t_new": 110.0333,
+   "duration": 6.0667,
+   "kind": "type",
+   "label": "curl with-token"
+  },
+  {
+   "t_orig": 102.8,
+   "t_new": 122.4,
+   "duration": 12.0,
+   "kind": "read",
+   "label": "namespaces JSON pages (153 lines)"
+  },
+  {
+   "t_orig": 110.0,
+   "t_new": 141.6,
+   "duration": 8.2667,
+   "kind": "type",
+   "label": "jq names"
+  },
+  {
+   "t_orig": 127.16,
+   "t_new": 167.0267,
+   "duration": 7.2333,
+   "kind": "type30",
+   "label": "CRUD POST test-curl"
+  },
+  {
+   "t_orig": 134.34,
+   "t_new": 181.44,
+   "duration": 3.5333,
+   "kind": "type30",
+   "label": "CRUD GET test-curl"
+  },
+  {
+   "t_orig": 140.7,
+   "t_new": 191.3333,
+   "duration": 6.8,
+   "kind": "type30",
+   "label": "CRUD PATCH foo=bar"
+  },
+  {
+   "t_orig": 143.06,
+   "t_new": 200.4933,
+   "duration": 9.1667,
+   "kind": "type30+read",
+   "label": "CRUD GET labels (5.0s read + typing)"
+  }
+ ]
+}
