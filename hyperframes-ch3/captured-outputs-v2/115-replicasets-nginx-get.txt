@@ -1,0 +1,4 @@
+# kubectl get replicasets -l app=nginx
+NAME               DESIRED   CURRENT   READY   AGE
+nginx-86b74b6649   2         2         0       15s
+# exit code: 0
