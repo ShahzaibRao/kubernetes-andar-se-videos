@@ -1,0 +1,8 @@
+# auger version
+Version:	1.0.3
+BuildTime:	2025-03-10T07:23:55Z
+GitCommit:	f53d2787b69d14d5f0e1e9bb55892098f3be97b6
+GoVersion:	go1.24.1
+Compiler:	gc
+OS/Arch:	linux/amd64
+# exit code: 0
