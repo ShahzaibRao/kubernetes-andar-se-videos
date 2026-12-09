@@ -1,0 +1,339 @@
+{
+ "file": "seg03-mid.wav",
+ "offset": 125.0,
+ "language": "en",
+ "duration": 168.0,
+ "text": "Now let's make a bootstrap token.  The format of the token is  tokenID.tokenSecret  For example, A, B, C, D, E,  or .012345  This cube system is stored  like a secret in the name space.  The name of the token is  A, B, C, D, E,  type boostrap.cubinities.io token  This token should be short-lived  and rotate regularly  For each cube LED, a unique",
+ "words": [
+  {
+   "w": "Now",
+   "start": 131.6,
+   "end": 132.16
+  },
+  {
+   "w": "let's",
+   "start": 132.16,
+   "end": 132.72
+  },
+  {
+   "w": "make",
+   "start": 132.72,
+   "end": 132.72
+  },
+  {
+   "w": "a",
+   "start": 132.72,
+   "end": 132.74
+  },
+  {
+   "w": "bootstrap",
+   "start": 132.74,
+   "end": 133.06
+  },
+  {
+   "w": "token.",
+   "start": 133.06,
+   "end": 133.3
+  },
+  {
+   "w": "The",
+   "start": 134.4,
+   "end": 134.96
+  },
+  {
+   "w": "format",
+   "start": 134.96,
+   "end": 135.52
+  },
+  {
+   "w": "of",
+   "start": 135.52,
+   "end": 135.52
+  },
+  {
+   "w": "the",
+   "start": 135.52,
+   "end": 135.52
+  },
+  {
+   "w": "token",
+   "start": 135.52,
+   "end": 135.52
+  },
+  {
+   "w": "is",
+   "start": 135.52,
+   "end": 135.9
+  },
+  {
+   "w": "tokenID",
+   "start": 138.24,
+   "end": 138.8
+  },
+  {
+   "w": ".tokenSecret",
+   "start": 138.8,
+   "end": 139.36
+  },
+  {
+   "w": "For",
+   "start": 139.36,
+   "end": 139.56
+  },
+  {
+   "w": "example,",
+   "start": 139.56,
+   "end": 139.68
+  },
+  {
+   "w": "A,",
+   "start": 139.82,
+   "end": 140.12
+  },
+  {
+   "w": "B,",
+   "start": 140.18,
+   "end": 140.24
+  },
+  {
+   "w": "C,",
+   "start": 140.28,
+   "end": 140.38
+  },
+  {
+   "w": "D,",
+   "start": 140.44,
+   "end": 140.52
+  },
+  {
+   "w": "E,",
+   "start": 140.6,
+   "end": 140.78
+  },
+  {
+   "w": "or",
+   "start": 140.96,
+   "end": 141.04
+  },
+  {
+   "w": ".012345",
+   "start": 141.04,
+   "end": 142.68
+  },
+  {
+   "w": "This",
+   "start": 144.9,
+   "end": 145.46
+  },
+  {
+   "w": "cube",
+   "start": 145.46,
+   "end": 145.72
+  },
+  {
+   "w": "system",
+   "start": 145.72,
+   "end": 146.08
+  },
+  {
+   "w": "is",
+   "start": 146.08,
+   "end": 146.92
+  },
+  {
+   "w": "stored",
+   "start": 146.92,
+   "end": 147.32
+  },
+  {
+   "w": "like",
+   "start": 147.32,
+   "end": 147.6
+  },
+  {
+   "w": "a",
+   "start": 147.6,
+   "end": 147.8
+  },
+  {
+   "w": "secret",
+   "start": 147.8,
+   "end": 148.08
+  },
+  {
+   "w": "in",
+   "start": 148.08,
+   "end": 148.94
+  },
+  {
+   "w": "the",
+   "start": 148.94,
+   "end": 148.94
+  },
+  {
+   "w": "name",
+   "start": 148.94,
+   "end": 148.94
+  },
+  {
+   "w": "space.",
+   "start": 148.94,
+   "end": 148.94
+  },
+  {
+   "w": "The",
+   "start": 151.06,
+   "end": 152.02
+  },
+  {
+   "w": "name",
+   "start": 152.02,
+   "end": 152.02
+  },
+  {
+   "w": "of",
+   "start": 152.02,
+   "end": 153.74
+  },
+  {
+   "w": "the",
+   "start": 153.74,
+   "end": 153.9
+  },
+  {
+   "w": "token",
+   "start": 153.9,
+   "end": 153.98
+  },
+  {
+   "w": "is",
+   "start": 153.98,
+   "end": 154.86
+  },
+  {
+   "w": "A,",
+   "start": 154.86,
+   "end": 154.86
+  },
+  {
+   "w": "B,",
+   "start": 154.96,
+   "end": 155.0
+  },
+  {
+   "w": "C,",
+   "start": 155.06,
+   "end": 155.14
+  },
+  {
+   "w": "D,",
+   "start": 155.18,
+   "end": 155.28
+  },
+  {
+   "w": "E,",
+   "start": 155.28,
+   "end": 155.4
+  },
+  {
+   "w": "type",
+   "start": 156.56,
+   "end": 157.04
+  },
+  {
+   "w": "boostrap",
+   "start": 157.04,
+   "end": 158.22
+  },
+  {
+   "w": ".cubinities",
+   "start": 158.22,
+   "end": 158.94
+  },
+  {
+   "w": ".io",
+   "start": 158.94,
+   "end": 159.42
+  },
+  {
+   "w": "token",
+   "start": 159.42,
+   "end": 159.72
+  },
+  {
+   "w": "This",
+   "start": 160.88,
+   "end": 161.84
+  },
+  {
+   "w": "token",
+   "start": 161.84,
+   "end": 162.34
+  },
+  {
+   "w": "should",
+   "start": 162.34,
+   "end": 162.34
+  },
+  {
+   "w": "be",
+   "start": 162.34,
+   "end": 162.88
+  },
+  {
+   "w": "short",
+   "start": 162.88,
+   "end": 163.26
+  },
+  {
+   "w": "-lived",
+   "start": 163.26,
+   "end": 163.48
+  },
+  {
+   "w": "and",
+   "start": 163.48,
+   "end": 164.38
+  },
+  {
+   "w": "rotate",
+   "start": 164.38,
+   "end": 165.32
+  },
+  {
+   "w": "regularly",
+   "start": 165.32,
+   "end": 166.04
+  },
+  {
+   "w": "For",
+   "start": 166.04,
+   "end": 166.18
+  },
+  {
+   "w": "each",
+   "start": 166.18,
+   "end": 166.54
+  },
+  {
+   "w": "cube",
+   "start": 166.54,
+   "end": 166.92
+  },
+  {
+   "w": "LED,",
+   "start": 166.92,
+   "end": 167.18
+  },
+  {
+   "w": "a",
+   "start": 167.6,
+   "end": 167.68
+  },
+  {
+   "w": "unique",
+   "start": 167.68,
+   "end": 167.9
+  }
+ ]
+}
