@@ -1,0 +1,4 @@
+# sudo systemctl daemon-reload
+# sudo systemctl enable --now kube-proxy
+Created symlink /etc/systemd/system/multi-user.target.wants/kube-proxy.service → /etc/systemd/system/kube-proxy.service.
+# exit code: 0
