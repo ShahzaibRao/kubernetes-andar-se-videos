@@ -1,0 +1,355 @@
+<template>
+  <style>
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header { left: 0; right: 0; top: 36px; text-align: center; }
+    .header .kicker { color: #f59e0b; font-size: 26px; font-weight: 800; letter-spacing: 6px; }
+    .header .title { color: #e5e5f0; font-size: 44px; font-weight: 800; margin-top: 10px; }
+    .panel { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; }
+    .term { background: #10141b; border: 2px solid #33414f; border-radius: 20px; overflow: hidden; }
+    .term-head { display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: #141a22; border-bottom: 1px solid #33414f; }
+    .term-head .d { width: 18px; height: 18px; border-radius: 50%; }
+    .term-head .t { color: #8b98a5; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 600; margin-left: 12px; }
+    .term-body { padding: 22px 28px; }
+    .tline { font-family: "JetBrains Mono", monospace; font-size: 22px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.out { color: #e5e5f0; font-weight: 600; }
+    .tline.out-green { color: #22c55e; font-weight: 700; }
+    .tline.out-red { color: #ef4444; font-weight: 700; }
+    .tline.sm { font-size: 20px; }
+    .tw { display: inline-block; vertical-align: top; max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch); overflow: hidden; white-space: nowrap; }
+    .caret { font-family: "JetBrains Mono", monospace; color: #a5b4fc; font-weight: 700; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .card { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; padding: 20px 30px; }
+    .card .ctitle { color: #e5e5f0; font-size: 30px; font-weight: 800; }
+    .card .csub { color: #8b98a5; font-size: 24px; font-weight: 600; margin-top: 8px; }
+    .chip { background: #12161d; border: 2px solid #33414f; border-radius: 12px; color: #e5e5f0; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .chip.mono { font-size: 24px; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .pill { background: #12161d; border: 2px solid #33414f; border-radius: 999px; color: #e5e5f0; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line { color: #e5e5f0; font-size: 26px; font-weight: 600; }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.big { font-size: 34px; font-weight: 800; }
+    .line.big b { color: #f59e0b; }
+    .stitle { color: #e5e5f0; font-size: 32px; font-weight: 800; }
+    .ylabel { color: #f59e0b; font-size: 30px; font-weight: 800; letter-spacing: 4px; }
+    .pathhead { color: #f59e0b; font-family: "JetBrains Mono", monospace; font-weight: 800; white-space: nowrap; }
+    .frow { font-family: "JetBrains Mono", monospace; font-size: 18px; line-height: 1.32; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .urow { font-family: "JetBrains Mono", monospace; font-size: 17px; line-height: 1.3; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .filerow { border-left: 4px solid transparent; padding-left: 12px; background: transparent; }
+    .outtable { font-family: "JetBrains Mono", monospace; font-size: 20px; line-height: 1.4; color: #e5e5f0; white-space: pre; }
+    .chain { display: flex; align-items: center; gap: 18px; }
+    .arrow { color: #f59e0b; font-size: 40px; font-weight: 800; }
+  </style>
+  <!--
+  Scene 13 v2 — Chapter 3 Segment 13: "Nigraan aa gaya: controller-manager"
+       Built fresh (no v1) to Rao's 6 rules + PAUSE RULE (2026-12-07).
+       Audio 280.99s = original seg13.wav, NO gaps inserted; word-times
+       UNSHIFTED (word-times/seg13-v2.json = seg13-small, 546w). Scene
+       281.5s = 8445 frames @30fps (voice + 15f tail).
+       Typing in NATURAL pauses (15c/s, 30c/s where short); get commands are
+       fade-in rows (no pause before them — seg09 precedent).
+       Rule 1/6: unit file = PATH header + FULL 26-line content (capture 105,
+       byte-identical to 104 heredoc), flag lines highlight as dictated.
+       TRUE sa.key shown; spoken "ca.key" slip @174.32 NOT reproduced.
+       Rule 2: every command FULL input + FULL captured output (100-111).
+       Rule 4: outputs verbatim from captured-outputs-v2 (100-111).
+       Deviations: opening 5 lines skipped (audio starts @1.06s); "Ab kubectl
+       apply heredoc se chalate hain" skipped (gap 87.28-89.26, apply output
+       shows @87.5). One buzz @99.08 (No resources found — the chapter's 3rd
+       required FAIL). Dings = one per distinct reveal time
+       (90 total). Flat palette (locked): bg #0b0e13,
+       panels #1c2530, borders #33414f, orange #f59e0b, green #22c55e
+       (success only), muted #8b98a5, red #ef4444 (FAIL only).
+  -->
+  <div id="root" data-composition-id="scene13-v2" data-width="1920" data-height="1080">
+    <div id="scene13-header" class="clip header" data-start="0.75" data-duration="280.75" data-track-index="1" style="left:0px; top:36px; width:1920px; height:120px;"><div id="scene13-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">Nigraan aa gaya: controller-manager</div></div></div>
+    <div id="scene13-lesson" class="clip card" data-start="1.06" data-duration="57.76" data-track-index="3" style="left:80px; top:170px; width:1760px; height:150px;"><div id="scene13-lesson-in"><div class="ctitle" style="font-size:40px;">Lesson 08 &middot; kube-controller-manager</div><div class="csub" style="margin-top:14px;">aakhri component &mdash; nigraan</div></div></div>
+    <div id="scene13-def" class="clip card" data-start="6.26" data-duration="52.56" data-track-index="3" style="left:80px; top:350px; width:1760px; height:170px;"><div id="scene13-def-in"><div class="ctitle">Controller-manager woh component hai jo Kubernetes ko simple data store se self-healing, declarative system banata hai.</div><div class="csub" style="margin-top:14px;">Ye core control loops chalata hai.</div></div></div>
+    <div id="scene13-loop" class="clip panel" data-start="15.44" data-duration="12.96" data-track-index="2" style="left:80px; top:540px; width:1760px; height:360px;"></div>
+    <div id="scene13-looptitle" class="clip stitle" data-start="15.44" data-duration="12.96" data-track-index="3" style="left:110px; top:565px; width:1200px; height:44px;"><div id="scene13-looptitle-in">Har controller ek loop mein kaam karta hai</div></div>
+    <div id="scene13-obs" class="clip chip orange" data-start="17.98" data-duration="10.42" data-track-index="3" style="left:110px; top:640px; width:260px; height:64px;"><div id="scene13-obs-in">Observe</div></div>
+    <div id="scene13-cmp" class="clip chip orange" data-start="18.32" data-duration="10.08" data-track-index="3" style="left:400px; top:640px; width:260px; height:64px;"><div id="scene13-cmp-in">Compare</div></div>
+    <div id="scene13-act" class="clip chip orange" data-start="19.28" data-duration="9.12" data-track-index="3" style="left:690px; top:640px; width:260px; height:64px;"><div id="scene13-act-in">Act</div></div>
+    <div id="scene13-des" class="clip chip" data-start="20.76" data-duration="7.64" data-track-index="3" style="left:110px; top:740px; width:420px; height:60px;"><div id="scene13-des-in">DESIRED &mdash; 3 replicas</div></div>
+    <div id="scene13-act2" class="clip chip" data-start="23.98" data-duration="4.42" data-track-index="3" style="left:560px; top:740px; width:520px; height:60px;"><div id="scene13-act2-in">ACTUAL &mdash; kitne chal rahe hain?</div></div>
+    <div id="scene13-farq" class="clip line" data-start="26.58" data-duration="1.82" data-track-index="3" style="left:110px; top:830px; width:1200px; height:34px;"><div id="scene13-farq-in">Farq ho to controller <b>farq khatam</b> karta hai</div></div>
+    <div id="scene13-types" class="clip panel" data-start="28.4" data-duration="14.86" data-track-index="2" style="left:80px; top:540px; width:1760px; height:360px;"></div>
+    <div id="scene13-typetitle" class="clip stitle" data-start="28.4" data-duration="14.86" data-track-index="3" style="left:110px; top:565px; width:1200px; height:44px;"><div id="scene13-typetitle-in">Controllers teen qisam ke hote hain</div></div>
+    <div id="scene13-core" class="clip card" data-start="30.5" data-duration="12.76" data-track-index="3" style="left:110px; top:640px; width:540px; height:230px;"><div id="scene13-core-in"><div class="ctitle" style="color:#f59e0b;">Core</div><div class="csub" style="margin-top:10px;">ReplicaSet, Deployment, Job,<br/>Namespace, ServiceAccount,<br/>Node Lifecycle</div></div></div>
+    <div id="scene13-cloud" class="clip card" data-start="37.54" data-duration="5.72" data-track-index="3" style="left:680px; top:640px; width:540px; height:230px;"><div id="scene13-cloud-in"><div class="ctitle">Cloud</div><div class="csub" style="margin-top:10px;">cloud-controller-manager</div></div></div>
+    <div id="scene13-custom" class="clip card" data-start="39.46" data-duration="3.8" data-track-index="3" style="left:1250px; top:640px; width:540px; height:230px;"><div id="scene13-custom-in"><div class="ctitle">Custom</div><div class="csub" style="margin-top:10px;">operators &mdash; tumhare apne<br/>resources ke liye</div></div></div>
+    <div id="scene13-casc" class="clip panel" data-start="43.26" data-duration="15.56" data-track-index="2" style="left:80px; top:540px; width:1760px; height:360px;"></div>
+    <div id="scene13-casctitle" class="clip stitle" data-start="43.26" data-duration="15.56" data-track-index="3" style="left:110px; top:565px; width:1200px; height:44px;"><div id="scene13-casctitle-in">Cascading samajhte hain</div></div>
+    <div id="scene13-dep" class="clip chip mono" data-start="45.4" data-duration="13.42" data-track-index="3" style="left:110px; top:640px; width:230px; height:64px;"><div id="scene13-dep-in">Deployment</div></div>
+    <div id="scene13-rs" class="clip chip mono" data-start="47.1" data-duration="11.72" data-track-index="3" style="left:400px; top:640px; width:230px; height:64px;"><div id="scene13-rs-in">ReplicaSet</div></div>
+    <div id="scene13-pod" class="clip chip mono" data-start="48.12" data-duration="10.7" data-track-index="3" style="left:690px; top:640px; width:230px; height:64px;"><div id="scene13-pod-in">Pod</div></div>
+    <div id="scene13-sch" class="clip chip mono" data-start="49.02" data-duration="9.8" data-track-index="3" style="left:930px; top:640px; width:230px; height:64px;"><div id="scene13-sch-in">Scheduler</div></div>
+    <div id="scene13-kube" class="clip chip mono" data-start="51.4" data-duration="7.42" data-track-index="3" style="left:1250px; top:640px; width:230px; height:64px;"><div id="scene13-kube-in">kubelet</div></div>
+    <div id="scene13-apna" class="clip line" data-start="53.72" data-duration="5.1" data-track-index="3" style="left:110px; top:740px; width:1600px; height:34px;"><div id="scene13-apna-in">Har controller sirf <b>apna kaam</b> karta hai, doosre par bharosa karta hai</div></div>
+    <div id="scene13-nocm" class="clip stitle" data-start="58.82" data-duration="30.44" data-track-index="3" style="left:80px; top:170px; width:1760px; height:44px;"><div id="scene13-nocm-in">Pehle controller ke baghair zindagi dekhte hain &mdash; ReplicaSet banate hain, 3 replicas</div></div>
+    <div id="scene13-term1" class="clip term" data-start="71.88" data-duration="17.38" data-track-index="2" style="left:80px; top:230px; width:1760px; height:760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene13-heredoc" class="clip tline cmd" data-start="72.2" data-duration="17.06" data-track-index="4" style="left:108px; top:303px; width:1700px;"><span id="scene13-heredoc-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="scene13-heredoc-c" class="caret">&#9612;</span></div>
+    <div id="scene13-yaml" class="clip" data-start="75.42" data-duration="13.84" data-track-index="4" style="left:108px; top:336px; width:1700px;"><div class="frow">apiVersion: apps/v1</div><div class="frow">kind: ReplicaSet</div><div class="frow">metadata:</div><div class="frow">  name: podinfo</div><div class="frow">spec:</div><div class="frow">  replicas: 3</div><div class="frow">  selector:</div><div class="frow">    matchLabels:</div><div class="frow">      app: podinfo</div><div class="frow">  template:</div><div class="frow">    metadata:</div><div class="frow">      labels:</div><div class="frow">        app: podinfo</div><div class="frow">    spec:</div><div class="frow">      automountServiceAccountToken: false</div><div class="frow">      containers:</div><div class="frow">        - name: podinfo</div><div class="frow">          image: ghcr.io/stefanprodan/podinfo:latest</div></div>
+    <div id="scene13-yaml-hl3" class="clip filerow" data-start="75.42" data-duration="13.84" data-track-index="4" style="left:108px; top:407.3px; width:1700px; height:24px;"></div>
+    <div id="scene13-yaml-hl5" class="clip filerow" data-start="75.42" data-duration="13.84" data-track-index="4" style="left:108px; top:454.8px; width:1700px; height:24px;"></div>
+    <div id="scene13-yaml-hl8" class="clip filerow" data-start="75.42" data-duration="13.84" data-track-index="4" style="left:108px; top:526.1px; width:1700px; height:24px;"></div>
+    <div id="scene13-yaml-hl17" class="clip filerow" data-start="75.42" data-duration="13.84" data-track-index="4" style="left:108px; top:739.9px; width:1700px; height:24px;"></div>
+    <div id="scene13-created" class="clip tline out-green" data-start="87.5" data-duration="1.76" data-track-index="4" style="left:108px; top:940px; width:1700px;"><div id="scene13-created-in">replicaset.apps/podinfo created</div></div>
+    <div id="scene13-term2" class="clip term" data-start="89.26" data-duration="12.66" data-track-index="2" style="left:80px; top:170px; width:1760px; height:560px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene13-getrs" class="clip tline cmd" data-start="89.26" data-duration="12.66" data-track-index="4" style="left:108px; top:243px; width:1700px;"><div id="scene13-getrs-in">kubectl get replicaset podinfo</div></div>
+    <div id="scene13-rstable" class="clip tline out" data-start="91.9" data-duration="10.02" data-track-index="4" style="left:108px; top:276px; width:1700px; font-size:20px;"><div id="scene13-rstable-in">NAME      DESIRED   CURRENT   READY   AGE
+podinfo   3         0         0       3s</div></div>
+    <div id="scene13-getpods" class="clip tline cmd" data-start="93.56" data-duration="8.36" data-track-index="4" style="left:108px; top:360px; width:1700px;"><div id="scene13-getpods-in">kubectl get pods -l app=podinfo</div></div>
+    <div id="scene13-nores" class="clip tline out-red" data-start="98" data-duration="3.92" data-track-index="4" style="left:108px; top:393px; width:1700px;"><div id="scene13-nores-in">No resources found in default namespace.</div></div>
+    <div id="scene13-expl" class="clip panel" data-start="101.92" data-duration="16.78" data-track-index="2" style="left:80px; top:170px; width:1760px; height:500px;"></div>
+    <div id="scene13-expl1" class="clip line big" data-start="101.92" data-duration="16.78" data-track-index="3" style="left:110px; top:220px; width:1600px; height:90px;"><div id="scene13-expl1-in">API server ReplicaSet store kar raha hai,<br/>lekin Pod koi nahi bana raha.</div></div>
+    <div id="scene13-expl2" class="clip line" data-start="107.92" data-duration="10.78" data-track-index="3" style="left:110px; top:340px; width:1600px; height:34px;"><div id="scene13-expl2-in">Kyunki Pod banana <b>controller</b> ka kaam hai, apiserver ka nahi.</div></div>
+    <div id="scene13-expl3" class="clip line big" data-start="111.36" data-duration="7.34" data-track-index="3" style="left:110px; top:410px; width:1600px; height:44px;"><div id="scene13-expl3-in">Yehi farq hai jo <b>log bhool jate hain</b>.</div></div>
+    <div id="scene13-expl4" class="clip line big" data-start="114.58" data-duration="4.12" data-track-index="3" style="left:110px; top:490px; width:1700px; height:44px;"><div id="scene13-expl4-in">apiserver sirf <b>store</b> hai &mdash; Pod banana controller ka kaam hai.</div></div>
+    <div id="scene13-term3" class="clip term" data-start="119" data-duration="20.86" data-track-index="2" style="left:80px; top:170px; width:1760px; height:560px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene13-ver" class="clip tline cmd" data-start="119.5" data-duration="20.36" data-track-index="4" style="left:108px; top:243px; width:1700px;"><span id="scene13-ver-t" class="tw" style="--nch:20">KUBE_VERSION=v1.34.0</span><span id="scene13-ver-c" class="caret">&#9612;</span></div>
+    <div id="scene13-cd" class="clip tline cmd" data-start="127.3" data-duration="12.56" data-track-index="4" style="left:108px; top:276px; width:1700px;"><span id="scene13-cd-t" class="tw" style="--nch:6">$ cd ~</span><span id="scene13-cd-c" class="caret">&#9612;</span></div>
+    <div id="scene13-curl" class="clip tline cmd" data-start="129.24" data-duration="10.62" data-track-index="4" style="left:108px; top:309px; width:1700px;"><span id="scene13-curl-t" class="tw" style="--nch:88">$ curl -fsSLO https://dl.k8s.io/${KUBE_VERSION?}/bin/linux/amd64/kube-controller-manager</span><span id="scene13-curl-c" class="caret">&#9612;</span></div>
+    <div id="scene13-install" class="clip tline cmd" data-start="134.16" data-duration="5.7" data-track-index="4" style="left:108px; top:342px; width:1700px;"><span id="scene13-install-t" class="tw" style="--nch:60">$ sudo install -m 755 kube-controller-manager /usr/local/bin</span><span id="scene13-install-c" class="caret">&#9612;</span></div>
+    <div id="scene13-ls" class="clip tline cmd" data-start="136.3" data-duration="3.56" data-track-index="4" style="left:108px; top:375px; width:1700px;"><div id="scene13-ls-in">$ ls -l /usr/local/bin/kube-controller-manager</div></div>
+    <div id="scene13-lsout" class="clip tline out" data-start="136.6" data-duration="3.26" data-track-index="4" style="left:108px; top:408px; width:1700px; font-size:20px;"><div id="scene13-lsout-in">-rwxr-xr-x 1 root root 71000248 Dec  6 10:33 /usr/local/bin/kube-controller-manager</div></div>
+    <div id="scene13-tee" class="clip tline cmd" data-start="136.9" data-duration="2.96" data-track-index="4" style="left:108px; top:441px; width:1700px;"><span id="scene13-tee-t" class="tw" style="--nch:82">$ sudo tee /etc/systemd/system/kube-controller-manager.service &gt; /dev/null &lt;&lt;&#x27;EOF&#x27;</span><span id="scene13-tee-c" class="caret">&#9612;</span></div>
+    <div id="scene13-verpill" class="clip pill green" data-start="136.9" data-duration="2.96" data-track-index="3" style="left:80px; top:760px; width:640px; height:60px;"><div id="scene13-verpill-in">&#10003; kube-controller-manager v1.34.0 installed</div></div>
+    <div id="scene13-unit" class="clip panel" data-start="139.86" data-duration="61.52" data-track-index="2" style="left:80px; top:150px; width:1760px; height:880px;"></div>
+    <div id="scene13-unitpath" class="clip pathhead" data-start="139.86" data-duration="61.52" data-track-index="3" style="left:110px; top:172px; width:1700px; height:44px;"><div id="scene13-unitpath-in"><span style="font-size:28px">/etc/systemd/system/kube-controller-manager.service</span></div></div>
+    <div id="scene13-unit-a" class="clip" data-start="139.86" data-duration="61.52" data-track-index="3" style="left:110px; top:236.0px; width:1700px;"><div class="urow">[Unit]</div><div class="urow">Description=Kubernetes Controller Manager</div><div class="urow">Documentation=https://kubernetes.io</div><div class="urow">After=kube-apiserver.service</div><div class="urow">Wants=kube-apiserver.service</div></div>
+    <div id="scene13-unit-hl3" class="clip filerow" data-start="139.86" data-duration="61.52" data-track-index="3" style="left:110px; top:302.3px; width:1700px; height:22px;"></div>
+    <div id="scene13-unit-hl4" class="clip filerow" data-start="139.86" data-duration="61.52" data-track-index="3" style="left:110px; top:324.4px; width:1700px; height:22px;"></div>
+    <div id="scene13-unit-b" class="clip" data-start="158" data-duration="43.38" data-track-index="3" style="left:110px; top:368.6px; width:1700px;"><div class="urow">[Service]</div><div class="urow">ExecStart=/usr/local/bin/kube-controller-manager \</div></div>
+    <div id="scene13-unit-f8" class="clip filerow" data-start="159.3" data-duration="42.08" data-track-index="3" style="left:110px; top:412.8px; width:1700px;"><div id="scene13-unit-f8-in" class="urow" style="padding-left:0;">    --allocate-node-cidrs=true \</div></div>
+    <div id="scene13-unit-f10" class="clip filerow" data-start="162.62" data-duration="38.76" data-track-index="3" style="left:110px; top:457.0px; width:1700px;"><div id="scene13-unit-f10-in" class="urow" style="padding-left:0;">    --cluster-cidr=10.244.0.0/16 \</div></div>
+    <div id="scene13-unit-f12" class="clip filerow" data-start="166.86" data-duration="34.52" data-track-index="3" style="left:110px; top:501.2px; width:1700px;"><div id="scene13-unit-f12-in" class="urow" style="padding-left:0;">    --cluster-signing-cert-file=/etc/kubernetes/pki/ca.crt \</div></div>
+    <div id="scene13-unit-f13" class="clip filerow" data-start="170.18" data-duration="31.2" data-track-index="3" style="left:110px; top:523.3px; width:1700px;"><div id="scene13-unit-f13-in" class="urow" style="padding-left:0;">    --cluster-signing-key-file=/etc/kubernetes/pki/ca.key \</div></div>
+    <div id="scene13-unit-f17" class="clip filerow" data-start="172.34" data-duration="29.04" data-track-index="3" style="left:110px; top:611.7px; width:1700px;"><div id="scene13-unit-f17-in" class="urow" style="padding-left:0;">    --service-account-private-key-file=/etc/kubernetes/pki/sa.key \</div></div>
+    <div id="scene13-unit-f18" class="clip filerow" data-start="176.26" data-duration="25.12" data-track-index="3" style="left:110px; top:633.8px; width:1700px;"><div id="scene13-unit-f18-in" class="urow" style="padding-left:0;">    --service-cluster-ip-range=10.96.0.0/12 \</div></div>
+    <div id="scene13-unit-f15" class="clip filerow" data-start="183.08" data-duration="18.3" data-track-index="3" style="left:110px; top:567.5px; width:1700px;"><div id="scene13-unit-f15-in" class="urow" style="padding-left:0;">    --kubeconfig=/etc/kubernetes/controller-manager.conf \</div></div>
+    <div id="scene13-unit-f19" class="clip filerow" data-start="186.14" data-duration="15.24" data-track-index="3" style="left:110px; top:655.9px; width:1700px;"><div id="scene13-unit-f19-in" class="urow" style="padding-left:0;">    --use-service-account-credentials=true</div></div>
+    <div id="scene13-unit-r9" class="clip" data-start="190.78" data-duration="10.6" data-track-index="3" style="left:110px; top:434.9px; width:1700px;"><div class="urow">    --client-ca-file=/etc/kubernetes/pki/ca.crt \</div></div>
+    <div id="scene13-unit-r11" class="clip" data-start="190.78" data-duration="10.6" data-track-index="3" style="left:110px; top:479.1px; width:1700px;"><div class="urow">    --cluster-name=kubernetes \</div></div>
+    <div id="scene13-unit-r14" class="clip" data-start="190.78" data-duration="10.6" data-track-index="3" style="left:110px; top:545.4px; width:1700px;"><div class="urow">    --controllers=*,bootstrapsigner,tokencleaner \</div></div>
+    <div id="scene13-unit-r16" class="clip" data-start="190.78" data-duration="10.6" data-track-index="3" style="left:110px; top:589.6px; width:1700px;"><div class="urow">    --root-ca-file=/etc/kubernetes/pki/ca.crt \</div></div>
+    <div id="scene13-unit-d" class="clip" data-start="190.78" data-duration="10.6" data-track-index="3" style="left:110px; top:678.0px; width:1700px;"><div class="urow">&nbsp;</div><div class="urow">Restart=on-failure</div><div class="urow">RestartSec=3</div><div class="urow">&nbsp;</div><div class="urow">[Install]</div><div class="urow">WantedBy=multi-user.target</div></div>
+    <div id="scene13-tee-note" class="clip line" data-start="198.14" data-duration="3.24" data-track-index="3" style="left:110px; top:980px; width:1600px; height:34px;"><div id="scene13-tee-note-in">Ab sudo tee se heredoc chalate hain &mdash; <b>poori file ek saath</b> likh jati hai</div></div>
+    <div id="scene13-term4" class="clip term" data-start="201.8" data-duration="35.62" data-track-index="2" style="left:80px; top:170px; width:1760px; height:700px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/kubernetes/pki</span></div><div class="term-body"></div></div>
+    <div id="scene13-paren" class="clip tline cmd" data-start="201.9" data-duration="35.52" data-track-index="4" style="left:108px; top:243px; width:1700px;"><div id="scene13-paren-in">(</div></div>
+    <div id="scene13-cd2" class="clip tline cmd" data-start="212.08" data-duration="25.34" data-track-index="4" style="left:108px; top:276px; width:1700px;"><span id="scene13-cd2-t" class="tw" style="--nch:24">$ cd /etc/kubernetes/pki</span><span id="scene13-cd2-c" class="caret">&#9612;</span></div>
+    <div id="scene13-cnpill" class="clip pill orange" data-start="210.16" data-duration="27.26" data-track-index="3" style="left:80px; top:900px; width:560px; height:60px;"><div id="scene13-cnpill-in">CN=system:kube-controller-manager</div></div>
+    <div id="scene13-genrsa" class="clip tline cmd" data-start="216.96" data-duration="20.46" data-track-index="4" style="left:108px; top:309px; width:1700px;"><span id="scene13-genrsa-t" class="tw" style="--nch:54">$ sudo openssl genrsa -out controller-manager.key 2048</span><span id="scene13-genrsa-c" class="caret">&#9612;</span></div>
+    <div id="scene13-req1" class="clip tline cmd" data-start="220.64" data-duration="16.78" data-track-index="4" style="left:108px; top:342px; width:1700px;"><span id="scene13-req1-t" class="tw" style="--nch:79">$ sudo openssl req -new -key controller-manager.key -out controller-manager.csr</span><span id="scene13-req1-c" class="caret">&#9612;</span></div>
+    <div id="scene13-req2" class="clip tline cmd" data-start="223.28" data-duration="14.14" data-track-index="4" style="left:108px; top:375px; width:1700px;"><span id="scene13-req2-t" class="tw" style="--nch:43">&nbsp;-subj &quot;/CN=system:kube-controller-manager&quot;</span><span id="scene13-req2-c" class="caret">&#9612;</span></div>
+    <div id="scene13-x509a" class="clip tline cmd" data-start="227.32" data-duration="10.1" data-track-index="4" style="left:108px; top:408px; width:1700px;"><span id="scene13-x509a-t" class="tw" style="--nch:81">$ sudo openssl x509 -req -in controller-manager.csr -out controller-manager.crt \</span><span id="scene13-x509a-c" class="caret">&#9612;</span></div>
+    <div id="scene13-x509b" class="clip tline cmd" data-start="230.03" data-duration="7.39" data-track-index="4" style="left:108px; top:441px; width:1700px;"><span id="scene13-x509b-t" class="tw" style="--nch:28">  -CA ca.crt -CAkey ca.key \</span><span id="scene13-x509b-c" class="caret">&#9612;</span></div>
+    <div id="scene13-x509c" class="clip tline cmd" data-start="231" data-duration="6.42" data-track-index="4" style="left:108px; top:474px; width:1700px;"><span id="scene13-x509c-t" class="tw" style="--nch:11">  -days 365</span><span id="scene13-x509c-c" class="caret">&#9612;</span></div>
+    <div id="scene13-x509o1" class="clip tline out" data-start="231.5" data-duration="5.92" data-track-index="4" style="left:108px; top:507px; width:1700px;"><div id="scene13-x509o1-in">Certificate request self-signature ok</div></div>
+    <div id="scene13-x509o2" class="clip tline out" data-start="231.5" data-duration="5.92" data-track-index="4" style="left:108px; top:540px; width:1700px;"><div id="scene13-x509o2-in">subject=CN = system:kube-controller-manager</div></div>
+    <div id="scene13-rparen" class="clip tline cmd" data-start="231.8" data-duration="5.62" data-track-index="4" style="left:108px; top:573px; width:1700px;"><div id="scene13-rparen-in">)</div></div>
+    <div id="scene13-lscert" class="clip tline cmd" data-start="233.8" data-duration="3.62" data-track-index="4" style="left:108px; top:606px; width:1700px;"><span id="scene13-lscert-t" class="tw" style="--nch:50">$ ls -l /etc/kubernetes/pki/controller-manager.crt</span><span id="scene13-lscert-c" class="caret">&#9612;</span></div>
+    <div id="scene13-lscertout" class="clip tline out" data-start="235.6" data-duration="1.82" data-track-index="4" style="left:108px; top:639px; width:1700px; font-size:20px;"><div id="scene13-lscertout-in">-rw-r--r-- 1 root root 1021 Dec  6 10:34 /etc/kubernetes/pki/controller-manager.crt</div></div>
+    <div id="scene13-kc" class="clip panel" data-start="237.42" data-duration="27.3" data-track-index="2" style="left:80px; top:150px; width:1760px; height:770px;"></div>
+    <div id="scene13-kcpath" class="clip pathhead" data-start="237.42" data-duration="27.3" data-track-index="3" style="left:110px; top:172px; width:1700px; height:44px;"><div id="scene13-kcpath-in"><span style="font-size:28px">/etc/kubernetes/controller-manager.conf</span></div></div>
+    <div id="scene13-kctitle" class="clip stitle" data-start="237.42" data-duration="27.3" data-track-index="3" style="left:110px; top:232px; width:1600px; height:44px;"><div id="scene13-kctitle-in">kubeconfig banate hain &mdash; Scheduler wale pattern se</div></div>
+    <div id="scene13-kc-sc" class="clip" data-start="244.32" data-duration="20.4" data-track-index="3" style="left:110px; top:300.0px; width:1700px;"><div class="frow" style="font-size:17px;">sudo kubectl config set-cluster default \</div><div class="frow" style="font-size:17px;">    --kubeconfig=/etc/kubernetes/controller-manager.conf \</div><div class="frow" style="font-size:17px;">    --certificate-authority=/etc/kubernetes/pki/ca.crt \</div><div class="frow" style="font-size:17px;">    --embed-certs=true \</div><div class="frow" style="font-size:17px;">    --server=https://127.0.0.1:6443</div></div>
+    <div id="scene13-kc-sc-out" class="clip tline out-green" data-start="247.3" data-duration="17.42" data-track-index="4" style="left:110px; top:415.0px; width:1700px; font-size:18px;"><div id="scene13-kc-sc-out-in">Cluster &quot;default&quot; set.</div></div>
+    <div id="scene13-kc-cred" class="clip" data-start="247.22" data-duration="17.5" data-track-index="3" style="left:110px; top:438.0px; width:1700px;"><div class="frow" style="font-size:17px;">sudo kubectl config set-credentials default \</div><div class="frow" style="font-size:17px;">    --kubeconfig=/etc/kubernetes/controller-manager.conf \</div><div class="frow" style="font-size:17px;">    --client-certificate=/etc/kubernetes/pki/controller-manager.crt \</div><div class="frow" style="font-size:17px;">    --client-key=/etc/kubernetes/pki/controller-manager.key \</div><div class="frow" style="font-size:17px;">    --embed-certs=true</div></div>
+    <div id="scene13-kc-cred-out" class="clip tline out-green" data-start="248.5" data-duration="16.22" data-track-index="4" style="left:110px; top:553.0px; width:1700px; font-size:18px;"><div id="scene13-kc-cred-out-in">User &quot;default&quot; set.</div></div>
+    <div id="scene13-kc-ctx" class="clip" data-start="248.28" data-duration="16.44" data-track-index="3" style="left:110px; top:576.0px; width:1700px;"><div class="frow" style="font-size:17px;">sudo kubectl config set-context default \</div><div class="frow" style="font-size:17px;">    --kubeconfig=/etc/kubernetes/controller-manager.conf \</div><div class="frow" style="font-size:17px;">    --cluster=default \</div><div class="frow" style="font-size:17px;">    --user=default</div></div>
+    <div id="scene13-kc-ctx-out" class="clip tline out-green" data-start="249.5" data-duration="15.22" data-track-index="4" style="left:110px; top:668.0px; width:1700px; font-size:18px;"><div id="scene13-kc-ctx-out-in">Context &quot;default&quot; created.</div></div>
+    <div id="scene13-kc-use" class="clip" data-start="249.82" data-duration="14.9" data-track-index="3" style="left:110px; top:691.0px; width:1700px;"><div class="frow" style="font-size:17px;">sudo kubectl config use-context default \</div><div class="frow" style="font-size:17px;">    --kubeconfig=/etc/kubernetes/controller-manager.conf</div></div>
+    <div id="scene13-kc-use-out" class="clip tline out-green" data-start="251.4" data-duration="13.32" data-track-index="4" style="left:110px; top:737.0px; width:1700px; font-size:18px;"><div id="scene13-kc-use-out-in">Switched to context &quot;default&quot;.</div></div>
+    <div id="scene13-kc-cred-cert" class="clip filerow" data-start="247.22" data-duration="17.5" data-track-index="3" style="left:110px; top:484.0px; width:1700px; height:23px;"></div>
+    <div id="scene13-kc-cred-key" class="clip filerow" data-start="247.22" data-duration="17.5" data-track-index="3" style="left:110px; top:507.0px; width:1700px; height:23px;"></div>
+    <div id="scene13-kc-cred-embed" class="clip filerow" data-start="247.22" data-duration="17.5" data-track-index="3" style="left:110px; top:530.0px; width:1700px; height:23px;"></div>
+    <div id="scene13-kc-sc-embed" class="clip filerow" data-start="244.32" data-duration="20.4" data-track-index="3" style="left:110px; top:369.0px; width:1700px; height:23px;"></div>
+    <div id="scene13-term5" class="clip term" data-start="264.9" data-duration="16.6" data-track-index="2" style="left:80px; top:170px; width:1760px; height:560px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene13-reload" class="clip tline cmd" data-start="267.06" data-duration="14.44" data-track-index="4" style="left:108px; top:243px; width:1700px;"><span id="scene13-reload-t" class="tw" style="--nch:30">$ sudo systemctl daemon-reload</span><span id="scene13-reload-c" class="caret">&#9612;</span></div>
+    <div id="scene13-enable" class="clip tline cmd" data-start="269.9" data-duration="11.6" data-track-index="4" style="left:108px; top:276px; width:1700px;"><span id="scene13-enable-t" class="tw" style="--nch:53">$ sudo systemctl enable --now kube-controller-manager</span><span id="scene13-enable-c" class="caret">&#9612;</span></div>
+    <div id="scene13-symlink" class="clip tline out" data-start="274" data-duration="7.5" data-track-index="4" style="left:108px; top:309px; width:1700px; font-size:20px;"><div id="scene13-symlink-in">Created symlink /etc/systemd/system/multi-user.target.wants/kube-controller-manager.service → /etc/systemd/system/kube-controller-manager.service.</div></div>
+    <div id="scene13-isactive" class="clip tline cmd" data-start="274.1" data-duration="7.4" data-track-index="4" style="left:108px; top:375px; width:1700px;"><div id="scene13-isactive-in">$ sudo systemctl is-active kube-controller-manager</div></div>
+    <div id="scene13-active" class="clip tline out-green" data-start="274.4" data-duration="7.1" data-track-index="4" style="left:108px; top:408px; width:1700px;"><div id="scene13-active-in">active</div></div>
+    <div id="scene13-close" class="clip line big" data-start="276.3" data-duration="5.2" data-track-index="3" style="left:80px; top:770px; width:1760px; height:44px;"><div id="scene13-close-in">Controller-manager chal raha hai &mdash; <b>ab controllers in action dekhte hain.</b></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at, rate) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / rate, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / rate);
+    }
+    function hlRow(sel, at, color) {
+      const bg = color === "green" ? "rgba(34,197,94,0.16)" : "rgba(245,158,11,0.16)";
+      const bd = color === "green" ? "#22c55e" : "#f59e0b";
+      tl.to(sel, { backgroundColor: bg, borderLeftColor: bd, duration: 0.3, ease: "none" }, at);
+    }
+    fadeIn("#scene13-header", "#scene13-header-in", 0.75);
+    fadeIn("#scene13-lesson", "#scene13-lesson-in", 1.06);
+    fadeIn("#scene13-def", "#scene13-def-in", 6.26);
+    fadeIn("#scene13-loop", null, 15.44);
+    fadeIn("#scene13-looptitle", "#scene13-looptitle-in", 15.44);
+    fadeIn("#scene13-obs", "#scene13-obs-in", 17.98);
+    fadeIn("#scene13-cmp", "#scene13-cmp-in", 18.32);
+    fadeIn("#scene13-act", "#scene13-act-in", 19.28);
+    fadeIn("#scene13-des", "#scene13-des-in", 20.76);
+    fadeIn("#scene13-act2", "#scene13-act2-in", 23.98);
+    fadeIn("#scene13-farq", "#scene13-farq-in", 26.58);
+    fadeIn("#scene13-types", null, 28.4);
+    fadeIn("#scene13-typetitle", "#scene13-typetitle-in", 28.4);
+    fadeIn("#scene13-core", "#scene13-core-in", 30.5);
+    fadeIn("#scene13-cloud", "#scene13-cloud-in", 37.54);
+    fadeIn("#scene13-custom", "#scene13-custom-in", 39.46);
+    fadeIn("#scene13-casc", null, 43.26);
+    fadeIn("#scene13-casctitle", "#scene13-casctitle-in", 43.26);
+    fadeIn("#scene13-dep", "#scene13-dep-in", 45.4);
+    fadeIn("#scene13-rs", "#scene13-rs-in", 47.1);
+    fadeIn("#scene13-pod", "#scene13-pod-in", 48.12);
+    fadeIn("#scene13-sch", "#scene13-sch-in", 49.02);
+    fadeIn("#scene13-kube", "#scene13-kube-in", 51.4);
+    fadeIn("#scene13-apna", "#scene13-apna-in", 53.72);
+    fadeIn("#scene13-nocm", "#scene13-nocm-in", 58.82);
+    fadeIn("#scene13-term1", null, 71.88);
+    fadeIn("#scene13-yaml", null, 75.42);
+    fadeIn("#scene13-yaml-hl3", null, 75.42);
+    fadeIn("#scene13-yaml-hl5", null, 75.42);
+    fadeIn("#scene13-yaml-hl8", null, 75.42);
+    fadeIn("#scene13-yaml-hl17", null, 75.42);
+    fadeIn("#scene13-term2", null, 89.26);
+    fadeIn("#scene13-expl", null, 101.92);
+    fadeIn("#scene13-expl1", "#scene13-expl1-in", 101.92);
+    fadeIn("#scene13-expl2", "#scene13-expl2-in", 107.92);
+    fadeIn("#scene13-expl3", "#scene13-expl3-in", 111.36);
+    fadeIn("#scene13-expl4", "#scene13-expl4-in", 114.58);
+    fadeIn("#scene13-term3", null, 119);
+    fadeIn("#scene13-verpill", "#scene13-verpill-in", 136.9);
+    fadeIn("#scene13-unit", null, 139.86);
+    fadeIn("#scene13-unitpath", "#scene13-unitpath-in", 139.86);
+    fadeIn("#scene13-unit-a", null, 139.86);
+    fadeIn("#scene13-unit-hl3", null, 139.86);
+    fadeIn("#scene13-unit-hl4", null, 139.86);
+    fadeIn("#scene13-unit-b", null, 158);
+    fadeIn("#scene13-unit-f8", "#scene13-unit-f8-in", 159.3);
+    fadeIn("#scene13-unit-f10", "#scene13-unit-f10-in", 162.62);
+    fadeIn("#scene13-unit-f12", "#scene13-unit-f12-in", 166.86);
+    fadeIn("#scene13-unit-f13", "#scene13-unit-f13-in", 170.18);
+    fadeIn("#scene13-unit-f17", "#scene13-unit-f17-in", 172.34);
+    fadeIn("#scene13-unit-f18", "#scene13-unit-f18-in", 176.26);
+    fadeIn("#scene13-unit-f15", "#scene13-unit-f15-in", 183.08);
+    fadeIn("#scene13-unit-f19", "#scene13-unit-f19-in", 186.14);
+    fadeIn("#scene13-unit-r9", null, 190.78);
+    fadeIn("#scene13-unit-r11", null, 190.78);
+    fadeIn("#scene13-unit-r14", null, 190.78);
+    fadeIn("#scene13-unit-r16", null, 190.78);
+    fadeIn("#scene13-unit-d", null, 190.78);
+    fadeIn("#scene13-tee-note", "#scene13-tee-note-in", 198.14);
+    fadeIn("#scene13-term4", null, 201.8);
+    fadeIn("#scene13-cnpill", "#scene13-cnpill-in", 210.16);
+    fadeIn("#scene13-kc", null, 237.42);
+    fadeIn("#scene13-kcpath", "#scene13-kcpath-in", 237.42);
+    fadeIn("#scene13-kctitle", "#scene13-kctitle-in", 237.42);
+    fadeIn("#scene13-kc-sc", null, 244.32);
+    fadeIn("#scene13-kc-cred", null, 247.22);
+    fadeIn("#scene13-kc-ctx", null, 248.28);
+    fadeIn("#scene13-kc-use", null, 249.82);
+    fadeIn("#scene13-kc-cred-cert", null, 247.22);
+    fadeIn("#scene13-kc-cred-key", null, 247.22);
+    fadeIn("#scene13-kc-cred-embed", null, 247.22);
+    fadeIn("#scene13-kc-sc-embed", null, 244.32);
+    fadeIn("#scene13-term5", null, 264.9);
+    fadeIn("#scene13-close", "#scene13-close-in", 276.3);
+    hlRow("#scene13-yaml-hl3", 80.5, "orange");
+    hlRow("#scene13-yaml-hl5", 81.82, "orange");
+    hlRow("#scene13-yaml-hl8", 84.04, "orange");
+    hlRow("#scene13-yaml-hl17", 86.24, "orange");
+    hlRow("#scene13-unit-hl3", 154.8, "orange");
+    hlRow("#scene13-unit-hl4", 154.8, "orange");
+    hlRow("#scene13-unit-f8", 159.3, "orange");
+    hlRow("#scene13-unit-f10", 162.62, "orange");
+    hlRow("#scene13-unit-f12", 166.86, "orange");
+    hlRow("#scene13-unit-f13", 170.18, "orange");
+    hlRow("#scene13-unit-f17", 172.34, "orange");
+    hlRow("#scene13-unit-f18", 176.26, "orange");
+    hlRow("#scene13-unit-f15", 183.08, "orange");
+    hlRow("#scene13-unit-f19", 186.14, "orange");
+    hlRow("#scene13-kc-cred-cert", 252, "orange");
+    hlRow("#scene13-kc-cred-key", 256.06, "orange");
+    hlRow("#scene13-kc-cred-embed", 259.56, "orange");
+    hlRow("#scene13-kc-sc-embed", 259.56, "orange");
+    lineFade("#scene13-heredoc", 72.2);
+    lineFade("#scene13-created", 87.5);
+    lineFade("#scene13-getrs", 89.26);
+    lineFade("#scene13-rstable", 91.9);
+    lineFade("#scene13-getpods", 93.56);
+    lineFade("#scene13-nores", 98);
+    lineFade("#scene13-ver", 119.5);
+    lineFade("#scene13-cd", 127.3);
+    lineFade("#scene13-curl", 129.24);
+    lineFade("#scene13-install", 134.16);
+    lineFade("#scene13-ls", 136.3);
+    lineFade("#scene13-lsout", 136.6);
+    lineFade("#scene13-tee", 136.9);
+    lineFade("#scene13-paren", 201.9);
+    lineFade("#scene13-cd2", 212.08);
+    lineFade("#scene13-genrsa", 216.96);
+    lineFade("#scene13-req1", 220.64);
+    lineFade("#scene13-req2", 223.28);
+    lineFade("#scene13-x509a", 227.32);
+    lineFade("#scene13-x509b", 230.03);
+    lineFade("#scene13-x509c", 231);
+    lineFade("#scene13-x509o1", 231.5);
+    lineFade("#scene13-x509o2", 231.5);
+    lineFade("#scene13-rparen", 231.8);
+    lineFade("#scene13-lscert", 233.8);
+    lineFade("#scene13-lscertout", 235.6);
+    lineFade("#scene13-kc-sc-out", 247.3);
+    lineFade("#scene13-kc-cred-out", 248.5);
+    lineFade("#scene13-kc-ctx-out", 249.5);
+    lineFade("#scene13-kc-use-out", 251.4);
+    lineFade("#scene13-reload", 267.06);
+    lineFade("#scene13-enable", 269.9);
+    lineFade("#scene13-symlink", 274);
+    lineFade("#scene13-isactive", 274.1);
+    lineFade("#scene13-active", 274.4);
+    typeLine("#scene13-heredoc-t", "#scene13-heredoc-c", 26, 72.2, 15);
+    typeLine("#scene13-ver-t", "#scene13-ver-c", 20, 119.5, 15);
+    typeLine("#scene13-cd-t", "#scene13-cd-c", 6, 127.3, 15);
+    typeLine("#scene13-curl-t", "#scene13-curl-c", 88, 129.24, 30);
+    typeLine("#scene13-install-t", "#scene13-install-c", 60, 134.16, 30);
+    typeLine("#scene13-tee-t", "#scene13-tee-c", 82, 136.9, 30);
+    typeLine("#scene13-cd2-t", "#scene13-cd2-c", 24, 212.08, 15);
+    typeLine("#scene13-genrsa-t", "#scene13-genrsa-c", 54, 216.96, 15);
+    typeLine("#scene13-req1-t", "#scene13-req1-c", 79, 220.64, 30);
+    typeLine("#scene13-req2-t", "#scene13-req2-c", 43, 223.28, 30);
+    typeLine("#scene13-x509a-t", "#scene13-x509a-c", 81, 227.32, 30);
+    typeLine("#scene13-x509b-t", "#scene13-x509b-c", 28, 230.03, 30);
+    typeLine("#scene13-x509c-t", "#scene13-x509c-c", 11, 231, 30);
+    typeLine("#scene13-lscert-t", "#scene13-lscert-c", 50, 233.8, 30);
+    typeLine("#scene13-reload-t", "#scene13-reload-c", 30, 267.06, 15);
+    typeLine("#scene13-enable-t", "#scene13-enable-c", 53, 269.9, 15);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene13-v2"] = tl;
+  </script>
+</template>
