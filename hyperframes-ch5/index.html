@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Kubernetes Andar Se — Chapter 5, HyperFrames.
+         Flat palette, Rao-approved 2026-12-03: bg #0b0e13, panels #1c2530,
+         borders #33414f, orange #f59e0b, green #22c55e only for Running/ADDED.
+         Segments 01-05 built by TASK 4a (2026-12-08); 06-09 by sibling worker;
+         10-18 by later workers. Uncomment each mount as its composition lands. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b0e13; }
+      #root { width: 100%; height: 100%; font-family: Inter, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <!-- FULL root: segments 01..10, total 1429.9867s (06-10 durations planned, +0.5s tail each). -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="1429.9867"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="seg01"
+        data-composition-id="seg01"
+        data-composition-src="compositions/seg01.html"
+        data-start="0.0000"
+        data-duration="82.1000"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="seg02"
+        data-composition-id="seg02"
+        data-composition-src="compositions/seg02.html"
+        data-start="82.1000"
+        data-duration="125.1667"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="seg03"
+        data-composition-id="seg03"
+        data-composition-src="compositions/seg03.html"
+        data-start="207.2667"
+        data-duration="246.4000"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="seg04"
+        data-composition-id="seg04"
+        data-composition-src="compositions/seg04.html"
+        data-start="453.6667"
+        data-duration="163.5000"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="seg05"
+        data-composition-id="seg05"
+        data-composition-src="compositions/seg05.html"
+        data-start="617.1667"
+        data-duration="72.9000"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <!-- TODO seg06 (composition not built yet):
+      <div
+        id="seg06"
+        data-composition-id="seg06"
+        data-composition-src="compositions/seg06.html"
+        data-start="690.0667"
+        data-duration="221.6600"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      -->
+      <!-- TODO seg07 (composition not built yet):
+      <div
+        id="seg07"
+        data-composition-id="seg07"
+        data-composition-src="compositions/seg07.html"
+        data-start="911.7267"
+        data-duration="181.2200"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      -->
+      <!-- TODO seg08 (composition not built yet):
+      <div
+        id="seg08"
+        data-composition-id="seg08"
+        data-composition-src="compositions/seg08.html"
+        data-start="1092.9467"
+        data-duration="144.6900"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      -->
+      <!-- TODO seg09 (composition not built yet):
+      <div
+        id="seg09"
+        data-composition-id="seg09"
+        data-composition-src="compositions/seg09.html"
+        data-start="1237.6367"
+        data-duration="139.4600"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      -->
+      <!-- TODO seg10 (composition not built yet):
+      <div
+        id="seg10"
+        data-composition-id="seg10"
+        data-composition-src="compositions/seg10.html"
+        data-start="1377.0967"
+        data-duration="52.8900"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      -->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
