@@ -1,0 +1,14 @@
+# bash --login -c "etcdctl get --prefix /registry/namespaces --keys-only"
+/registry/namespaces/default
+
+/registry/namespaces/kube-node-lease
+
+/registry/namespaces/kube-public
+
+/registry/namespaces/kube-system
+
+/registry/namespaces/test-curl
+
+/registry/namespaces/test-kubectl
+
+# exit code: 0
