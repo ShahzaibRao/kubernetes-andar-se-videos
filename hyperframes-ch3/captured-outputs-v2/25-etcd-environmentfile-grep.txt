@@ -1,0 +1,3 @@
+# grep -i environmentfile /etc/systemd/system/etcd.service
+EnvironmentFile=-/etc/default/%p
+# exit code: 0
