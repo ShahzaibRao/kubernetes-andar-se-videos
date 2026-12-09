@@ -1,0 +1,388 @@
+<template>
+  <style>
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header { left: 0; right: 0; top: 36px; text-align: center; }
+    .header .kicker { color: #f59e0b; font-size: 26px; font-weight: 800; letter-spacing: 6px; }
+    .header .title { color: #e5e5f0; font-size: 44px; font-weight: 800; margin-top: 10px; }
+    .panel { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; }
+    .term { background: #10141b; border: 2px solid #33414f; border-radius: 20px; overflow: hidden; }
+    .term-head { display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: #141a22; border-bottom: 1px solid #33414f; }
+    .term-head .d { width: 18px; height: 18px; border-radius: 50%; }
+    .term-head .t { color: #8b98a5; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 600; margin-left: 12px; }
+    .term-body { padding: 22px 28px; }
+    .tline { font-family: "JetBrains Mono", monospace; font-size: 22px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.out { color: #e5e5f0; font-weight: 600; }
+    .tline.out-green { color: #22c55e; font-weight: 700; }
+    .tline.out-red { color: #ef4444; font-weight: 700; }
+    .tline.sm { font-size: 20px; }
+    .tw { display: inline-block; vertical-align: top; max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch); overflow: hidden; white-space: nowrap; }
+    .caret { font-family: "JetBrains Mono", monospace; color: #a5b4fc; font-weight: 700; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .card { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; padding: 20px 30px; }
+    .card .ctitle { color: #e5e5f0; font-size: 30px; font-weight: 800; }
+    .card .csub { color: #8b98a5; font-size: 24px; font-weight: 600; margin-top: 8px; }
+    .chip { background: #12161d; border: 2px solid #33414f; border-radius: 12px; color: #e5e5f0; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .chip.mono { font-size: 24px; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .pill { background: #12161d; border: 2px solid #33414f; border-radius: 999px; color: #e5e5f0; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line { color: #e5e5f0; font-size: 26px; font-weight: 600; }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.big { font-size: 34px; font-weight: 800; }
+    .line.big b { color: #f59e0b; }
+    .stitle { color: #e5e5f0; font-size: 32px; font-weight: 800; }
+    .ylabel { color: #f59e0b; font-size: 30px; font-weight: 800; letter-spacing: 4px; }
+    .pathhead { color: #f59e0b; font-family: "JetBrains Mono", monospace; font-weight: 800; white-space: nowrap; }
+    .frow { font-family: "JetBrains Mono", monospace; font-size: 18px; line-height: 1.32; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .urow { font-family: "JetBrains Mono", monospace; font-size: 17px; line-height: 1.3; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .filerow { border-left: 4px solid transparent; padding-left: 12px; background: transparent; }
+    .outtable { font-family: "JetBrains Mono", monospace; font-size: 20px; line-height: 1.4; color: #e5e5f0; white-space: pre; }
+    .chain { display: flex; align-items: center; gap: 18px; }
+    .arrow { color: #f59e0b; font-size: 40px; font-weight: 800; }
+  </style>
+  <!--
+  Scene 14 v2 — Chapter 3 Segment 14: "Khud theek hone wala system: self-healing aur cascading"
+       Built fresh (no v1) to Rao's 6 rules + PAUSE RULE (2026-12-07).
+       Audio 279.58s = original seg14.wav, NO gaps inserted; word-times
+       UNSHIFTED (word-times/seg14-v2.json = seg14-small primary 635w +
+       base fill 109.92-114.70s). Scene 280.1s = 8403
+       frames @30fps (voice + 15f tail).
+       Typing in NATURAL pauses (15c/s, 30c/s where short); get commands with
+       no pause are fade-in rows (seg09 precedent).
+       Rule 1/6: no file edits in this segment — nginx Deployment is a
+       heredoc YAML (FULL 18-line content, capture 113), highlights as
+       dictated. Rule 2: every command FULL input + FULL captured output
+       (111-118). Rule 4: outputs verbatim from captured-outputs-v2.
+       Deviations: opening 4 lines + "Ab controllers in action dekhte hain"
+       skipped (audio starts @1.06s); "15 second ruk kar dobara chalate
+       hain" spoken as "15 second wait kar ke dobara command execute karo";
+       "Ab poora chapter ek baar check kar lete hain" skipped (gap
+       222.32-224.66); "Sab theek ho to Chapter 4 mile ga" spoken as
+       "Chapter 4 mein milte hain"; scripted "Milte hain agle video mein.
+       Allah Hafiz." NOT spoken — video ends on "Thank you" @277.90.
+       NO BUZZ: the delete timeout (exit 1, Terminating hang) is EXPECTED
+       behavior per narration — error lines show in red, no buzz.
+       Dings = one per distinct reveal time (99 total).
+       Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (success only), muted #8b98a5,
+       red #ef4444 (FAIL only).
+  -->
+  <div id="root" data-composition-id="scene14-v2" data-width="1920" data-height="1080">
+    <div id="scene14-header" class="clip header" data-start="0.75" data-duration="279.35" data-track-index="1" style="left:0px; top:36px; width:1920px; height:120px;"><div id="scene14-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">Khud theek hone wala system: self-healing aur cascading</div></div></div>
+    <div id="scene14-title" class="clip stitle" data-start="1.06" data-duration="36.92" data-track-index="3" style="left:80px; top:170px; width:1760px; height:44px;"><div id="scene14-title-in">Ab wahi ReplicaSet ke Pods dikhen ge</div></div>
+    <div id="scene14-term1" class="clip term" data-start="3.6" data-duration="34.38" data-track-index="2" style="left:80px; top:230px; width:1760px; height:420px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene14-getpods1" class="clip tline cmd" data-start="3.6" data-duration="34.38" data-track-index="4" style="left:108px; top:303px; width:1700px;"><span id="scene14-getpods1-t" class="tw" style="--nch:33">$ kubectl get pods -l app=podinfo</span><span id="scene14-getpods1-c" class="caret">&#9612;</span></div>
+    <div id="scene14-pods1a" class="clip outtable" data-start="7.6" data-duration="30.38" data-track-index="4" style="left:108px; top:336px; width:1700px;">NAME            READY   STATUS    RESTARTS   AGE
+podinfo-47pc8   0/1     Pending   0          23s</div>
+    <div id="scene14-pods1b" class="clip outtable" data-start="7.9" data-duration="30.08" data-track-index="4" style="left:108px; top:392px; width:1700px;">podinfo-4drkn   0/1     Pending   0          23s</div>
+    <div id="scene14-pods1c" class="clip outtable" data-start="8.2" data-duration="29.78" data-track-index="4" style="left:108px; top:420px; width:1700px;">podinfo-x8xhq   0/1     Pending   0          23s</div>
+    <div id="scene14-getrs1" class="clip tline cmd" data-start="8.44" data-duration="29.54" data-track-index="4" style="left:108px; top:462px; width:1700px;"><div id="scene14-getrs1-in">$ kubectl get replicaset podinfo</div></div>
+    <div id="scene14-rs1" class="clip outtable" data-start="8.44" data-duration="29.54" data-track-index="4" style="left:108px; top:495px; width:1700px;">NAME      DESIRED   CURRENT   READY   AGE
+podinfo   3         3         0       73s</div>
+    <div id="scene14-note1" class="clip panel" data-start="11.86" data-duration="26.12" data-track-index="2" style="left:80px; top:680px; width:1760px; height:320px;"></div>
+    <div id="scene14-note1a" class="clip line big" data-start="11.86" data-duration="26.12" data-track-index="3" style="left:110px; top:710px; width:1600px; height:44px;"><div id="scene14-note1a-in">Pods aane mein <b>10 se 20 second</b> lag sakte hain.</div></div>
+    <div id="scene14-note1b" class="clip line" data-start="18.24" data-duration="19.74" data-track-index="3" style="left:110px; top:780px; width:1600px; height:34px;"><div id="scene14-note1b-in">Controller-manager start hote hi Pods foran nahi bante &mdash;</div></div>
+    <div id="scene14-note1c" class="clip line" data-start="22.58" data-duration="15.4" data-track-index="3" style="left:110px; top:830px; width:1700px; height:34px;"><div id="scene14-note1c-in">us ko pehle apiserver se ReplicaSet parhna, phir Pods banana, phir scheduler ko assign karna hota hai.</div></div>
+    <div id="scene14-note1d" class="clip line" data-start="34.04" data-duration="3.94" data-track-index="3" style="left:110px; top:890px; width:1700px; height:34px;"><div id="scene14-note1d-in">Agar start ke foran baad <b>No resources found</b> aaye to ghabrate nahi hain &mdash; <b>15 second wait kar ke dobara command execute karo.</b></div></div>
+    <div id="scene14-btitle1" class="clip stitle" data-start="40.88" data-duration="3.72" data-track-index="3" style="left:80px; top:170px; width:1760px; height:44px;"><div id="scene14-btitle1-in">Ab ek Pod delete karte hain, replacement aata hai.</div></div>
+    <div id="scene14-btitle2" class="clip line" data-start="44.6" data-duration="7.38" data-track-index="3" style="left:80px; top:170px; width:1760px; height:34px;"><div id="scene14-btitle2-in">Variable ka matlab hai &mdash; pehle Pod ka naam ek naam mein save kar lete hain, taake delete karte waqt dobara na likhna pare.</div></div>
+    <div id="scene14-btitle3" class="clip line" data-start="51.98" data-duration="3.04" data-track-index="3" style="left:80px; top:170px; width:1760px; height:34px;"><div id="scene14-btitle3-in">POD_NAME variable mein pehle Pod ka naam lete hain.</div></div>
+    <div id="scene14-term2" class="clip term" data-start="38" data-duration="30.38" data-track-index="2" style="left:80px; top:230px; width:1760px; height:640px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene14-podname" class="clip tline cmd" data-start="38" data-duration="30.38" data-track-index="4" style="left:108px; top:303px; width:1700px;"><span id="scene14-podname-t" class="tw" style="--nch:85">$ POD_NAME=$(kubectl get pods -l app=podinfo -o jsonpath=&#x27;{.items[0].metadata.name}&#x27;)</span><span id="scene14-podname-c" class="caret">&#9612;</span></div>
+    <div id="scene14-deleting" class="clip tline out" data-start="40.9" data-duration="27.48" data-track-index="4" style="left:108px; top:336px; width:1700px;"><div id="scene14-deleting-in">deleting: podinfo-47pc8</div></div>
+    <div id="scene14-del" class="clip tline cmd" data-start="54.12" data-duration="14.26" data-track-index="4" style="left:108px; top:369px; width:1700px;"><span id="scene14-del-t" class="tw" style="--nch:30">$ kubectl delete pod $POD_NAME</span><span id="scene14-del-c" class="caret">&#9612;</span></div>
+    <div id="scene14-delout1" class="clip tline out" data-start="57.5" data-duration="10.88" data-track-index="4" style="left:108px; top:402px; width:1700px;"><div id="scene14-delout1-in">pod &quot;podinfo-47pc8&quot; deleted from default namespace</div></div>
+    <div id="scene14-delout2" class="clip tline out-red" data-start="57.8" data-duration="10.58" data-track-index="4" style="left:108px; top:435px; width:1700px; font-size:20px;"><div id="scene14-delout2-in">error: timed out waiting for the condition on pods/podinfo-47pc8</div></div>
+    <div id="scene14-delout3" class="clip tline out-red" data-start="57.8" data-duration="10.58" data-track-index="4" style="left:108px; top:468px; width:1700px; font-size:20px;"><div id="scene14-delout3-in">delete exit: 1</div></div>
+    <div id="scene14-getpods2" class="clip tline cmd" data-start="58.06" data-duration="10.32" data-track-index="4" style="left:108px; top:501px; width:1700px;"><div id="scene14-getpods2-in">$ kubectl get pods -l app=podinfo</div></div>
+    <div id="scene14-pods2" class="clip outtable" data-start="62.8" data-duration="5.58" data-track-index="4" style="left:108px; top:534px; width:1700px;">NAME            READY   STATUS        RESTARTS   AGE
+podinfo-47pc8   0/1     Terminating   0          5m26s
+podinfo-4drkn   0/1     Pending       0          5m26s
+podinfo-x49cg   0/1     Pending       0          5m1s
+podinfo-x8xhq   0/1     Pending       0          5m26s</div>
+    <div id="scene14-repl" class="clip filerow" data-start="62.8" data-duration="5.58" data-track-index="3" style="left:108px; top:618px; width:1700px; height:28px;"></div>
+    <div id="scene14-getrs2" class="clip tline cmd" data-start="65" data-duration="3.38" data-track-index="4" style="left:108px; top:690px; width:1700px;"><div id="scene14-getrs2-in">$ kubectl get replicaset podinfo</div></div>
+    <div id="scene14-rs2" class="clip outtable" data-start="65" data-duration="3.38" data-track-index="4" style="left:108px; top:723px; width:1700px;">NAME      DESIRED   CURRENT   READY   AGE
+podinfo   3         3         0       6m16s</div>
+    <div id="scene14-rs2hl" class="clip filerow" data-start="65" data-duration="3.38" data-track-index="3" style="left:108px; top:751px; width:1700px; height:28px;"></div>
+    <div id="scene14-note2" class="clip panel" data-start="68.38" data-duration="23.3" data-track-index="2" style="left:80px; top:170px; width:1760px; height:500px;"></div>
+    <div id="scene14-note2a" class="clip line big" data-start="68.38" data-duration="23.3" data-track-index="3" style="left:110px; top:200px; width:1600px; height:90px;"><div id="scene14-note2a-in">Note karte hain &mdash; delete kiya hua Pod <b>Terminating</b> mein atak sakta hai.<br/>Ye is setup mein normal hai.</div></div>
+    <div id="scene14-note2b" class="clip line" data-start="77.56" data-duration="14.12" data-track-index="3" style="left:110px; top:320px; width:1600px; height:34px;"><div id="scene14-note2b-in">Pod ko asal mein maar kar confirm karna <b>kubelet</b> ka kaam hai, aur is VM par kubelet nahi hai.</div></div>
+    <div id="scene14-note2c" class="clip line" data-start="85.1" data-duration="6.58" data-track-index="3" style="left:110px; top:380px; width:1600px; height:34px;"><div id="scene14-note2c-in">Self-healing ka proof <b>replacement Pod</b> hai &mdash; purana Terminating us ka rasta nahi rokta.</div></div>
+    <div id="scene14-diag" class="clip panel" data-start="91.68" data-duration="13.54" data-track-index="2" style="left:80px; top:170px; width:1760px; height:500px;"></div>
+    <div id="scene14-diagtitle" class="clip stitle" data-start="91.68" data-duration="13.54" data-track-index="3" style="left:110px; top:200px; width:1600px; height:44px;"><div id="scene14-diagtitle-in">Main Pod delete karta hoon, controller wapas bana raha hai.</div></div>
+    <div id="scene14-diagline" class="clip line" data-start="95.48" data-duration="9.74" data-track-index="3" style="left:110px; top:260px; width:1600px; height:34px;"><div id="scene14-diagline-in">Main kuch nahi kehta &mdash; controller desired state dekhta hai.</div></div>
+    <div id="scene14-des" class="clip chip" data-start="98.24" data-duration="6.98" data-track-index="3" style="left:110px; top:330px; width:380px; height:64px;"><div id="scene14-des-in">DESIRED &mdash; 3 chahiye</div></div>
+    <div id="scene14-act" class="clip chip" data-start="100.68" data-duration="4.54" data-track-index="3" style="left:540px; top:330px; width:380px; height:64px;"><div id="scene14-act-in">ACTUAL &mdash; 2 hain</div></div>
+    <div id="scene14-replchip" class="clip chip green" data-start="103.12" data-duration="2.1" data-track-index="3" style="left:970px; top:330px; width:420px; height:64px;"><div id="scene14-replchip-in">&rarr; replacement Pod</div></div>
+    <div id="scene14-yehi" class="clip line big" data-start="103.92" data-duration="1.3" data-track-index="3" style="left:110px; top:440px; width:1600px; height:44px;"><div id="scene14-yehi-in">Farq khatam kar deta hai. <b>Yehi self-healing hai.</b></div></div>
+    <div id="scene14-chain" class="clip panel" data-start="105.22" data-duration="15.6" data-track-index="2" style="left:80px; top:170px; width:1760px; height:400px;"></div>
+    <div id="scene14-chaintitle" class="clip stitle" data-start="107.66" data-duration="13.16" data-track-index="3" style="left:110px; top:200px; width:1600px; height:44px;"><div id="scene14-chaintitle-in">Ab Deployment se cascading dekhte hain.</div></div>
+    <div id="scene14-cdep" class="clip chip mono orange" data-start="109.92" data-duration="10.9" data-track-index="3" style="left:110px; top:300px; width:320px; height:64px;"><div id="scene14-cdep-in">Deployment</div></div>
+    <div id="scene14-crs" class="clip chip mono" data-start="111.68" data-duration="9.14" data-track-index="3" style="left:480px; top:300px; width:320px; height:64px;"><div id="scene14-crs-in">ReplicaSet</div></div>
+    <div id="scene14-level" class="clip pill orange" data-start="113.56" data-duration="7.26" data-track-index="3" style="left:850px; top:300px; width:260px; height:56px;"><div id="scene14-level-in">ek level upar</div></div>
+    <div id="scene14-chainline" class="clip line" data-start="114.7" data-duration="6.12" data-track-index="3" style="left:110px; top:400px; width:1600px; height:34px;"><div id="scene14-chainline-in">Ab dekhte hain ke ek Deployment <b>kitne controllers</b> ko harkat mein lata hai.</div></div>
+    <div id="scene14-term3" class="clip term" data-start="120.82" data-duration="41.82" data-track-index="2" style="left:80px; top:145px; width:1760px; height:830px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene14-heredoc" class="clip tline cmd" data-start="120.9" data-duration="41.74" data-track-index="4" style="left:108px; top:218px; width:1700px;"><span id="scene14-heredoc-t" class="tw" style="--nch:26">$ kubectl apply -f - &lt;&lt;EOF</span><span id="scene14-heredoc-c" class="caret">&#9612;</span></div>
+    <div id="scene14-yaml" class="clip" data-start="122.84" data-duration="39.8" data-track-index="4" style="left:108px; top:244px; width:1700px;"><div class="frow" style="font-size:18px; line-height:1.25;">apiVersion: apps/v1</div><div class="frow" style="font-size:18px; line-height:1.25;">kind: Deployment</div><div class="frow" style="font-size:18px; line-height:1.25;">metadata:</div><div class="frow" style="font-size:18px; line-height:1.25;">  name: nginx</div><div class="frow" style="font-size:18px; line-height:1.25;">spec:</div><div class="frow" style="font-size:18px; line-height:1.25;">  replicas: 2</div><div class="frow" style="font-size:18px; line-height:1.25;">  selector:</div><div class="frow" style="font-size:18px; line-height:1.25;">    matchLabels:</div><div class="frow" style="font-size:18px; line-height:1.25;">      app: nginx</div><div class="frow" style="font-size:18px; line-height:1.25;">  template:</div><div class="frow" style="font-size:18px; line-height:1.25;">    metadata:</div><div class="frow" style="font-size:18px; line-height:1.25;">      labels:</div><div class="frow" style="font-size:18px; line-height:1.25;">        app: nginx</div><div class="frow" style="font-size:18px; line-height:1.25;">    spec:</div><div class="frow" style="font-size:18px; line-height:1.25;">      automountServiceAccountToken: false</div><div class="frow" style="font-size:18px; line-height:1.25;">      containers:</div><div class="frow" style="font-size:18px; line-height:1.25;">        - name: nginx</div><div class="frow" style="font-size:18px; line-height:1.25;">          image: nginx:latest</div></div>
+    <div id="scene14-yaml-hl3" class="clip filerow" data-start="122.84" data-duration="39.8" data-track-index="4" style="left:108px; top:311.5px; width:1700px; height:23px;"></div>
+    <div id="scene14-yaml-hl5" class="clip filerow" data-start="122.84" data-duration="39.8" data-track-index="4" style="left:108px; top:356.5px; width:1700px; height:23px;"></div>
+    <div id="scene14-yaml-hl8" class="clip filerow" data-start="122.84" data-duration="39.8" data-track-index="4" style="left:108px; top:424.0px; width:1700px; height:23px;"></div>
+    <div id="scene14-yaml-hl17" class="clip filerow" data-start="122.84" data-duration="39.8" data-track-index="4" style="left:108px; top:626.5px; width:1700px; height:23px;"></div>
+    <div id="scene14-created" class="clip tline out-green" data-start="137.4" data-duration="25.24" data-track-index="4" style="left:108px; top:657px; width:1700px; font-size:18px;"><div id="scene14-created-in">deployment.apps/nginx created</div></div>
+    <div id="scene14-getdep" class="clip tline cmd" data-start="138" data-duration="24.64" data-track-index="4" style="left:108px; top:690px; width:1700px; font-size:18px;"><span id="scene14-getdep-t" class="tw" style="--nch:30">$ kubectl get deployment nginx</span><span id="scene14-getdep-c" class="caret">&#9612;</span></div>
+    <div id="scene14-deptab" class="clip outtable" data-start="142.5" data-duration="20.14" data-track-index="4" style="left:108px; top:723px; width:1700px; font-size:18px;">NAME    READY   UP-TO-DATE   AVAILABLE   AGE
+nginx   0/2     2            0           12s</div>
+    <div id="scene14-getrs3" class="clip tline cmd" data-start="143.22" data-duration="19.42" data-track-index="4" style="left:108px; top:775px; width:1700px; font-size:18px;"><div id="scene14-getrs3-in">$ kubectl get replicasets -l app=nginx</div></div>
+    <div id="scene14-rstab" class="clip outtable" data-start="147.8" data-duration="14.84" data-track-index="4" style="left:108px; top:808px; width:1700px; font-size:18px;">NAME               DESIRED   CURRENT   READY   AGE
+nginx-86b74b6649   2         2         0       15s</div>
+    <div id="scene14-getpods3" class="clip tline cmd" data-start="148.29" data-duration="14.35" data-track-index="4" style="left:108px; top:860px; width:1700px; font-size:18px;"><div id="scene14-getpods3-in">$ kubectl get pods -l app=nginx</div></div>
+    <div id="scene14-podstab" class="clip outtable" data-start="151.3" data-duration="11.34" data-track-index="4" style="left:108px; top:893px; width:1700px; font-size:18px;">NAME                     READY   STATUS    RESTARTS   AGE
+nginx-86b74b6649-lmd9n   0/1     Pending   0          17s
+nginx-86b74b6649-pjpqt   0/1     Pending   0          17s</div>
+    <div id="scene14-dekho" class="clip line big" data-start="151.38" data-duration="11.26" data-track-index="3" style="left:80px; top:990px; width:1760px; height:44px;"><div id="scene14-dekho-in">Dekho, Deployment ReplicaSet bana raha hai, ReplicaSet Pods bana raha hai.</div></div>
+    <div id="scene14-sirf" class="clip line" data-start="157.04" data-duration="5.6" data-track-index="3" style="left:80px; top:1030px; width:1760px; height:34px;"><div id="scene14-sirf-in">Main sirf Deployment kehta hoon, baaki controllers apna apna kaam kar rahe hain.</div></div>
+    <div id="scene14-traptitle" class="clip stitle" data-start="162.64" data-duration="19.22" data-track-index="3" style="left:80px; top:170px; width:1760px; height:44px;"><div id="scene14-traptitle-in">Trap yaad rakhte hain.</div></div>
+    <div id="scene14-term4" class="clip term" data-start="162.64" data-duration="19.22" data-track-index="2" style="left:80px; top:230px; width:1760px; height:620px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene14-widecmd" class="clip tline cmd" data-start="164.64" data-duration="17.22" data-track-index="4" style="left:108px; top:303px; width:1700px; font-size:18px;"><div id="scene14-widecmd-in">$ kubectl get pods -l app=nginx -o wide</div></div>
+    <div id="scene14-widetab" class="clip outtable" data-start="165" data-duration="16.86" data-track-index="4" style="left:108px; top:336px; width:1700px; font-size:16px;">NAME                     READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+nginx-86b74b6649-lmd9n   0/1     Pending   0          17s   &lt;none&gt;   &lt;none&gt;   &lt;none&gt;           &lt;none&gt;
+nginx-86b74b6649-pjpqt   0/1     Pending   0          17s   &lt;none&gt;   &lt;none&gt;   &lt;none&gt;           &lt;none&gt;</div>
+    <div id="scene14-nonenone" class="clip chip orange" data-start="166.42" data-duration="15.44" data-track-index="3" style="left:108px; top:420px; width:280px; height:56px;"><div id="scene14-nonenone-in">NODE = &lt;none&gt;</div></div>
+    <div id="scene14-desccmd" class="clip tline cmd" data-start="167.9" data-duration="13.96" data-track-index="4" style="left:108px; top:490px; width:1700px; font-size:17px;"><div id="scene14-desccmd-in">$ kubectl describe pod -l app=nginx 2&gt;&amp;1 | grep -A3 -i "events:" | head -20</div></div>
+    <div id="scene14-ev1" class="clip outtable" data-start="168.48" data-duration="13.38" data-track-index="4" style="left:108px; top:535px; width:1700px; font-size:16px;">Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  17s   default-scheduler  0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/unreachable: }. no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+--</div>
+    <div id="scene14-ev2" class="clip outtable" data-start="168.6" data-duration="13.26" data-track-index="4" style="left:108px; top:690px; width:1700px; font-size:16px;">Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  17s   default-scheduler  0/1 nodes are available: 1 node(s) had untolerated taint {node.kubernetes.io/unreachable: }. no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+--</div>
+    <div id="scene14-node" class="clip panel" data-start="181.86" data-duration="12.2" data-track-index="2" style="left:80px; top:150px; width:1760px; height:700px;"></div>
+    <div id="scene14-nodeline" class="clip line" data-start="181.86" data-duration="12.2" data-track-index="3" style="left:110px; top:180px; width:1700px; height:34px;"><div id="scene14-nodeline-in">Node banne ke do minute baad <b>Node Lifecycle Controller</b> us ko NotReady mark kar deta hai,</div></div>
+    <div id="scene14-nodetab" class="clip outtable" data-start="182.5" data-duration="11.56" data-track-index="4" style="left:110px; top:240px; width:1700px;">NAME        STATUS     ROLES    AGE     VERSION
+worker-01   NotReady   &lt;none&gt;   8m17s</div>
+    <div id="scene14-nodetab-hl" class="clip filerow" data-start="182.5" data-duration="11.56" data-track-index="4" style="left:110px; top:268px; width:1700px; height:28px;"></div>
+    <div id="scene14-taint" class="clip outtable" data-start="188.08" data-duration="5.98" data-track-index="4" style="left:110px; top:320px; width:1700px;">Taints:             node.kubernetes.io/unreachable:NoSchedule</div>
+    <div id="scene14-taintnote" class="clip line" data-start="188.48" data-duration="5.58" data-track-index="3" style="left:110px; top:380px; width:1600px; height:34px;"><div id="scene14-taintnote-in">aur <b>unreachable taint</b> laga deta hai.</div></div>
+    <div id="scene14-nosched" class="clip line" data-start="189.96" data-duration="4.1" data-track-index="3" style="left:110px; top:440px; width:1600px; height:34px;"><div id="scene14-nosched-in">Us ke baad banne wale naye Pods <b>schedule nahi hote</b>.</div></div>
+    <div id="scene14-proof" class="clip panel" data-start="194.06" data-duration="28.26" data-track-index="2" style="left:80px; top:150px; width:1760px; height:700px;"></div>
+    <div id="scene14-prooftitle" class="clip stitle" data-start="194.06" data-duration="28.26" data-track-index="3" style="left:110px; top:180px; width:1600px; height:44px;"><div id="scene14-prooftitle-in">Cascading ka proof phir bhi poora hai.</div></div>
+    <div id="scene14-pdep" class="clip chip mono orange" data-start="197.56" data-duration="24.76" data-track-index="3" style="left:110px; top:280px; width:320px; height:64px;"><div id="scene14-pdep-in">Deployment</div></div>
+    <div id="scene14-prs" class="clip chip mono" data-start="198.5" data-duration="23.82" data-track-index="3" style="left:480px; top:280px; width:320px; height:64px;"><div id="scene14-prs-in">ReplicaSet</div></div>
+    <div id="scene14-ppod" class="clip chip mono" data-start="199.82" data-duration="22.5" data-track-index="3" style="left:850px; top:280px; width:320px; height:64px;"><div id="scene14-ppod-in">Pods</div></div>
+    <div id="scene14-pexist" class="clip line" data-start="201.04" data-duration="21.28" data-track-index="3" style="left:110px; top:380px; width:1600px; height:34px;"><div id="scene14-pexist-in">Pods <b>exist karte hain</b>, sirf kisi node par assign nahi hue.</div></div>
+    <div id="scene14-pinfo" class="clip line" data-start="205.04" data-duration="17.28" data-track-index="3" style="left:110px; top:440px; width:1700px; height:34px;"><div id="scene14-pinfo-in">Podinfo wale Pods pehle assign ho gaye, node tab Ready tha, is liye un ka NODE worker-01 dikhta hai.</div></div>
+    <div id="scene14-pnode" class="clip chip mono orange" data-start="210.8" data-duration="11.52" data-track-index="3" style="left:110px; top:500px; width:560px; height:56px;"><div id="scene14-pnode-in">podinfo Pods &rarr; NODE worker-01</div></div>
+    <div id="scene14-preal" class="clip line" data-start="213.22" data-duration="9.1" data-track-index="3" style="left:110px; top:580px; width:1700px; height:34px;"><div id="scene14-preal-in">Asli workers Chapter 4 mein join hote hain &mdash; tab scheduler Pods ko real nodes par bhejta hai,</div></div>
+    <div id="scene14-pfake" class="clip line" data-start="219.6" data-duration="2.72" data-track-index="3" style="left:110px; top:640px; width:1600px; height:34px;"><div id="scene14-pfake-in">aur fake node worker-01 ko <b>Chapter 4 mein delete</b> karte hain.</div></div>
+    <div id="scene14-check" class="clip panel" data-start="222.7" data-duration="17.08" data-track-index="2" style="left:80px; top:150px; width:1760px; height:700px;"></div>
+    <div id="scene14-checktitle" class="clip stitle" data-start="224.66" data-duration="15.12" data-track-index="3" style="left:110px; top:180px; width:1200px; height:44px;"><div id="scene14-checktitle-in">Lesson 08 ka check</div></div>
+    <div id="scene14-c1" class="clip line" data-start="226.5" data-duration="13.28" data-track-index="3" style="left:110px; top:280px; width:1500px; height:34px;"><div id="scene14-c1-in">&#10003; kubectl get pods -l app=podinfo se teen Pod</div></div>
+    <div id="scene14-c2" class="clip line" data-start="231" data-duration="8.78" data-track-index="3" style="left:110px; top:380px; width:1500px; height:34px;"><div id="scene14-c2-in">&#10003; Ek Pod delete karte hain, replacement aa jata hai</div></div>
+    <div id="scene14-c3" class="clip line" data-start="233.5" data-duration="6.28" data-track-index="3" style="left:110px; top:480px; width:1500px; height:34px;"><div id="scene14-c3-in">&#10003; Deployment, ReplicaSet, Pod &mdash; cascading dikhta hai</div></div>
+    <div id="scene14-c4" class="clip line" data-start="238" data-duration="1.78" data-track-index="3" style="left:110px; top:580px; width:1500px; height:34px;"><div id="scene14-c4-in">&#10003; Aur chaaron services active hain</div></div>
+    <div id="scene14-isactive" class="clip tline cmd" data-start="238" data-duration="1.78" data-track-index="4" style="left:110px; top:640px; width:1700px; font-size:18px;"><div id="scene14-isactive-in">$ sudo systemctl is-active etcd kube-apiserver kube-scheduler kube-controller-manager</div></div>
+    <div id="scene14-actives" class="clip tline out-green" data-start="238.3" data-duration="1.48" data-track-index="4" style="left:110px; top:673px; width:1700px; font-size:18px;">active<br/>active<br/>active<br/>active</div>
+    <div id="scene14-dep" class="clip panel" data-start="239.78" data-duration="18.46" data-track-index="2" style="left:80px; top:150px; width:1760px; height:700px;"></div>
+    <div id="scene14-deptitle" class="clip stitle" data-start="239.78" data-duration="18.46" data-track-index="3" style="left:110px; top:180px; width:1200px; height:44px;"><div id="scene14-deptitle-in">Dependency yaad rakhte hain.</div></div>
+    <div id="scene14-dep0" class="clip line" data-start="242.22" data-duration="16.02" data-track-index="3" style="left:110px; top:280px; width:1600px; height:34px;"><div id="scene14-dep0-in">controller-manager ke baghair API <b>sirf store</b> hai, system nahi.</div></div>
+    <div id="scene14-dep1" class="clip line" data-start="245.58" data-duration="12.66" data-track-index="3" style="left:110px; top:350px; width:1600px; height:34px;"><div id="scene14-dep1-in">Scheduler ke baghair Pod <b>assign nahi hota</b>,</div></div>
+    <div id="scene14-dep2" class="clip line" data-start="248.46" data-duration="9.78" data-track-index="3" style="left:110px; top:420px; width:1600px; height:34px;"><div id="scene14-dep2-in">controller-manager ke baghair Pod <b>banta hi nahi</b>.</div></div>
+    <div id="scene14-dep3" class="clip line" data-start="251.56" data-duration="6.68" data-track-index="3" style="left:110px; top:490px; width:1600px; height:34px;"><div id="scene14-dep3-in">Dono <b>apiserver</b> par dependent hain.</div></div>
+    <div id="scene14-dep4" class="clip line" data-start="254.06" data-duration="4.18" data-track-index="3" style="left:110px; top:560px; width:1600px; height:34px;"><div id="scene14-dep4-in">Aur apiserver <b>etcd</b> par dependent hai.</div></div>
+    <div id="scene14-chain-etcd" class="clip chip mono" data-start="254.06" data-duration="4.18" data-track-index="3" style="left:110px; top:640px; width:200px; height:56px;"><div id="scene14-chain-etcd-in">etcd</div></div>
+    <div id="scene14-chain-api" class="clip chip mono" data-start="251.56" data-duration="6.68" data-track-index="3" style="left:340px; top:640px; width:240px; height:56px;"><div id="scene14-chain-api-in">apiserver</div></div>
+    <div id="scene14-chain-sch" class="clip chip mono" data-start="245.58" data-duration="12.66" data-track-index="3" style="left:610px; top:640px; width:240px; height:56px;"><div id="scene14-chain-sch-in">scheduler</div></div>
+    <div id="scene14-chain-cm" class="clip chip mono" data-start="248.46" data-duration="9.78" data-track-index="3" style="left:880px; top:640px; width:380px; height:56px;"><div id="scene14-chain-cm-in">controller-manager</div></div>
+    <div id="scene14-ch4" class="clip panel" data-start="258.24" data-duration="10.92" data-track-index="2" style="left:80px; top:150px; width:1760px; height:700px;"></div>
+    <div id="scene14-ch4title" class="clip stitle" data-start="258.24" data-duration="10.92" data-track-index="3" style="left:110px; top:180px; width:1200px; height:44px;"><div id="scene14-ch4title-in">Agla Chapter 4 hai. Module 4.</div></div>
+    <div id="scene14-ch4-0" class="clip chip mono" data-start="260.54" data-duration="8.62" data-track-index="3" style="left:110px; top:300px; width:280px; height:64px;"><div id="scene14-ch4-0-in">Worker join</div></div>
+    <div id="scene14-ch4-1" class="clip chip mono" data-start="261.24" data-duration="7.92" data-track-index="3" style="left:420px; top:300px; width:320px; height:64px;"><div id="scene14-ch4-1-in">Flannel network</div></div>
+    <div id="scene14-ch4-2" class="clip chip mono" data-start="262.68" data-duration="6.48" data-track-index="3" style="left:770px; top:300px; width:260px; height:64px;"><div id="scene14-ch4-2-in">kube-proxy</div></div>
+    <div id="scene14-ch4-3" class="clip chip mono" data-start="263.2" data-duration="5.96" data-track-index="3" style="left:1060px; top:300px; width:220px; height:64px;"><div id="scene14-ch4-3-in">CoreDNS</div></div>
+    <div id="scene14-perform" class="clip line big" data-start="264.5" data-duration="4.66" data-track-index="3" style="left:110px; top:420px; width:1600px; height:44px;"><div id="scene14-perform-in">Chapter 3 <b>perform karke</b> batao.</div></div>
+    <div id="scene14-milte" class="clip line" data-start="268.02" data-duration="1.14" data-track-index="3" style="left:110px; top:490px; width:1600px; height:34px;"><div id="scene14-milte-in">Sab theek ho to <b>Chapter 4 mein milte hain</b>.</div></div>
+    <div id="scene14-close" class="clip panel" data-start="269.16" data-duration="10.94" data-track-index="2" style="left:80px; top:150px; width:1760px; height:700px;"></div>
+    <div id="scene14-closetitle" class="clip stitle" data-start="269.16" data-duration="10.94" data-track-index="3" style="left:110px; top:180px; width:1600px; height:44px;"><div id="scene14-closetitle-in">Aaj hum ne dimagh bana liya &mdash;</div></div>
+    <div id="scene14-brain-0" class="clip chip orange" data-start="272.82" data-duration="7.28" data-track-index="3" style="left:110px; top:300px; width:300px; height:64px;"><div id="scene14-brain-0-in">yaaddasht</div></div>
+    <div id="scene14-brain-1" class="clip chip orange" data-start="273.34" data-duration="6.76" data-track-index="3" style="left:440px; top:300px; width:220px; height:64px;"><div id="scene14-brain-1-in">dil</div></div>
+    <div id="scene14-brain-2" class="clip chip orange" data-start="273.92" data-duration="6.18" data-track-index="3" style="left:690px; top:300px; width:260px; height:64px;"><div id="scene14-brain-2-in">faisla</div></div>
+    <div id="scene14-brain-3" class="clip chip orange" data-start="274.5" data-duration="5.6" data-track-index="3" style="left:980px; top:300px; width:280px; height:64px;"><div id="scene14-brain-3-in">nigraan</div></div>
+    <div id="scene14-jorte" class="clip line" data-start="274.86" data-duration="5.24" data-track-index="3" style="left:110px; top:420px; width:1600px; height:34px;"><div id="scene14-jorte-in">Agle chapter mein is dimagh ko <b>worker se jorte hain</b>.</div></div>
+    <div id="scene14-thanks" class="clip line big" data-start="277.9" data-duration="2.2" data-track-index="3" style="left:110px; top:540px; width:800px; height:80px;"><div id="scene14-thanks-in"><span style="color:#f59e0b; font-size:64px;">Thank you</span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at, rate) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / rate, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / rate);
+    }
+    function hlRow(sel, at, color) {
+      const bg = color === "green" ? "rgba(34,197,94,0.16)" : "rgba(245,158,11,0.16)";
+      const bd = color === "green" ? "#22c55e" : "#f59e0b";
+      tl.to(sel, { backgroundColor: bg, borderLeftColor: bd, duration: 0.3, ease: "none" }, at);
+    }
+    fadeIn("#scene14-header", "#scene14-header-in", 0.75);
+    fadeIn("#scene14-title", "#scene14-title-in", 1.06);
+    fadeIn("#scene14-term1", null, 3.6);
+    fadeIn("#scene14-pods1a", null, 7.6);
+    fadeIn("#scene14-pods1b", null, 7.9);
+    fadeIn("#scene14-pods1c", null, 8.2);
+    fadeIn("#scene14-rs1", null, 8.44);
+    fadeIn("#scene14-note1", null, 11.86);
+    fadeIn("#scene14-note1a", "#scene14-note1a-in", 11.86);
+    fadeIn("#scene14-note1b", "#scene14-note1b-in", 18.24);
+    fadeIn("#scene14-note1c", "#scene14-note1c-in", 22.58);
+    fadeIn("#scene14-note1d", "#scene14-note1d-in", 34.04);
+    fadeIn("#scene14-btitle1", "#scene14-btitle1-in", 40.88);
+    fadeIn("#scene14-btitle2", "#scene14-btitle2-in", 44.6);
+    fadeIn("#scene14-btitle3", "#scene14-btitle3-in", 51.98);
+    fadeIn("#scene14-term2", null, 38);
+    fadeIn("#scene14-pods2", null, 62.8);
+    fadeIn("#scene14-repl", null, 62.8);
+    fadeIn("#scene14-rs2", null, 65);
+    fadeIn("#scene14-rs2hl", null, 65);
+    fadeIn("#scene14-note2", null, 68.38);
+    fadeIn("#scene14-note2a", "#scene14-note2a-in", 68.38);
+    fadeIn("#scene14-note2b", "#scene14-note2b-in", 77.56);
+    fadeIn("#scene14-note2c", "#scene14-note2c-in", 85.1);
+    fadeIn("#scene14-diag", null, 91.68);
+    fadeIn("#scene14-diagtitle", "#scene14-diagtitle-in", 91.68);
+    fadeIn("#scene14-diagline", "#scene14-diagline-in", 95.48);
+    fadeIn("#scene14-des", "#scene14-des-in", 98.24);
+    fadeIn("#scene14-act", "#scene14-act-in", 100.68);
+    fadeIn("#scene14-replchip", "#scene14-replchip-in", 103.12);
+    fadeIn("#scene14-yehi", "#scene14-yehi-in", 103.92);
+    fadeIn("#scene14-chain", null, 105.22);
+    fadeIn("#scene14-chaintitle", "#scene14-chaintitle-in", 107.66);
+    fadeIn("#scene14-cdep", "#scene14-cdep-in", 109.92);
+    fadeIn("#scene14-crs", "#scene14-crs-in", 111.68);
+    fadeIn("#scene14-level", "#scene14-level-in", 113.56);
+    fadeIn("#scene14-chainline", "#scene14-chainline-in", 114.7);
+    fadeIn("#scene14-term3", null, 120.82);
+    fadeIn("#scene14-yaml", null, 122.84);
+    fadeIn("#scene14-yaml-hl3", null, 122.84);
+    fadeIn("#scene14-yaml-hl5", null, 122.84);
+    fadeIn("#scene14-yaml-hl8", null, 122.84);
+    fadeIn("#scene14-yaml-hl17", null, 122.84);
+    fadeIn("#scene14-deptab", null, 142.5);
+    fadeIn("#scene14-rstab", null, 147.8);
+    fadeIn("#scene14-podstab", null, 151.3);
+    fadeIn("#scene14-dekho", "#scene14-dekho-in", 151.38);
+    fadeIn("#scene14-sirf", "#scene14-sirf-in", 157.04);
+    fadeIn("#scene14-traptitle", "#scene14-traptitle-in", 162.64);
+    fadeIn("#scene14-term4", null, 162.64);
+    fadeIn("#scene14-widetab", null, 165);
+    fadeIn("#scene14-nonenone", "#scene14-nonenone-in", 166.42);
+    fadeIn("#scene14-ev1", null, 168.48);
+    fadeIn("#scene14-ev2", null, 168.6);
+    fadeIn("#scene14-node", null, 181.86);
+    fadeIn("#scene14-nodeline", "#scene14-nodeline-in", 181.86);
+    fadeIn("#scene14-nodetab", null, 182.5);
+    fadeIn("#scene14-nodetab-hl", null, 182.5);
+    fadeIn("#scene14-taint", null, 188.08);
+    fadeIn("#scene14-taintnote", "#scene14-taintnote-in", 188.48);
+    fadeIn("#scene14-nosched", "#scene14-nosched-in", 189.96);
+    fadeIn("#scene14-proof", null, 194.06);
+    fadeIn("#scene14-prooftitle", "#scene14-prooftitle-in", 194.06);
+    fadeIn("#scene14-pdep", "#scene14-pdep-in", 197.56);
+    fadeIn("#scene14-prs", "#scene14-prs-in", 198.5);
+    fadeIn("#scene14-ppod", "#scene14-ppod-in", 199.82);
+    fadeIn("#scene14-pexist", "#scene14-pexist-in", 201.04);
+    fadeIn("#scene14-pinfo", "#scene14-pinfo-in", 205.04);
+    fadeIn("#scene14-pnode", "#scene14-pnode-in", 210.8);
+    fadeIn("#scene14-preal", "#scene14-preal-in", 213.22);
+    fadeIn("#scene14-pfake", "#scene14-pfake-in", 219.6);
+    fadeIn("#scene14-check", null, 222.7);
+    fadeIn("#scene14-checktitle", "#scene14-checktitle-in", 224.66);
+    fadeIn("#scene14-c1", "#scene14-c1-in", 226.5);
+    fadeIn("#scene14-c2", "#scene14-c2-in", 231);
+    fadeIn("#scene14-c3", "#scene14-c3-in", 233.5);
+    fadeIn("#scene14-c4", "#scene14-c4-in", 238);
+    fadeIn("#scene14-actives", null, 238.3);
+    fadeIn("#scene14-dep", null, 239.78);
+    fadeIn("#scene14-deptitle", "#scene14-deptitle-in", 239.78);
+    fadeIn("#scene14-dep0", "#scene14-dep0-in", 242.22);
+    fadeIn("#scene14-dep1", "#scene14-dep1-in", 245.58);
+    fadeIn("#scene14-dep2", "#scene14-dep2-in", 248.46);
+    fadeIn("#scene14-dep3", "#scene14-dep3-in", 251.56);
+    fadeIn("#scene14-dep4", "#scene14-dep4-in", 254.06);
+    fadeIn("#scene14-chain-etcd", "#scene14-chain-etcd-in", 254.06);
+    fadeIn("#scene14-chain-api", "#scene14-chain-api-in", 251.56);
+    fadeIn("#scene14-chain-sch", "#scene14-chain-sch-in", 245.58);
+    fadeIn("#scene14-chain-cm", "#scene14-chain-cm-in", 248.46);
+    fadeIn("#scene14-ch4", null, 258.24);
+    fadeIn("#scene14-ch4title", "#scene14-ch4title-in", 258.24);
+    fadeIn("#scene14-ch4-0", "#scene14-ch4-0-in", 260.54);
+    fadeIn("#scene14-ch4-1", "#scene14-ch4-1-in", 261.24);
+    fadeIn("#scene14-ch4-2", "#scene14-ch4-2-in", 262.68);
+    fadeIn("#scene14-ch4-3", "#scene14-ch4-3-in", 263.2);
+    fadeIn("#scene14-perform", "#scene14-perform-in", 264.5);
+    fadeIn("#scene14-milte", "#scene14-milte-in", 268.02);
+    fadeIn("#scene14-close", null, 269.16);
+    fadeIn("#scene14-closetitle", "#scene14-closetitle-in", 269.16);
+    fadeIn("#scene14-brain-0", "#scene14-brain-0-in", 272.82);
+    fadeIn("#scene14-brain-1", "#scene14-brain-1-in", 273.34);
+    fadeIn("#scene14-brain-2", "#scene14-brain-2-in", 273.92);
+    fadeIn("#scene14-brain-3", "#scene14-brain-3-in", 274.5);
+    fadeIn("#scene14-jorte", "#scene14-jorte-in", 274.86);
+    fadeIn("#scene14-thanks", "#scene14-thanks-in", 277.9);
+    hlRow("#scene14-repl", 64, "green");
+    hlRow("#scene14-rs2hl", 65.66, "orange");
+    hlRow("#scene14-yaml-hl3", 127.54, "orange");
+    hlRow("#scene14-yaml-hl5", 128.3, "orange");
+    hlRow("#scene14-yaml-hl8", 129.08, "orange");
+    hlRow("#scene14-yaml-hl17", 131.5, "orange");
+    hlRow("#scene14-nodetab-hl", 186.64, "orange");
+    lineFade("#scene14-getpods1", 3.6);
+    lineFade("#scene14-getrs1", 8.44);
+    lineFade("#scene14-podname", 38);
+    lineFade("#scene14-deleting", 40.9);
+    lineFade("#scene14-del", 54.12);
+    lineFade("#scene14-delout1", 57.5);
+    lineFade("#scene14-delout2", 57.8);
+    lineFade("#scene14-delout3", 57.8);
+    lineFade("#scene14-getpods2", 58.06);
+    lineFade("#scene14-getrs2", 65);
+    lineFade("#scene14-heredoc", 120.9);
+    lineFade("#scene14-created", 137.4);
+    lineFade("#scene14-getdep", 138);
+    lineFade("#scene14-getrs3", 143.22);
+    lineFade("#scene14-getpods3", 148.29);
+    lineFade("#scene14-widecmd", 164.64);
+    lineFade("#scene14-desccmd", 167.9);
+    lineFade("#scene14-isactive", 238);
+    typeLine("#scene14-getpods1-t", "#scene14-getpods1-c", 33, 3.6, 30);
+    typeLine("#scene14-podname-t", "#scene14-podname-c", 85, 38, 30);
+    typeLine("#scene14-del-t", "#scene14-del-c", 30, 54.12, 30);
+    typeLine("#scene14-heredoc-t", "#scene14-heredoc-c", 26, 120.9, 15);
+    typeLine("#scene14-getdep-t", "#scene14-getdep-c", 30, 138, 15);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene14-v2"] = tl;
+  </script>
+</template>
