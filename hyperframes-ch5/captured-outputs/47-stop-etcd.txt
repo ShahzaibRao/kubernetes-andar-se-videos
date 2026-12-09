@@ -1,0 +1,2 @@
+# sudo systemctl stop --job-mode=ignore-dependencies etcd
+# exit code: 0
