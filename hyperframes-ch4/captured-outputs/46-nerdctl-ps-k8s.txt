@@ -1,0 +1,5 @@
+# sudo nerdctl ps --namespace k8s.io
+CONTAINER ID    IMAGE                                  COMMAND        CREATED           STATUS    PORTS    NAMES
+659dd3c45e77    ghcr.io/stefanprodan/podinfo:latest    "./podinfo"    9 seconds ago     Up                 k8s://default/podinfo-ip-172-31-34-27/podinfo
+f09838d771ea    registry.k8s.io/pause:3.10.1           "/pause"       11 seconds ago    Up                 k8s://default/podinfo-ip-172-31-34-27
+# exit code: 0
