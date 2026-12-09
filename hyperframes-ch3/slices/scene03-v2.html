@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Slice root for Ch3 scene03.
+         Mounts compositions/scene03.html + its voice/SFX only.
+         Duration 246.5667s = 7397 frames @30fps (voice 246.0427s + 15f tail).
+         86 dings, one per visual reveal (73 shifted v1 dings - 3 flag chips
+         + 13 new output/path reveals). Word-times word-times/seg03-v2.json.
+         Gaps word-times/seg03-v2-gaps.json. One whoosh at 0. */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b0e13; }
+      #root { width: 100%; height: 100%; font-family: Inter, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="slice-scene03"
+      data-start="0"
+      data-duration="246.5667"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="scene03"
+        data-composition-id="scene03"
+        data-composition-src="compositions/scene03-v2.html"
+        data-start="0"
+        data-duration="246.5667"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <audio
+        id="voice-scene03"
+        class="clip"
+        data-start="0"
+        data-duration="246.0427"
+        data-track-index="10"
+        src="assets/seg03-v2.mp3"
+      ></audio>
+      <audio id="whoosh-1" class="clip" data-start="0.0000" data-duration="0.5000" data-track-index="12" src="assets/sfx/whoosh.mp3"></audio>
+      <audio id="ding-1" class="clip" data-start="0.98" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-2" class="clip" data-start="2.18" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-3" class="clip" data-start="3.90" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-4" class="clip" data-start="7.34" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-5" class="clip" data-start="8.68" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-6" class="clip" data-start="11.00" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-7" class="clip" data-start="14.76" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-8" class="clip" data-start="17.24" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-9" class="clip" data-start="20.86" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-10" class="clip" data-start="23.68" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-11" class="clip" data-start="33.87" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-12" class="clip" data-start="37.27" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-13" class="clip" data-start="40.03" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-14" class="clip" data-start="49.40" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-15" class="clip" data-start="51.66" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-16" class="clip" data-start="54.06" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-17" class="clip" data-start="57.26" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-18" class="clip" data-start="64.09" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-19" class="clip" data-start="66.99" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-20" class="clip" data-start="68.63" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-21" class="clip" data-start="71.29" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-22" class="clip" data-start="77.55" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-23" class="clip" data-start="84.29" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-24" class="clip" data-start="86.69" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-25" class="clip" data-start="90.41" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-26" class="clip" data-start="92.59" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-27" class="clip" data-start="94.71" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-28" class="clip" data-start="95.47" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-29" class="clip" data-start="96.50" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-30" class="clip" data-start="97.83" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-31" class="clip" data-start="98.95" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-32" class="clip" data-start="100.25" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-33" class="clip" data-start="100.97" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-34" class="clip" data-start="102.99" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-35" class="clip" data-start="105.75" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-36" class="clip" data-start="108.49" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-37" class="clip" data-start="111.43" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-38" class="clip" data-start="114.07" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-39" class="clip" data-start="117.49" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-40" class="clip" data-start="120.65" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-41" class="clip" data-start="122.55" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-42" class="clip" data-start="125.07" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-43" class="clip" data-start="128.01" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-44" class="clip" data-start="130.95" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-45" class="clip" data-start="132.93" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-46" class="clip" data-start="136.07" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-47" class="clip" data-start="138.21" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-48" class="clip" data-start="145.17" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-49" class="clip" data-start="148.99" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-50" class="clip" data-start="150.19" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-51" class="clip" data-start="155.41" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-52" class="clip" data-start="157.68" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-53" class="clip" data-start="160.86" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-54" class="clip" data-start="163.16" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-55" class="clip" data-start="166.62" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-56" class="clip" data-start="168.34" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-57" class="clip" data-start="171.82" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-58" class="clip" data-start="173.36" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-59" class="clip" data-start="174.30" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-60" class="clip" data-start="176.63" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-61" class="clip" data-start="179.93" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-62" class="clip" data-start="181.60" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-63" class="clip" data-start="185.60" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-64" class="clip" data-start="189.60" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-65" class="clip" data-start="191.10" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-66" class="clip" data-start="192.50" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-67" class="clip" data-start="196.32" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-68" class="clip" data-start="197.45" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-69" class="clip" data-start="198.60" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-70" class="clip" data-start="201.13" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-71" class="clip" data-start="205.13" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-72" class="clip" data-start="207.63" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-73" class="clip" data-start="209.10" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-74" class="clip" data-start="211.60" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-75" class="clip" data-start="213.33" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-76" class="clip" data-start="215.93" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-77" class="clip" data-start="217.93" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-78" class="clip" data-start="220.67" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-79" class="clip" data-start="225.43" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-80" class="clip" data-start="228.31" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-81" class="clip" data-start="230.45" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-82" class="clip" data-start="233.09" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-83" class="clip" data-start="236.27" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-84" class="clip" data-start="238.77" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+      <audio id="ding-85" class="clip" data-start="240.91" data-duration="0.18" data-track-index="11" src="assets/sfx/ding.mp3"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["slice-scene03"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
