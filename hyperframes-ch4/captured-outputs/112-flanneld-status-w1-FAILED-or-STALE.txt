@@ -1,0 +1,11 @@
+# sudo systemctl status flanneld --no-pager
+# cat /run/flannel/subnet.env
+● flanneld.service - Flannel Network Fabric
+     Loaded: loaded (/etc/systemd/system/flanneld.service; enabled; vendor preset: enabled)
+     Active: activating (auto-restart) (Result: exit-code) since Mon 2026-12-07 16:38:15 UTC; 2s ago
+       Docs: https://github.com/flannel-io/flannel
+    Process: 20490 ExecStart=/usr/local/bin/flanneld --ip-masq --kube-subnet-mgr --kube-api-url=https://control-plane:6443 --kubeconfig-file=/etc/kubernetes/flannel.conf --net-config-path=/etc/flannel/net-conf.json (code=exited, status=1/FAILURE)
+   Main PID: 20490 (code=exited, status=1/FAILURE)
+        CPU: 25ms
+cat: /run/flannel/subnet.env: No such file or directory
+# exit code: 1
