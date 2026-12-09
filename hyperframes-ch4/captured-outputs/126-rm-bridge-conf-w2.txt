@@ -1,0 +1,11 @@
+# sudo rm /etc/cni/net.d/10-bridge.conf
+# sudo ls -la /etc/cni/net.d/
+total 20
+drwx------ 3 root root 4096 Dec  7 16:39 .
+drwxr-xr-x 3 root root 4096 Dec  7 16:28 ..
+-rw------- 1 root root    0 Dec  7 16:28 .cni-concurrency.lock
+-rw------- 1 root root    0 Dec  7 16:28 .nerdctl.lock
+-rw-r--r-- 1 root root  292 Dec  7 16:38 10-flannel.conflist
+drwxr-xr-x 2 root root 4096 Dec  7 16:28 default
+-rw-r--r-- 1 root root  860 Dec  7 16:29 nerdctl-bridge.conflist
+# exit code: 0
