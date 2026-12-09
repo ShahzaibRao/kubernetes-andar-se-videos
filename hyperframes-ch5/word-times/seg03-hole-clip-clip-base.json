@@ -1,0 +1,99 @@
+{
+ "file": "seg03-hole-clip.wav",
+ "duration": 15.0,
+ "language": "ur",
+ "model": "base",
+ "text": "پھر HDTV Board Involve.Default.SVC Cluster.Local.Dirty  چاروں نے AKEK Cluster IPPR Resolver  and this looks",
+ "words": [
+  {
+   "w": "پھر",
+   "start": 3.28,
+   "end": 3.88
+  },
+  {
+   "w": "HDTV",
+   "start": 3.88,
+   "end": 4.3
+  },
+  {
+   "w": "Board",
+   "start": 4.3,
+   "end": 4.6
+  },
+  {
+   "w": "Involve",
+   "start": 4.6,
+   "end": 5.04
+  },
+  {
+   "w": ".Default",
+   "start": 5.04,
+   "end": 5.58
+  },
+  {
+   "w": ".SVC",
+   "start": 5.58,
+   "end": 6.34
+  },
+  {
+   "w": "Cluster",
+   "start": 6.34,
+   "end": 6.64
+  },
+  {
+   "w": ".Local",
+   "start": 6.64,
+   "end": 7.1
+  },
+  {
+   "w": ".Dirty",
+   "start": 7.1,
+   "end": 7.58
+  },
+  {
+   "w": "چاروں",
+   "start": 9.76,
+   "end": 10.9
+  },
+  {
+   "w": "نے",
+   "start": 10.9,
+   "end": 10.98
+  },
+  {
+   "w": "AKEK",
+   "start": 10.98,
+   "end": 11.54
+  },
+  {
+   "w": "Cluster",
+   "start": 11.54,
+   "end": 11.88
+  },
+  {
+   "w": "IPPR",
+   "start": 11.88,
+   "end": 12.58
+  },
+  {
+   "w": "Resolver",
+   "start": 12.58,
+   "end": 13.3
+  },
+  {
+   "w": "and",
+   "start": 13.3,
+   "end": 14.66
+  },
+  {
+   "w": "this",
+   "start": 14.66,
+   "end": 14.78
+  },
+  {
+   "w": "looks",
+   "start": 14.78,
+   "end": 14.98
+  }
+ ]
+}
