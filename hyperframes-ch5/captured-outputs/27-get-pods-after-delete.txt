@@ -1,0 +1,6 @@
+# kubectl get pods -l app=podinfo
+NAME                      READY   STATUS    RESTARTS   AGE
+podinfo-6b7f4657d-khkwb   1/1     Running   0          55s
+podinfo-6b7f4657d-s72j2   1/1     Running   0          51s
+podinfo-6b7f4657d-srpxp   1/1     Running   0          6s
+# exit code: 0
