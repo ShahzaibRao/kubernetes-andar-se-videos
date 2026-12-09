@@ -1,0 +1,14 @@
+# CONTAINERD_VERSION=2.2.1
+# sudo wget -P /etc/systemd/system "https://raw.githubusercontent.com/containerd/containerd/v${CONTAINERD_VERSION}/containerd.service"
+--2026-12-07 16:28:01--  https://raw.githubusercontent.com/containerd/containerd/v2.2.1/containerd.service
+Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 185.199.109.133, 185.199.110.133, 185.199.111.133, ...
+Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|185.199.109.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 1248 (1.2K) [text/plain]
+Saving to: ‘/etc/systemd/system/containerd.service’
+
+     0K .                                                     100% 59.5M=0s
+
+2026-12-07 16:28:01 (59.5 MB/s) - ‘/etc/systemd/system/containerd.service’ saved [1248/1248]
+
+# exit code: 0
