@@ -1,0 +1,44 @@
+[
+ {
+  "label": "sudo iptables -t",
+  "text": "$ sudo iptables -t nat -L KUBE-SERVICES -n | grep podinfo",
+  "t": 19.0,
+  "n": 57,
+  "rate": 20
+ },
+ {
+  "label": "CLUSTER_IP=$(kubectl get svc",
+  "text": "$ CLUSTER_IP=$(kubectl get svc podinfo -o jsonpath='{.spec.clusterIP}')",
+  "t": 70.8,
+  "n": 71,
+  "rate": 20
+ },
+ {
+  "label": "kubectl exec deploy/podinfo",
+  "text": "$ kubectl exec deploy/podinfo -- curl -fsS \"http://${CLUSTER_IP}:80\"",
+  "t": 74.5,
+  "n": 68,
+  "rate": 20
+ },
+ {
+  "label": "for i in",
+  "text": "$ for i in 1 2 3; do echo \"--- curl $i ---\"; kubectl exec deploy/podinfo -- curl -fsS \"http://${CLUSTER_IP}:80\" | head -c 600; echo; done",
+  "t": 87.5,
+  "n": 137,
+  "rate": 20
+ },
+ {
+  "label": "kubectl get endpointslices",
+  "text": "$ kubectl get endpointslices -l kubernetes.io/service-name=podinfo",
+  "t": 115.0,
+  "n": 66,
+  "rate": 20
+ },
+ {
+  "label": "kubectl exec deploy/podinfo",
+  "text": "$ kubectl exec deploy/podinfo -- curl -fsS \"http://${CLUSTER_IP}:80\" | head -c 600; echo",
+  "t": 120.5,
+  "n": 88,
+  "rate": 20
+ }
+]
