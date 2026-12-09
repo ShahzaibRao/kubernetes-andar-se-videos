@@ -1,0 +1,4 @@
+# kubectl get pod podinfo-test -o jsonpath='{.spec.nodeName}'
+# echo
+
+# exit code: 0
