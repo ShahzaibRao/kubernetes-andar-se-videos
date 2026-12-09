@@ -1,0 +1,14 @@
+# etcdctl put /foo bar
+etcdctl put /foo/bar baz
+etcdctl put /foo/bar/baz bat
+etcdctl get --prefix /foo --keys-only
+OK
+OK
+OK
+/foo
+
+/foo/bar
+
+/foo/bar/baz
+
+# exit code: 0
