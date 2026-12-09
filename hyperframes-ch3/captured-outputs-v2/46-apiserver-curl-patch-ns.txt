@@ -1,0 +1,48 @@
+# curl -f -k https://127.0.0.1:6443/api/v1/namespaces/test-curl \
+    -H "Authorization: Bearer iximiuz" \
+    -X PATCH \
+    -H "Content-Type: application/merge-patch+json" \
+    -d '{"metadata": {"labels": {"foo": "bar"}}}'
+{
+  "kind": "Namespace",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "test-curl",
+    "uid": "f3de0eb5-5121-4ffb-9c81-56289ad32ecc",
+    "resourceVersion": "219",
+    "creationTimestamp": "2026-12-06T10:29:46Z",
+    "labels": {
+      "foo": "bar",
+      "kubernetes.io/metadata.name": "test-curl"
+    },
+    "managedFields": [
+      {
+        "manager": "curl",
+        "operation": "Update",
+        "apiVersion": "v1",
+        "time": "2026-12-06T10:29:51Z",
+        "fieldsType": "FieldsV1",
+        "fieldsV1": {
+          "f:metadata": {
+            "f:labels": {
+              ".": {},
+              "f:foo": {},
+              "f:kubernetes.io/metadata.name": {}
+            }
+          }
+        }
+      }
+    ]
+  },
+  "spec": {
+    "finalizers": [
+      "kubernetes"
+    ]
+  },
+  "status": {
+    "phase": "Active"
+  }
+}  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   873  100   833  100    40  82688   3970 --:--:-- --:--:-- --:--:-- 97000
+# exit code: 0
