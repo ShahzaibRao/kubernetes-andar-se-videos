@@ -1,0 +1,50 @@
+# ETCD_VERSION=v3.6.4
+cd ~
+curl -fsSLO https://github.com/etcd-io/etcd/releases/download/${ETCD_VERSION}/etcd-${ETCD_VERSION}-linux-amd64.tar.gz
+tar xzvof etcd-${ETCD_VERSION}-linux-amd64.tar.gz
+sudo install -m 755 etcd-${ETCD_VERSION}-linux-amd64/{etcd,etcdctl,etcdutl} /usr/local/bin
+etcd-v3.6.4-linux-amd64/
+etcd-v3.6.4-linux-amd64/Documentation/
+etcd-v3.6.4-linux-amd64/Documentation/postmortems/
+etcd-v3.6.4-linux-amd64/Documentation/postmortems/v3.5-data-inconsistency.md
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/write_workflow_leader.png
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/write_workflow_leader.drawio
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/write_workflow_follower.png
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/write_workflow_follower.drawio
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/etcd_internal_parts.png
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/etcd_internal_parts.drawio
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/consistent_read_workflow.png
+etcd-v3.6.4-linux-amd64/Documentation/etcd-internals/diagrams/consistent_read_workflow.drawio
+etcd-v3.6.4-linux-amd64/Documentation/dev-guide/
+etcd-v3.6.4-linux-amd64/Documentation/dev-guide/apispec/
+etcd-v3.6.4-linux-amd64/Documentation/dev-guide/apispec/swagger/
+etcd-v3.6.4-linux-amd64/Documentation/dev-guide/apispec/swagger/v3lock.swagger.json
+etcd-v3.6.4-linux-amd64/Documentation/dev-guide/apispec/swagger/v3election.swagger.json
+etcd-v3.6.4-linux-amd64/Documentation/dev-guide/apispec/swagger/rpc.swagger.json
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/triage_prs.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/triage_issues.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/roadmap.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/reporting_bugs.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/release.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/modules.svg
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/modules.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/modules-future.svg
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/logging.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/local_cluster.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/features.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/dependency_management.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/community-membership.md
+etcd-v3.6.4-linux-amd64/Documentation/contributor-guide/branch_management.md
+etcd-v3.6.4-linux-amd64/Documentation/README.md
+etcd-v3.6.4-linux-amd64/Documentation/OWNERS
+etcd-v3.6.4-linux-amd64/README-etcdutl.md
+etcd-v3.6.4-linux-amd64/READMEv2-etcdctl.md
+etcd-v3.6.4-linux-amd64/README-etcdctl.md
+etcd-v3.6.4-linux-amd64/README.md
+etcd-v3.6.4-linux-amd64/etcdutl
+etcd-v3.6.4-linux-amd64/etcdctl
+etcd-v3.6.4-linux-amd64/etcd
+# exit code: 0
