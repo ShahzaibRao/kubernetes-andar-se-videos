@@ -1,0 +1,23 @@
+# sudo systemctl status kube-proxy --no-pager
+● kube-proxy.service - Kubernetes service proxy
+     Loaded: loaded (/etc/systemd/system/kube-proxy.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:43:30 UTC; 4s ago
+       Docs: https://github.com/kubernetes/kubernetes
+   Main PID: 17700 (kube-proxy)
+      Tasks: 5 (limit: 1020)
+     Memory: 11.9M
+        CPU: 216ms
+     CGroup: /system.slice/kube-proxy.service
+             └─17700 /usr/local/bin/kube-proxy --config=/etc/kubernetes/kube-proxy/config.yaml
+
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.715178   17700 config.go:106] "Starting endpoint slice config controller"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.715187   17700 shared_informer.go:349] "Waiting for caches to sync" controller="endpoint slice config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.715221   17700 config.go:403] "Starting serviceCIDR config controller"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.715228   17700 shared_informer.go:349] "Waiting for caches to sync" controller="serviceCIDR config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.717639   17700 config.go:309] "Starting node config controller"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.717657   17700 shared_informer.go:349] "Waiting for caches to sync" controller="node config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.717665   17700 shared_informer.go:356] "Caches are synced" controller="node config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.815993   17700 shared_informer.go:356] "Caches are synced" controller="service config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.815993   17700 shared_informer.go:356] "Caches are synced" controller="serviceCIDR config"
+Dec 07 16:43:30 ip-172-31-34-27 kube-proxy[17700]: I1207 16:43:30.816011   17700 shared_informer.go:356] "Caches are synced" controller="endpoint slice config"
+# exit code: 0
