@@ -1,0 +1,11 @@
+# curl -f -k https://127.0.0.1:6443/api/v1/namespaces \
+    -H "Authorization: Bearer iximiuz" \
+    | jq -r '.items[].metadata.name'
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  3717 default
+kube-node-lease
+kube-public
+kube-system
+ 100  3717    0     0   291k      0 --:--:-- --:--:-- --:--:--  302k
+# exit code: 0
