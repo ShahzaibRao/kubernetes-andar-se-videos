@@ -1,0 +1,2 @@
+# sudo mkdir -p /etc/kubernetes/manifests
+# exit code: 0
