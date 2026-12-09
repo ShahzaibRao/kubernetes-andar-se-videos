@@ -1,0 +1,7 @@
+# sudo systemctl daemon-reload
+sudo systemctl enable --now kube-controller-manager
+sleep 3
+sudo systemctl is-active kube-controller-manager
+Created symlink /etc/systemd/system/multi-user.target.wants/kube-controller-manager.service → /etc/systemd/system/kube-controller-manager.service.
+active
+# exit code: 0
