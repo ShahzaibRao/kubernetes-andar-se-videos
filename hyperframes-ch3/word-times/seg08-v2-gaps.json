@@ -1,0 +1,101 @@
+{
+ "segment": "08",
+ "orig_duration": 81.152,
+ "new_duration": 120.2853,
+ "total_gap": 39.1333,
+ "scene_frames": 3624,
+ "scene_duration": 120.8,
+ "gaps": [
+  {
+   "t_orig": 3.7,
+   "t_new": 3.7,
+   "duration": 1.4667,
+   "kind": "type",
+   "label": "KUBE_VERSION=v1.34.0"
+  },
+  {
+   "t_orig": 5.98,
+   "t_new": 7.4467,
+   "duration": 0.4,
+   "kind": "type",
+   "label": "cd ~"
+  },
+  {
+   "t_orig": 8.04,
+   "t_new": 9.9067,
+   "duration": 4.7333,
+   "kind": "type",
+   "label": "curl kubectl"
+  },
+  {
+   "t_orig": 13.04,
+   "t_new": 19.64,
+   "duration": 2.9333,
+   "kind": "type",
+   "label": "sudo install kubectl"
+  },
+  {
+   "t_orig": 16.74,
+   "t_new": 26.2733,
+   "duration": 4.4667,
+   "kind": "type",
+   "label": "kubectl completion"
+  },
+  {
+   "t_orig": 33.75,
+   "t_new": 47.75,
+   "duration": 6.3333,
+   "kind": "type",
+   "label": "set-cluster"
+  },
+  {
+   "t_orig": 47.5,
+   "t_new": 67.8333,
+   "duration": 3.7333,
+   "kind": "type",
+   "label": "set-credentials"
+  },
+  {
+   "t_orig": 52.75,
+   "t_new": 76.8167,
+   "duration": 4.6,
+   "kind": "type",
+   "label": "set-context"
+  },
+  {
+   "t_orig": 54.46,
+   "t_new": 83.1267,
+   "duration": 2.4,
+   "kind": "type",
+   "label": "use-context"
+  },
+  {
+   "t_orig": 59.1,
+   "t_new": 90.1667,
+   "duration": 1.4667,
+   "kind": "type",
+   "label": "cluster-info"
+  },
+  {
+   "t_orig": 63.12,
+   "t_new": 95.6533,
+   "duration": 1.6,
+   "kind": "type",
+   "label": "get namespaces"
+  },
+  {
+   "t_orig": 69.4,
+   "t_new": 103.5333,
+   "duration": 2.6,
+   "kind": "type",
+   "label": "create namespace test-kubectl"
+  },
+  {
+   "t_orig": 74.56,
+   "t_new": 111.2933,
+   "duration": 2.4,
+   "kind": "type",
+   "label": "get namespace test-kubectl"
+  }
+ ]
+}
