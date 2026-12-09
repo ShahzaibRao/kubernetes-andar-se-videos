@@ -1,0 +1,12 @@
+# curl -sfk https://localhost:10250/pods | jq '.items[0].metadata'
+{
+  "name": "podinfo-ip-172-31-34-27",
+  "namespace": "default",
+  "uid": "0a2bfc855d4e84817d60573ad93d39fd",
+  "annotations": {
+    "kubernetes.io/config.hash": "0a2bfc855d4e84817d60573ad93d39fd",
+    "kubernetes.io/config.seen": "2026-12-07T16:30:14.327807106Z",
+    "kubernetes.io/config.source": "file"
+  }
+}
+# exit code: 0
