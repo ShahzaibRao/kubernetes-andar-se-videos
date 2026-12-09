@@ -1,0 +1,7 @@
+# KUBE_VERSION=v1.34.0
+cd ~
+curl -fsSLO https://dl.k8s.io/${KUBE_VERSION?}/bin/linux/amd64/kube-controller-manager
+sudo install -m 755 kube-controller-manager /usr/local/bin
+ls -l /usr/local/bin/kube-controller-manager
+-rwxr-xr-x 1 root root 71000248 Dec  6 10:33 /usr/local/bin/kube-controller-manager
+# exit code: 0
