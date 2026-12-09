@@ -1,0 +1,5 @@
+# kubectl get nodes
+NAME               STATUS   ROLES    AGE   VERSION
+ip-172-31-34-27    Ready    <none>   13h   v1.34.0
+ip-172-31-39-226   Ready    <none>   13h   v1.34.0
+# exit code: 0
