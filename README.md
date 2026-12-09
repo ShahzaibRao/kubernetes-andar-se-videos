@@ -1,81 +1,49 @@
-# Kubernetes Andar Se — Remotion Demo
+# Kubernetes Andar Se — Video Code (HyperFrames)
 
-Chhota demo: `kubectl run` chalane par andar kya hota hai — ek 20-second
-animation, code se bani hui (React + Remotion). Ye sirf feel test karne ke
-liye hai, poori video nahi.
+[Kubernetes Andar Se](https://github.com/ShahzaibRao/kubernetes-andar-se) course ki videos ka code. Har chapter ka video [HyperFrames](https://hyperframes.heygen.com/) se bana hai — plain HTML/CSS/JS compositions, word-level voiceover sync, real VM terminal outputs.
 
-## Kya hai is mein
+Course content (chapters, notes, diagrams) alag repo mein hai: [kubernetes-andar-se](https://github.com/ShahzaibRao/kubernetes-andar-se).
 
-- Composition: `KubectlFlow` — 1920x1080, 30 fps, 600 frames = 20 second
-- Dark theme (Canva decks jaisa): black background, white headings,
-  blue/purple accents
-- Flow: kubectl → API server → etcd → scheduler → kubelet → containerd →
-  runc → Pod Running
-- Har step ek ek karke spring/pop se aata hai, aur ek glowing dot packet
-  ki tarah path par chalta hai
-- End par green "✓ Pod Running" badge + footer versions
-- Sirf ye versions use hue hain (koi invention nahi):
-  Kubernetes v1.34.0, containerd 2.2.1, runc v1.4.0, podinfo 6.17.0
+## Per-chapter projects
 
-## Preview (Remotion Studio)
+| Project | Video | Kya hai |
+|---|---|---|
+| `hyperframes-ch1/` | Chapter 1 — Kubernetes Architecture (8:36) | 11 segments, compositions + word-times + captured outputs |
+| `hyperframes-ch2/` | Chapter 2 — Worker Node (23:30) | 14 segments, containerd/runc/kubelet arc |
+| `hyperframes-ch3/` | Chapter 3 — Control Plane (52:12) | 14 segments, etcd/apiserver/scheduler |
+| `hyperframes-ch4/` | Chapter 4 — Cluster Networking (1:08:58) | 18 segments, Flannel/kube-proxy/CoreDNS |
+| `hyperframes-ch5/` | Chapter 5 — Capstone (23:50) | 10 segments, break/fix demos |
 
-```bash
-cd ~/workspace/kubernetes-teaching/remotion-demo
-npm run dev
-```
+Har project mein ye hota hai:
 
-Phir browser mein `http://localhost:3000` kholo — timeline par scrub karke
-har frame dekh sakte ho. Band karne ke liye terminal mein `Ctrl+C`.
+- `compositions/` — video scenes (HTML + components)
+- `index.html` — HyperFrames entry
+- `hyperframes.json` — project config
+- `slices/` — per-segment slices
+- `word-times/` — voiceover ke word-level timestamps (sync ka source)
+- `captured-outputs/` — VMs par capture ki gayi asli terminal outputs (video mein dikhne wali)
+- `tools/` — build/verify scripts
+- `assets/sfx/` — sound effects (ding, buzz, whoosh)
 
-## Dobara render karna (MP4)
+## Dobara render karna
 
-```bash
-cd ~/workspace/kubernetes-teaching/remotion-demo
-npx remotion render KubectlFlow out/kubectl-flow.mp4
-```
-
-Output: `out/kubectl-flow.mp4` (1.1 MB, 20 s, 1920x1080, 30 fps, h264).
-
-## Text / timing badalna
-
-- Sab kuch `src/KubectlFlow.tsx` mein hai.
-- Steps (naam, chhota label, caption): file ke upar `STEPS` array.
-- Har step 60 frames (2 second) ka hai — `STEP_LEN` badlo to timing badlegi.
-- Total duration: `src/Root.tsx` mein `durationInFrames={600}`.
-  Duration badlo to `FINALE_START` khud adjust ho jata hai (wo `STEP_LEN`
-  aur steps ki ginti se banta hai).
-- Sirf frame se animation chalti hai: `useCurrentFrame()`, `interpolate()`,
-  `spring()` — kabhi `setTimeout`, CSS transition ya `Date.now()` use mat
-  karna, warna render deterministic nahi rahega.
-
-## Versions
-
-- Node v24.22.1, npm 10.9.4
-- Remotion 4.0.548, React 19.3.1 (official `create-video --hello-world`
-  template se)
-- Pehli render par Remotion apna Chrome Headless Shell + FFmpeg download
-  karta hai — us ke baad render ~1 minute mein ho jata hai.
-
-## Render Rao ki WSL machine par (shahzaib-1) — verify kiya 2026-12-03
-
-Us machine par Node v22.23.2, npm 10.9.8 hai. Render wahan verify ho gaya:
-`out/kubectl-flow.mp4` (1.2 MB, 20 s, 1920x1080, 30 fps, h264).
-
-Do cheezein chahiye thin, dono pehle se set hain:
-
-1. **Chrome Headless Shell download nahi hota tha** — us machine ki DNS
-   (Tailscale nameserver) `remotion.media` resolve nahi kar rahi thi.
-   Is liye browser copy kiya gaya hai:
-   `node_modules/.remotion/chrome-headless-shell/` (version 158.0.8127.2).
-   Agar dobara download mange to browser dobara copy karo, ya DNS theek karo.
-2. **Chrome ko 3 libraries chahiye thin** (`libnspr4`, `libnss3`,
-   `libnssutil3`) — ye `~/chrome-libs` mein extract hain (sudo ke baghair).
-   Render is tarah chalao:
+Prerequisites: Node v24.
 
 ```bash
-cd ~/kubernetes-andar-se-videos
-LD_LIBRARY_PATH=$HOME/chrome-libs/usr/lib/x86_64-linux-gnu npx remotion render KubectlFlow out/kubectl-flow.mp4
+cd hyperframes-ch1
+npx --yes hyperframes@0.10.15 preview   # browser mein preview
+npx --yes hyperframes@0.10.15 check     # composition check
+npx --yes hyperframes@0.10.15 render    # MP4 render
 ```
 
-Note: us machine par `ffprobe` nahi hai — MP4 verify karne ke liye file ko
-wapas copy karke check kiya gaya tha.
+`package.json` mein yehi commands `npm run dev / check / render` ke naam se bhi hain.
+
+## Jo is repo mein NAHI hai (jaani boojh kar)
+
+- **Rendered videos (`.mp4`)** — final videos OSFP / Drive se distribute hoti hain, repo mein nahi.
+- **Voiceover audio (`assets/seg*.mp3`, `*.wav`)** — ye author ki apni recordings hain, repo mein nahi. Is liye full re-render ke liye voiceover files chahiye hongi; code, timing data (`word-times/`) aur captured outputs sab yahan hain.
+- **`out/`, `renders/`, `downloads/`, `.hyperframes/`** — build outputs aur caches.
+
+## Remotion note
+
+Repo ke root mein `src/` aur Remotion config ek purana experiment hai — pehle 20-second ka demo (Chapter 2 ka Remotion vs HyperFrames comparison). Rao ne HyperFrames choose kiya (2026-12-05), is liye aage ki saari videos HyperFrames se hain. Remotion code reference ke liye rakha hai.
