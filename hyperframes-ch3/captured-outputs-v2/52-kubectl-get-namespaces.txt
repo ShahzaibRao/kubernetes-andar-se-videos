@@ -1,0 +1,8 @@
+# kubectl get namespaces
+NAME              STATUS   AGE
+default           Active   68s
+kube-node-lease   Active   68s
+kube-public       Active   68s
+kube-system       Active   69s
+test-curl         Active   26s
+# exit code: 0
