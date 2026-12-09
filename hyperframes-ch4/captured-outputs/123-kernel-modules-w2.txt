@@ -1,0 +1,13 @@
+# sudo modprobe br_netfilter
+# sudo modprobe vxlan
+# echo br_netfilter | sudo tee /etc/modules-load.d/br_netfilter.conf
+# cat /etc/modules-load.d/br_netfilter.conf
+# lsmod | grep -E 'br_netfilter|vxlan'
+br_netfilter
+br_netfilter
+vxlan                 159744  0
+ip6_udp_tunnel         16384  1 vxlan
+udp_tunnel             32768  1 vxlan
+br_netfilter           32768  0
+bridge                421888  1 br_netfilter
+# exit code: 0
