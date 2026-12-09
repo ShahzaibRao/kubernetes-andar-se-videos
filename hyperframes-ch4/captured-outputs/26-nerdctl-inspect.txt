@@ -1,0 +1,4 @@
+# PODINFO_IP=$(sudo nerdctl inspect --format '{{ .NetworkSettings.IPAddress }}' podinfo)
+# echo "PODINFO_IP=$PODINFO_IP"
+PODINFO_IP=10.4.0.2
+# exit code: 0
