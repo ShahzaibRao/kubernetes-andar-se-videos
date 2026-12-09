@@ -1,0 +1,79 @@
+# kubectl describe node ip-172-31-39-226
+Name:               ip-172-31-39-226
+Roles:              <none>
+Labels:             beta.kubernetes.io/arch=amd64
+                    beta.kubernetes.io/os=linux
+                    kubernetes.io/arch=amd64
+                    kubernetes.io/hostname=ip-172-31-39-226
+                    kubernetes.io/os=linux
+Annotations:        node.alpha.kubernetes.io/ttl: 0
+                    volumes.kubernetes.io/controller-managed-attach-detach: true
+CreationTimestamp:  Mon, 07 Dec 2026 16:33:01 +0000
+Taints:             <none>
+Unschedulable:      false
+Lease:              Failed to get lease: leases.coordination.k8s.io "ip-172-31-39-226" not found
+Conditions:
+  Type             Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----             ------  -----------------                 ------------------                ------                       -------
+  MemoryPressure   False   Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure     False   Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure      False   Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready            True    Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletReady                 kubelet is posting ready status
+Addresses:
+  InternalIP:  172.31.39.226
+  Hostname:    ip-172-31-39-226
+Capacity:
+  cpu:                2
+  ephemeral-storage:  7941576Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             935908Ki
+  pods:               110
+Allocatable:
+  cpu:                2
+  ephemeral-storage:  7941576Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             935908Ki
+  pods:               110
+System Info:
+  Machine ID:                 ec2d14bade6851c09108da873295efab
+  System UUID:                ec2d14ba-de68-51c0-9108-da873295efab
+  Boot ID:                    b878b781-2273-4ff4-a1a1-ab75c9fcd7a2
+  Kernel Version:             6.8.0-1070-aws
+  OS Image:                   Ubuntu 22.04.5 LTS
+  Operating System:           linux
+  Architecture:               amd64
+  Container Runtime Version:  containerd://2.2.1
+  Kubelet Version:            v1.34.0
+  Kube-Proxy Version:         
+PodCIDR:                      10.244.0.0/24
+PodCIDRs:                     10.244.0.0/24
+Non-terminated Pods:          (3 in total)
+  Namespace                   Name                        CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                   ----                        ------------  ----------  ---------------  -------------  ---
+  default                     nginx-86b74b6649-lmd9n      0 (0%)        0 (0%)      0 (0%)           0 (0%)         29h
+  default                     nginx-86b74b6649-pjpqt      0 (0%)        0 (0%)      0 (0%)           0 (0%)         29h
+  default                     podinfo-ip-172-31-39-226    0 (0%)        0 (0%)      0 (0%)           0 (0%)         5s
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests  Limits
+  --------           --------  ------
+  cpu                0 (0%)    0 (0%)
+  memory             0 (0%)    0 (0%)
+  ephemeral-storage  0 (0%)    0 (0%)
+  hugepages-1Gi      0 (0%)    0 (0%)
+  hugepages-2Mi      0 (0%)    0 (0%)
+Events:
+  Type     Reason                   Age              From             Message
+  ----     ------                   ----             ----             -------
+  Normal   RegisteredNode           5s               node-controller  Node ip-172-31-39-226 event: Registered Node ip-172-31-39-226 in Controller
+  Normal   Starting                 5s               kubelet          Starting kubelet.
+  Warning  InvalidDiskCapacity      5s               kubelet          invalid capacity 0 on image filesystem
+  Normal   NodeHasSufficientMemory  5s (x5 over 5s)  kubelet          Node ip-172-31-39-226 status is now: NodeHasSufficientMemory
+  Normal   NodeHasNoDiskPressure    5s (x5 over 5s)  kubelet          Node ip-172-31-39-226 status is now: NodeHasNoDiskPressure
+  Normal   NodeHasSufficientPID     5s (x5 over 5s)  kubelet          Node ip-172-31-39-226 status is now: NodeHasSufficientPID
+  Normal   NodeAllocatableEnforced  5s               kubelet          Updated Node Allocatable limit across pods
+  Normal   NodeReady                5s               kubelet          Node ip-172-31-39-226 status is now: NodeReady
+  Warning  MissingClusterDNS        3s (x4 over 4s)  kubelet          kubelet does not have ClusterDNS IP configured and cannot create Pod using "ClusterFirst" policy. Falling back to "Default" policy.
+# exit code: 0
