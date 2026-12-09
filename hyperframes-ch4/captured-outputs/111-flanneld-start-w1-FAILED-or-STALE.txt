@@ -1,0 +1,6 @@
+# sudo systemctl daemon-reload
+# sudo systemctl enable --now flanneld
+Created symlink /etc/systemd/system/multi-user.target.wants/flanneld.service → /etc/systemd/system/flanneld.service.
+Job for flanneld.service failed because the control process exited with error code.
+See "systemctl status flanneld.service" and "journalctl -xeu flanneld.service" for details.
+# exit code: 1
