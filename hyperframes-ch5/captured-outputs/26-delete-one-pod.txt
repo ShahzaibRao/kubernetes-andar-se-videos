@@ -1,0 +1,6 @@
+# POD_NAME=$(kubectl get pods -l app=podinfo -o jsonpath='{.items[0].metadata.name}')
+# echo "POD_NAME=$POD_NAME"
+# kubectl delete pod $POD_NAME
+POD_NAME=podinfo-6b7f4657d-5csgw
+pod "podinfo-6b7f4657d-5csgw" deleted from default namespace
+# exit code: 0
