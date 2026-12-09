@@ -1,0 +1,282 @@
+<template>
+  <style>
+    /* Scene 09 — kubelet intro / reconciliation loop (69.2667s).
+       Port of Remotion Scene09KubeletIntro (Chapter02Part2.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Theory scene — diagram only, no terminal. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card.green {
+      border-color: #22c55e;
+    }
+    .card .h {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .card .h32 {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .card .sub {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .card .sub25 {
+      color: #8b98a5;
+      font-size: 25px;
+      font-weight: 600;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .stepnum {
+      color: #a5b4fc;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .stepdesc {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    .arrow {
+      color: #7c8cff;
+      font-size: 40px;
+      font-weight: 800;
+      align-self: center;
+      flex: 0 0 auto;
+    }
+    .chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      padding: 10px 18px;
+      white-space: nowrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #8b98a5;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8b98a5;
+      display: inline-block;
+    }
+    .pill.green {
+      border-color: #22c55e;
+    }
+    .pill.green .dot {
+      background: #22c55e;
+    }
+    .pill.blue {
+      border-color: #7c8cff;
+    }
+    .pill.blue .dot {
+      background: #7c8cff;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="seg09" data-width="1920" data-height="1080">
+    <div id="seg09-head" class="clip head" data-start="0" data-duration="69.2667" data-track-index="1">
+      <div id="seg09-head-in">
+        <div class="kicker">CHAPTER 2 · LESSON 04</div>
+        <div class="title">Ab koi dekhne wala chahiye</div>
+      </div>
+    </div>
+
+    <!-- Top row: podinfo running, nobody watching, watcher needed -->
+    <div id="seg09-podinfo" class="clip card green" data-start="3.2" data-duration="66.0667" data-track-index="2" style="position: absolute; left: 96px; top: 290px; width: 500px;">
+      <div id="seg09-podinfo-in">
+        <div class="h">podinfo — chal rahi hai</div>
+        <div style="margin-top: 10px;"><span class="pill green"><span class="dot"></span>● RUNNING :9898</span></div>
+      </div>
+    </div>
+
+    <div id="seg09-nowatch" class="clip card" data-start="5.3" data-duration="5.6" data-track-index="2" style="position: absolute; left: 620px; top: 290px; width: 560px;">
+      <div class="h">lekin usay koi dekh nahi raha</div>
+      <div class="sub">agar wo mar jaye to koi dobara nahi chalaye ga</div>
+    </div>
+
+    <div id="seg09-watcher" class="clip card blue" data-start="10.9" data-duration="58.3667" data-track-index="2" style="position: absolute; right: 96px; top: 290px; width: 560px;">
+      <div id="seg09-watcher-in">
+        <div class="h">is ke liye ek dekhne wala chahiye</div>
+        <div style="margin-top: 10px;"><span class="pill blue"><span class="dot"></span>◉ har waqt nazar rakhe</span></div>
+      </div>
+    </div>
+
+    <!-- kubelet definition -->
+    <div id="seg09-def" class="clip card" data-start="13.9" data-duration="55.3667" data-track-index="3" style="position: absolute; left: 96px; right: 96px; top: 470px;">
+      <div id="seg09-def-in">
+        <div class="h32">kubelet — har node par chalne wala primary node agent</div>
+        <div class="sub25">
+          <span id="seg09-def-hands" style="color: #a5b4fc; font-weight: 800;">Kubernetes ke haath aur paon</span>
+          <span> — Control plane se Pod specification leta hai, aur node par usay asal mein chala kar dikhata hai</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reconciliation loop: 4 steps -->
+    <div id="seg09-loop-label" class="clip" data-start="27.6" data-duration="41.6667" data-track-index="4" style="position: absolute; left: 96px; top: 650px;">
+      <div id="seg09-loop-label-in" style="color: #7c8cff; font-size: 26px; font-weight: 800; letter-spacing: 3px;">CONTINUOUS RECONCILIATION LOOP — CHAAR STEPS</div>
+    </div>
+
+    <div style="position: absolute; left: 96px; right: 96px; top: 700px; display: flex; gap: 20px; align-items: stretch;">
+      <div id="seg09-step1" class="clip card blue" data-start="33.7" data-duration="35.5667" data-track-index="4" style="flex: 1 1 0;">
+        <div id="seg09-step1-in">
+          <div class="stepnum">1 · WATCHES</div>
+          <div class="stepdesc">API server se Pod specs dekhta hai</div>
+        </div>
+      </div>
+      <div id="seg09-arrow1" class="clip arrow" data-start="37.7" data-duration="31.5667" data-track-index="4">
+        <div id="seg09-arrow1-in">→</div>
+      </div>
+      <div id="seg09-step2" class="clip card blue" data-start="37.7" data-duration="31.5667" data-track-index="4" style="flex: 1 1 0;">
+        <div id="seg09-step2-in">
+          <div class="stepnum">2 · COMPARES</div>
+          <div class="stepdesc">desired vs actual state</div>
+        </div>
+      </div>
+      <div id="seg09-arrow2" class="clip arrow" data-start="43.8" data-duration="25.4667" data-track-index="4">
+        <div id="seg09-arrow2-in">→</div>
+      </div>
+      <div id="seg09-step3" class="clip card blue" data-start="43.8" data-duration="25.4667" data-track-index="4" style="flex: 1 1 0;">
+        <div id="seg09-step3-in">
+          <div class="stepnum">3 · TAKES ACTION</div>
+          <div class="stepdesc">container banata / rokta hai</div>
+        </div>
+      </div>
+      <div id="seg09-arrow3" class="clip arrow" data-start="49.4" data-duration="19.8667" data-track-index="4">
+        <div id="seg09-arrow3-in">→</div>
+      </div>
+      <div id="seg09-step4" class="clip card blue" data-start="49.4" data-duration="19.8667" data-track-index="4" style="flex: 1 1 0;">
+        <div id="seg09-step4-in">
+          <div class="stepnum">4 · REPORTS</div>
+          <div class="stepdesc">status wapas control plane ko</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- kubelet does not run containers itself -->
+    <div id="seg09-cri-line" class="clip" data-start="53.4" data-duration="15.8667" data-track-index="5" style="position: absolute; left: 96px; right: 96px; top: 880px; display: flex; gap: 16px; align-items: center;">
+      <span style="color: #e5e5f0; font-size: 28px; font-weight: 700;">kubelet khud container nahi chalata — containerd / CRI-O ko kehta hai</span>
+      <div id="seg09-chip-cri" class="clip chip" data-start="61.3" data-duration="7.9667" data-track-index="5">
+        <div id="seg09-chip-cri-in">CRI</div>
+      </div>
+    </div>
+
+    <div id="seg09-note" class="clip note" data-start="63.8" data-duration="5.4667" data-track-index="6">
+      <div id="seg09-note-in">CRI se runtime badla bhi ja sakta hai, bina kubelet ko dobara compile kiye</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg09-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg09-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // podinfo RUNNING card at 96f (3.2s)
+    tl.fromTo("#seg09-podinfo", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 3.2);
+    tl.fromTo("#seg09-podinfo-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 3.2);
+    // Watcher card at 327f (10.9s); middle "koi dekh nahi raha" card is Timed (no tween)
+    tl.fromTo("#seg09-watcher", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 10.9);
+    tl.fromTo("#seg09-watcher-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 10.9);
+    // kubelet definition at 417f (13.9s); "haath aur paon" span at 558f (18.6s)
+    tl.fromTo("#seg09-def", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 13.9);
+    tl.fromTo("#seg09-def-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 13.9);
+    tl.fromTo("#seg09-def-hands", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 18.6);
+    // Loop label at 828f (27.6s)
+    tl.fromTo("#seg09-loop-label", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 27.6);
+    tl.fromTo("#seg09-loop-label-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 27.6);
+    // Loop steps: Watches 1011f (33.7s), Compares 1131f (37.7s),
+    // Takes Action 1314f (43.8s), Reports 1482f (49.4s)
+    tl.fromTo("#seg09-step1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 33.7);
+    tl.fromTo("#seg09-step1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 33.7);
+    tl.fromTo("#seg09-arrow1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 37.7);
+    tl.fromTo("#seg09-arrow1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 37.7);
+    tl.fromTo("#seg09-step2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 37.7);
+    tl.fromTo("#seg09-step2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 37.7);
+    tl.fromTo("#seg09-arrow2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 43.8);
+    tl.fromTo("#seg09-arrow2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 43.8);
+    tl.fromTo("#seg09-step3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 43.8);
+    tl.fromTo("#seg09-step3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 43.8);
+    tl.fromTo("#seg09-arrow3", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 49.4);
+    tl.fromTo("#seg09-arrow3-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 49.4);
+    tl.fromTo("#seg09-step4", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 49.4);
+    tl.fromTo("#seg09-step4-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 49.4);
+    // CRI chip at 1839f (61.3s); CRI line itself is Timed (no tween)
+    tl.fromTo("#seg09-chip-cri", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 61.3);
+    tl.fromTo("#seg09-chip-cri-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 61.3);
+    // Note strip at 1914f (63.8s)
+    tl.fromTo("#seg09-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 63.8);
+    tl.fromTo("#seg09-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 63.8);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg09"] = tl;
+  </script>
+</template>
