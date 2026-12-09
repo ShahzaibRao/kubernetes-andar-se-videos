@@ -1,0 +1,3 @@
+# sudo nerdctl ps
+CONTAINER ID    IMAGE    COMMAND    CREATED    STATUS    PORTS    NAMES
+# exit code: 0
