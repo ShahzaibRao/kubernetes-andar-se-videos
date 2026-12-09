@@ -1,0 +1,19 @@
+# sudo systemctl is-active etcd kube-apiserver kube-scheduler kube-controller-manager
+sudo systemctl status etcd kube-apiserver kube-scheduler kube-controller-manager --no-pager | grep -E "●|Active:|Loaded:"
+active
+active
+active
+active
+● etcd.service - etcd - Highly-available key value store
+     Loaded: loaded (/etc/systemd/system/etcd.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:27:40 UTC; 12min ago
+● kube-apiserver.service - Kubernetes API Server
+     Loaded: loaded (/etc/systemd/system/kube-apiserver.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:31:01 UTC; 9min ago
+● kube-scheduler.service - Kubernetes Scheduler
+     Loaded: loaded (/etc/systemd/system/kube-scheduler.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:33:06 UTC; 7min ago
+● kube-controller-manager.service - Kubernetes Controller Manager
+     Loaded: loaded (/etc/systemd/system/kube-controller-manager.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sun 2026-12-06 10:34:14 UTC; 6min ago
+# exit code: 0
