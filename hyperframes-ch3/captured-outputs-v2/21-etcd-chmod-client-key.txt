@@ -1,0 +1,6 @@
+# cd /etc/etcd/pki
+sudo chmod 644 client.key
+ls -l client.key client.crt
+-rw-r--r-- 1 root root 1326 Dec  6 10:27 client.crt
+-rw-r--r-- 1 root root 1704 Dec  6 10:27 client.key
+# exit code: 0
