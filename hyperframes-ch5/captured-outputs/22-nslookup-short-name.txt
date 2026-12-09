@@ -1,0 +1,22 @@
+# kubectl exec deploy/podinfo -- nslookup podinfo
+Server:		172.31.39.12
+Address:	172.31.39.12:53
+
+** server can't find podinfo.eu-north-1.compute.internal: NXDOMAIN
+
+Name:	podinfo.default.svc.cluster.local
+Address: 10.96.238.75
+
+
+** server can't find podinfo.svc.cluster.local: NXDOMAIN
+
+** server can't find podinfo.cluster.local: NXDOMAIN
+
+** server can't find podinfo.svc.cluster.local: NXDOMAIN
+
+** server can't find podinfo.cluster.local: NXDOMAIN
+
+** server can't find podinfo.eu-north-1.compute.internal: NXDOMAIN
+
+command terminated with exit code 1
+# exit code: 1
