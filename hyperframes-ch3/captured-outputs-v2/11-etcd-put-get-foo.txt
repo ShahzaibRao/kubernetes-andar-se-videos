@@ -1,0 +1,8 @@
+# etcdctl put foo bar
+etcdctl get foo
+etcdctl get foo --print-value-only
+OK
+foo
+bar
+bar
+# exit code: 0
