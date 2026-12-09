@@ -1,0 +1,5 @@
+# curl -k https://localhost:10250/healthz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0ok100     2  100     2    0     0    276      0 --:--:-- --:--:-- --:--:--   285
+# exit code: 0
