@@ -1,0 +1,4 @@
+# kubectl get namespace test-kubectl
+NAME           STATUS   AGE
+test-kubectl   Active   2s
+# exit code: 0
