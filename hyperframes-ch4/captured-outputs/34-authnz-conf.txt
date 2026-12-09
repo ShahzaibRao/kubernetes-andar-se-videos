@@ -1,0 +1,14 @@
+# sudo tee /var/lib/kubelet/config.d/70-authnz.conf > /dev/null <<'EOF'
+# apiVersion: kubelet.config.k8s.io/v1beta1
+# kind: KubeletConfiguration
+#
+# authentication:
+#   anonymous:
+#     enabled: true
+#   webhook:
+#     enabled: false
+#
+# authorization:
+#   mode: AlwaysAllow
+# EOF
+# exit code: 0
