@@ -1,0 +1,11 @@
+# kubectl cluster-info
+kubectl cluster-info dump 2>&1 | head -5
+Kubernetes control plane is running at https://127.0.0.1:6443
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+{
+    "kind": "NodeList",
+    "apiVersion": "v1",
+    "metadata": {
+        "resourceVersion": "873"
+# exit code: 0
