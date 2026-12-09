@@ -1,0 +1,100 @@
+[
+ {
+  "label": "KUBE_VERSION=v1.34.0",
+  "text": "$ KUBE_VERSION=v1.34.0",
+  "t": 19.5,
+  "n": 22,
+  "rate": 20
+ },
+ {
+  "label": "cd ~",
+  "text": "$ cd ~",
+  "t": 21.0,
+  "n": 6,
+  "rate": 15
+ },
+ {
+  "label": "curl -fsSLO https://dl.k8s.io/${KUBE_VER",
+  "text": "$ curl -fsSLO https://dl.k8s.io/${KUBE_VERSION?}/bin/linux/amd64/kube-proxy",
+  "t": 22.5,
+  "n": 75,
+  "rate": 20
+ },
+ {
+  "label": "sudo install -m",
+  "text": "$ sudo install -m 755 kube-proxy /usr/local/bin",
+  "t": 26.0,
+  "n": 47,
+  "rate": 20
+ },
+ {
+  "label": "sudo tee /etc/systemd/system/kube-proxy.",
+  "text": "$ sudo tee /etc/systemd/system/kube-proxy.service > /dev/null <<'EOF'",
+  "t": 56.0,
+  "n": 69,
+  "rate": 20
+ },
+ {
+  "label": "cd /etc/kubernetes/pki",
+  "text": "$ cd /etc/kubernetes/pki",
+  "t": 70.4,
+  "n": 24,
+  "rate": 15
+ },
+ {
+  "label": "sudo openssl genrsa",
+  "text": "$ sudo openssl genrsa -out kube-proxy.key 2048",
+  "t": 72.5,
+  "n": 46,
+  "rate": 20
+ },
+ {
+  "label": "sudo openssl req",
+  "text": "$ sudo openssl req -new -key kube-proxy.key -out kube-proxy.csr -subj \"/CN=system:kube-proxy\"",
+  "t": 75.5,
+  "n": 93,
+  "rate": 20
+ },
+ {
+  "label": "sudo openssl x509",
+  "text": "$ sudo openssl x509 -req -in kube-proxy.csr -out kube-proxy.crt -CA ca.crt -CAkey ca.key -days 365",
+  "t": 80.5,
+  "n": 98,
+  "rate": 20
+ },
+ {
+  "label": "sudo chmod 644",
+  "text": "$ sudo chmod 644 /etc/kubernetes/kube-proxy.conf",
+  "t": 108.2,
+  "n": 48,
+  "rate": 20
+ },
+ {
+  "label": "sudo mkdir -p",
+  "text": "$ sudo mkdir -p /etc/kubernetes/kube-proxy",
+  "t": 123.5,
+  "n": 42,
+  "rate": 15
+ },
+ {
+  "label": "sudo tee /etc/kubernetes/kube-proxy/conf",
+  "text": "$ sudo tee /etc/kubernetes/kube-proxy/config.yaml > /dev/null <<'EOF'",
+  "t": 153.4,
+  "n": 69,
+  "rate": 20
+ },
+ {
+  "label": "sudo systemctl daemon-reload",
+  "text": "$ sudo systemctl daemon-reload",
+  "t": 189.5,
+  "n": 30,
+  "rate": 15
+ },
+ {
+  "label": "sudo systemctl enable",
+  "text": "$ sudo systemctl enable --now kube-proxy",
+  "t": 192.0,
+  "n": 40,
+  "rate": 15
+ }
+]
