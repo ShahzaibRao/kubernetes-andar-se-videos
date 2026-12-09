@@ -1,0 +1,4 @@
+# sudo curl -sk --cert /var/lib/kubelet/pki/kubelet-client-current.pem --key /var/lib/kubelet/pki/kubelet-client-current.pem --cacert /etc/kubernetes/pki/ca.crt https://localhost:10250/healthz
+# echo
+ok
+# exit code: 0
