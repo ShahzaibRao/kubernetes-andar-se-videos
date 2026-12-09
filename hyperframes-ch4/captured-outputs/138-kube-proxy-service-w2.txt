@@ -1,0 +1,15 @@
+# sudo tee /etc/systemd/system/kube-proxy.service > /dev/null <<'EOF'
+# [Unit]
+# Description=Kubernetes service proxy
+# Documentation=https://github.com/kubernetes/kubernetes
+#
+# [Service]
+# ExecStart=/usr/local/bin/kube-proxy --config=/etc/kubernetes/kube-proxy/config.yaml
+#
+# Restart=on-failure
+# RestartSec=3
+#
+# [Install]
+# WantedBy=multi-user.target
+# EOF
+# exit code: 0
