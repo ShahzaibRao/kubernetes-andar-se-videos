@@ -1,0 +1,7 @@
+# KUBE_VERSION=v1.34.0
+cd ~
+curl -fsSLO https://dl.k8s.io/${KUBE_VERSION}/bin/linux/amd64/kube-apiserver
+sudo install -m 755 kube-apiserver /usr/local/bin
+ls -l /usr/local/bin/kube-apiserver
+-rwxr-xr-x 1 root root 84046008 Dec  6 10:28 /usr/local/bin/kube-apiserver
+# exit code: 0
