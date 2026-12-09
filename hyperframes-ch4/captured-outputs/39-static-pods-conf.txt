@@ -1,0 +1,7 @@
+# sudo tee /var/lib/kubelet/config.d/50-static-pods.conf > /dev/null <<'EOF'
+# apiVersion: kubelet.config.k8s.io/v1beta1
+# kind: KubeletConfiguration
+#
+# staticPodPath: /etc/kubernetes/manifests
+# EOF
+# exit code: 0
