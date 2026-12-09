@@ -1,0 +1,44 @@
+# kubectl get node worker-01 -o yaml
+apiVersion: v1
+kind: Node
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","kind":"Node","metadata":{"annotations":{},"name":"worker-01"},"status":{"allocatable":{"cpu":"4","memory":"8Gi","pods":"110"},"capacity":{"cpu":"4","memory":"8Gi","pods":"110"},"conditions":[{"status":"True","type":"Ready"}]}}
+  creationTimestamp: "2026-12-06T10:31:56Z"
+  name: worker-01
+  resourceVersion: "255"
+  uid: 979fbfe3-f142-476c-9f13-c77af408bdb4
+spec:
+  taints:
+  - effect: NoSchedule
+    key: node.kubernetes.io/not-ready
+status:
+  allocatable:
+    cpu: "4"
+    memory: 8Gi
+    pods: "110"
+  capacity:
+    cpu: "4"
+    memory: 8Gi
+    pods: "110"
+  conditions:
+  - lastHeartbeatTime: null
+    lastTransitionTime: null
+    status: "True"
+    type: Ready
+  daemonEndpoints:
+    kubeletEndpoint:
+      Port: 0
+  nodeInfo:
+    architecture: ""
+    bootID: ""
+    containerRuntimeVersion: ""
+    kernelVersion: ""
+    kubeProxyVersion: ""
+    kubeletVersion: ""
+    machineID: ""
+    operatingSystem: ""
+    osImage: ""
+    systemUUID: ""
+# exit code: 0
