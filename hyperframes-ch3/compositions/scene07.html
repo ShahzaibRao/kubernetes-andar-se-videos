@@ -1,0 +1,683 @@
+<template>
+  <style>
+    /* Scene 07 — Chapter 3 Segment 7: "Pehle fail dikhao: token auth"
+       (183.9667s = 5519 frames @30fps; voice 183.4667s).
+       Word-sync: word-times/seg07-small.json PRIMARY (318 words, first
+       0.0s, last 180.54s); seg07-base.json (94 words, first word 31.22s)
+       ONLY as cross-check after 31s — it missed the opening entirely.
+       Energy-checked against assets/seg07.wav (0.25s RMS bins): beats
+       adjusted where whisper misaligned — header 0.5 (small 0.0),
+       FAIL 90.0 (small 89.46, wav silent 89-90s), token-curl typing
+       96.5 (small "curl" 99.52 is the tail; speech runs 96.25-99.5),
+       namespaces result 103.25 (small 102.8, wav silent 102-103.25),
+       jq intro 106.0 (small 105.0, wav silent 105-106), jq typing
+       110.0 (small 109.32, wav silent 109-110), CRUD header 119.75
+       (small 119.32), POST row 127.5 (small 127.16), GET row 134.75
+       (small 134.34), labels chip 148.0 (small collapsed span), label
+       result 152.0 (small 151.84), rule line4 163.25 (small 162.84),
+       kubectl card 169.5 (small 169.32), "koi jaadu" 176.75 (small
+       176.4). ESTIMATED beats (both models fail / garbled): flag2
+       path 46.56, flag3 "Node,RBAC" 52.42, auth-modes line 56.75
+       (energy onset; small 58.08), "order mein evaluate" 59.08,
+       "default deny" 64.38 (collapsed 5.2s span start). Garbled
+       regions: flags 41-54s (both models garble the flag names; base
+       agrees flag1 ~41.1s), auth-modes 58-72s (small collapses words).
+       Flat palette (locked): bg #0b0e13, panels #1c2530, borders
+       #33414f, orange #f59e0b, green #22c55e (success/healthy only),
+       muted #8b98a5, red #ef4444 (FAIL only). Entrances: 0.5s
+       ease-in-out fade + 8px rise (Ch1/Ch2 pattern). Every reveal
+       gets a ding (69 total). SFX cue in master: "error buzz FAIL
+       par; ding namespaces list par" — ONE buzz at 90.0 (FAIL).
+       Phases replace each other via finite clip durations: phase 1
+       ends 30.82 (echo terminal persists to 35.0 so its 81-char
+       typing completes at 31.12), unit phase ends 72.7, auth/Node-RBAC
+       panels persist to 82.32 (no overlap with restart panel),
+       restart+FAIL ends 93.7, token+jq ends 119.75, CRUD ends 153.1,
+       rule+kubectl persist to end. No [VERIFY ON VM] flags in this
+       segment — FAIL is shown as an indicator only, never invented
+       output text; the namespaces results are green success pills,
+       never invented namespace names. CRUD commands are fade-in
+       rows (not typewriter): narration outruns 15 chars/s typing
+       (4 commands, ~560 chars in 26s). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    /* top-level clips only: the nested echo-terminal line carries
+       class=clip too but must stay in flow inside .term-body */
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel .ptitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+      padding: 20px 30px;
+    }
+    .card .cnum {
+      color: #f59e0b;
+      font-size: 44px;
+      font-weight: 900;
+    }
+    .card .ctitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+    .card .csub {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .pill.big { font-size: 36px; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .box {
+      border-radius: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .box.plain {
+      background: #12161d;
+      border: 2px solid #33414f;
+      color: #e5e5f0;
+      font-size: 28px;
+    }
+    .box.plain b { color: #f59e0b; }
+    .row {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+    }
+    .crow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: #e5e5f0;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+  </style>
+  <div id="root" data-composition-id="scene07" data-width="1920" data-height="1080">
+    <!-- Header: "Ab" 0.5s (energy; small 0.0) -->
+    <div id="scene07-header" class="clip header" data-start="0.5" data-duration="183.4667" data-track-index="1">
+      <div id="scene07-header-in">
+        <div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div>
+        <div class="title">Pehle fail dikhao &mdash; token auth</div>
+      </div>
+    </div>
+
+    <!-- ============ PHASE 1: intro + invalid combo + tokens.csv (ends 30.82) ============ -->
+    <!-- Door 1: authentication 0.88s -->
+    <div id="scene07-door1" class="clip card" data-start="0.88" data-duration="29.94" data-track-index="2" style="left:80px; top:170px; width:860px; height:170px;">
+      <div id="scene07-door1-in">
+        <div class="cnum">1</div>
+        <div class="ctitle">AUTHENTICATION</div>
+        <div class="csub">tum kaun ho</div>
+      </div>
+    </div>
+    <!-- Door 2: authorization 1.66s -->
+    <div id="scene07-door2" class="clip card" data-start="1.66" data-duration="29.16" data-track-index="2" style="left:980px; top:170px; width:860px; height:170px;">
+      <div id="scene07-door2-in">
+        <div class="cnum">2</div>
+        <div class="ctitle">AUTHORIZATION</div>
+        <div class="csub">tum kya kar sakte ho</div>
+      </div>
+    </div>
+    <!-- "Pehle fail dikhate hain" 2.42s -->
+    <div id="scene07-failline" class="clip line" data-start="2.42" data-duration="28.4" data-track-index="3" style="left:80px; top:370px; width:1760px; height:40px; font-size:30px;">
+      <div id="scene07-failline-in">Pehle fail dikhate hain</div>
+    </div>
+
+    <!-- Invalid-combo panel: "Default mein" 4.96s -->
+    <div id="scene07-inv" class="clip panel" data-start="4.96" data-duration="25.86" data-track-index="2" style="left:80px; top:430px; width:860px; height:330px;"></div>
+    <div id="scene07-invtitle" class="clip line" data-start="4.96" data-duration="25.86" data-track-index="3" style="left:110px; top:455px; width:800px; height:40px; font-size:30px;">
+      <div id="scene07-invtitle-in">Default mein</div>
+    </div>
+    <!-- anonymous chip 6.42s -->
+    <div id="scene07-anon" class="clip chip mono" data-start="6.42" data-duration="24.4" data-track-index="3" style="left:110px; top:510px; width:280px; height:56px;">
+      <div id="scene07-anon-in">anonymous</div>
+    </div>
+    <!-- plus 6.42s -->
+    <div id="scene07-plus" class="clip line" data-start="6.42" data-duration="24.4" data-track-index="3" style="left:405px; top:510px; width:40px; height:56px; font-size:30px; display:flex; align-items:center; justify-content:center;">
+      <div id="scene07-plus-in">+</div>
+    </div>
+    <!-- AlwaysAllow chip 7.46s -->
+    <div id="scene07-always" class="clip chip mono" data-start="7.46" data-duration="23.36" data-track-index="3" style="left:460px; top:510px; width:300px; height:56px;">
+      <div id="scene07-always-in">AlwaysAllow</div>
+    </div>
+    <!-- = INVALID pill 9.18s -->
+    <div id="scene07-invalid" class="clip pill red" data-start="9.18" data-duration="21.64" data-track-index="3" style="left:110px; top:590px; width:280px; height:56px;">
+      <div id="scene07-invalid-in">= INVALID</div>
+    </div>
+    <!-- "apiserver anonymous ko" 9.92s -->
+    <div id="scene07-disable1" class="clip line" data-start="9.92" data-duration="20.9" data-track-index="3" style="left:110px; top:665px; width:800px; height:34px;">
+      <div id="scene07-disable1-in">apiserver anonymous ko</div>
+    </div>
+    <!-- "khud disable kar deta hai" 12.48s -->
+    <div id="scene07-disable2" class="clip line" data-start="12.48" data-duration="18.34" data-track-index="3" style="left:110px; top:700px; width:800px; height:34px;">
+      <div id="scene07-disable2-in">khud disable kar deta hai</div>
+    </div>
+
+    <!-- tokens.csv panel 16.38s -->
+    <div id="scene07-csv" class="clip panel" data-start="16.38" data-duration="14.44" data-track-index="2" style="left:980px; top:430px; width:860px; height:330px;"></div>
+    <div id="scene07-csvtitle" class="clip utitle" data-start="16.38" data-duration="14.44" data-track-index="3" style="left:1010px; top:455px; width:800px; height:44px;">
+      <div id="scene07-csvtitle-in">tokens.csv</div>
+    </div>
+    <div id="scene07-csvsub" class="clip line muted" data-start="16.38" data-duration="14.44" data-track-index="3" style="left:1010px; top:505px; width:800px; height:30px;">
+      <div id="scene07-csvsub-in">static token file</div>
+    </div>
+    <!-- CSV content parts: "iximiuz," 19.48s -->
+    <div id="scene07-csv1" class="clip codeline" data-start="19.48" data-duration="11.34" data-track-index="3" style="left:1010px; top:570px; width:140px; height:40px;">
+      <div id="scene07-csv1-in">iximiuz,</div>
+    </div>
+    <!-- "admin, admin," 21.86s -->
+    <div id="scene07-csv2" class="clip codeline" data-start="21.86" data-duration="8.96" data-track-index="3" style="left:1150px; top:570px; width:210px; height:40px;">
+      <div id="scene07-csv2-in">admin, admin,</div>
+    </div>
+    <!-- "system:masters" 23.12s -->
+    <div id="scene07-csv3" class="clip codeline" data-start="23.12" data-duration="7.7" data-track-index="3" style="left:1360px; top:570px; width:220px; height:40px;">
+      <div id="scene07-csv3-in">system:masters</div>
+    </div>
+
+    <!-- TOKEN pill: "Is liye pehle token lagate hain" 14.56s -->
+    <div id="scene07-tokenpill" class="clip pill orange" data-start="14.56" data-duration="16.26" data-track-index="3" style="left:80px; top:790px; width:560px; height:56px;">
+      <div id="scene07-tokenpill-in">Is liye pehle token lagate hain</div>
+    </div>
+
+    <!-- Echo terminal 25.31s (persists to 35.0 so typing completes) -->
+    <div id="scene07-term-echo" class="clip term" data-start="25.31" data-duration="9.69" data-track-index="2" style="left:80px; top:870px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="scene07-echo" class="clip tline cmd" data-start="25.72" data-duration="9.28" data-track-index="4"><span id="scene07-echo-t" class="tw" style="--nch:81">$ echo &quot;iximiuz,admin,admin,system:masters&quot; | sudo tee /etc/kubernetes/tokens.csv</span><span id="scene07-echo-c" class="caret">&#9612;</span></div></div></div>
+
+    <!-- ============ PHASE 2: unit file dobara (ends 72.7) ============ -->
+    <div id="scene07-unit" class="clip panel" data-start="30.82" data-duration="41.88" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"></div>
+    <div id="scene07-unittitle" class="clip utitle" data-start="30.82" data-duration="41.88" data-track-index="3" style="left:110px; top:175px; width:1200px; height:44px;">
+      <div id="scene07-unittitle-in">kube-apiserver.service &mdash; dobara</div>
+    </div>
+    <!-- "purani overwrite ho jati hai" 33.56s -->
+    <div id="scene07-overwrite" class="clip line" data-start="33.56" data-duration="39.14" data-track-index="3" style="left:110px; top:240px; width:1200px; height:34px;">
+      <div id="scene07-overwrite-in">purani overwrite ho jati hai</div>
+    </div>
+    <!-- "Baaki sab waisa hi hai" 36.02s -->
+    <div id="scene07-baaki" class="clip line" data-start="36.02" data-duration="36.68" data-track-index="3" style="left:110px; top:285px; width:1200px; height:34px;">
+      <div id="scene07-baaki-in">Baaki sab waisa hi hai</div>
+    </div>
+    <!-- "sirf teen lines add karta hoon" 37.7s -->
+    <div id="scene07-teen" class="clip pill orange" data-start="37.7" data-duration="35" data-track-index="3" style="left:110px; top:335px; width:520px; height:56px;">
+      <div id="scene07-teen-in">sirf teen lines add karta hoon</div>
+    </div>
+    <!-- flag 1: --anonymous-auth=false 41.04s -->
+    <div id="scene07-flag1" class="clip chip mono" data-start="41.04" data-duration="31.66" data-track-index="3" style="left:110px; top:420px; width:380px; height:60px;">
+      <div id="scene07-flag1-in">--anonymous-auth=false</div>
+    </div>
+    <!-- flag 2a: --token-auth-file= 43.22s -->
+    <div id="scene07-flag2a" class="clip chip mono" data-start="43.22" data-duration="29.48" data-track-index="3" style="left:110px; top:500px; width:320px; height:60px;">
+      <div id="scene07-flag2a-in">--token-auth-file=</div>
+    </div>
+    <!-- flag 2b: /etc/kubernetes/tokens.csv 46.56s (estimated) -->
+    <div id="scene07-flag2b" class="clip chip mono" data-start="46.56" data-duration="26.14" data-track-index="3" style="left:450px; top:500px; width:450px; height:60px;">
+      <div id="scene07-flag2b-in">/etc/kubernetes/tokens.csv</div>
+    </div>
+    <!-- flag 3a: --authorization-mode= 50.3s -->
+    <div id="scene07-flag3a" class="clip chip mono" data-start="50.3" data-duration="22.4" data-track-index="3" style="left:110px; top:580px; width:360px; height:60px;">
+      <div id="scene07-flag3a-in">--authorization-mode=</div>
+    </div>
+    <!-- flag 3b: Node,RBAC 52.42s (estimated) -->
+    <div id="scene07-flag3b" class="clip chip mono orange" data-start="52.42" data-duration="20.28" data-track-index="3" style="left:490px; top:580px; width:200px; height:60px;">
+      <div id="scene07-flag3b-in">Node,RBAC</div>
+    </div>
+
+    <!-- Auth-modes panel 56.75s (persists to 82.32) -->
+    <div id="scene07-auth" class="clip panel" data-start="56.75" data-duration="25.57" data-track-index="2" style="left:80px; top:740px; width:860px; height:220px;"></div>
+    <!-- "Authorization modes" 56.75s (energy; small 58.08) -->
+    <div id="scene07-authline1" class="clip line" data-start="56.75" data-duration="25.57" data-track-index="3" style="left:110px; top:765px; width:800px; height:34px;">
+      <div id="scene07-authline1-in">Authorization modes</div>
+    </div>
+    <!-- "order mein evaluate hote hain" 59.08s (estimated) -->
+    <div id="scene07-authline2" class="clip line" data-start="59.08" data-duration="23.24" data-track-index="3" style="left:110px; top:810px; width:800px; height:34px;">
+      <div id="scene07-authline2-in">order mein evaluate hote hain</div>
+    </div>
+    <!-- "default deny" 64.38s (estimated) -->
+    <div id="scene07-deny" class="clip pill orange" data-start="64.38" data-duration="17.94" data-track-index="3" style="left:110px; top:860px; width:320px; height:56px;">
+      <div id="scene07-deny-in">default deny</div>
+    </div>
+
+    <!-- Node/RBAC panel 69.58s (persists to 82.32) -->
+    <div id="scene07-nbr" class="clip panel" data-start="69.58" data-duration="12.74" data-track-index="2" style="left:980px; top:740px; width:860px; height:220px;"></div>
+    <!-- Node card 69.58s -->
+    <div id="scene07-node" class="clip box plain" data-start="69.58" data-duration="12.74" data-track-index="3" style="left:1010px; top:765px; width:800px; height:80px;">
+      <div id="scene07-node-in"><b>Node</b>&nbsp;&rarr; kubelet apne Node tak</div>
+    </div>
+    <!-- RBAC card 70.7s -->
+    <div id="scene07-rbac" class="clip box plain" data-start="70.7" data-duration="11.62" data-track-index="3" style="left:1010px; top:865px; width:800px; height:80px;">
+      <div id="scene07-rbac-in"><b>RBAC</b>&nbsp;&rarr; baaki sab role se</div>
+    </div>
+
+    <!-- ============ PHASE 3: restart + curl FAIL (ends 93.7) ============ -->
+    <div id="scene07-restart" class="clip panel" data-start="72.7" data-duration="21" data-track-index="2" style="left:80px; top:150px; width:1760px; height:240px;"></div>
+    <div id="scene07-restarttitle" class="clip stitle" data-start="72.7" data-duration="21" data-track-index="3" style="left:110px; top:175px; width:800px; height:44px;">
+      <div id="scene07-restarttitle-in">Restart karo</div>
+    </div>
+    <!-- daemon-reload typing 73.14s -->
+    <div id="scene07-reload" class="clip tline cmd" data-start="73.14" data-duration="20.56" data-track-index="4" style="left:110px; top:245px; width:1000px; font-size:22px;"><span id="scene07-reload-t" class="tw" style="--nch:30">$ sudo systemctl daemon-reload</span><span id="scene07-reload-c" class="caret">&#9612;</span></div>
+    <!-- restart typing 77.52s -->
+    <div id="scene07-restartcmd" class="clip tline cmd" data-start="77.52" data-duration="16.18" data-track-index="4" style="left:110px; top:295px; width:1200px; font-size:22px;"><span id="scene07-restartcmd-t" class="tw" style="--nch:39">$ sudo systemctl restart kube-apiserver</span><span id="scene07-restartcmd-c" class="caret">&#9612;</span></div>
+
+    <div id="scene07-curlpanel" class="clip panel" data-start="82.32" data-duration="11.38" data-track-index="2" style="left:80px; top:420px; width:1760px; height:400px;"></div>
+    <div id="scene07-curltitle" class="clip stitle" data-start="82.32" data-duration="11.38" data-track-index="3" style="left:110px; top:445px; width:800px; height:44px;">
+      <div id="scene07-curltitle-in">curl &mdash; bina token</div>
+    </div>
+    <!-- curl no-token typing 83.12s -->
+    <div id="scene07-curlcmd" class="clip tline cmd" data-start="83.12" data-duration="10.58" data-track-index="4" style="left:110px; top:515px; width:1600px; font-size:22px;"><span id="scene07-curlcmd-t" class="tw" style="--nch:53">$ curl -f -k https://localhost:6443/api/v1/namespaces</span><span id="scene07-curlcmd-c" class="caret">&#9612;</span></div>
+    <!-- BINA TOKEN pill 85.48s -->
+    <div id="scene07-bina" class="clip pill red" data-start="85.48" data-duration="8.22" data-track-index="3" style="left:110px; top:575px; width:300px; height:56px;">
+      <div id="scene07-bina-in">BINA TOKEN</div>
+    </div>
+    <!-- FAIL pill 90.0s (energy; small 89.46) — BUZZ here -->
+    <div id="scene07-fail" class="clip pill red big" data-start="90" data-duration="3.7" data-track-index="3" style="left:110px; top:650px; width:420px; height:80px;">
+      <div id="scene07-fail-in">&#10007; FAIL</div>
+    </div>
+    <!-- "Aur fail hona chahiye" 91.75s (energy; small 91.64) -->
+    <div id="scene07-chahiye" class="clip line" data-start="91.75" data-duration="1.95" data-track-index="3" style="left:560px; top:675px; width:1000px; height:40px; font-size:28px;">
+      <div id="scene07-chahiye-in"><b>&#10003;</b> Aur fail hona chahiye</div>
+    </div>
+
+    <!-- ============ PHASE 4: token curl + jq (ends 119.75) ============ -->
+    <div id="scene07-tokenpanel" class="clip panel" data-start="93.7" data-duration="26.05" data-track-index="2" style="left:80px; top:150px; width:1760px; height:330px;"></div>
+    <div id="scene07-tokentitle" class="clip stitle" data-start="93.7" data-duration="26.05" data-track-index="3" style="left:110px; top:175px; width:1200px; height:44px;">
+      <div id="scene07-tokentitle-in">Ab token ke sath chalao</div>
+    </div>
+    <!-- token curl typing 96.5s (energy; small "curl" 99.52) -->
+    <div id="scene07-tokencmd" class="clip tline cmd" data-start="96.5" data-duration="23.25" data-track-index="4" style="left:110px; top:245px; width:1600px; font-size:22px;"><span id="scene07-tokencmd-t" class="tw" style="--nch:91">$ curl -f -k -H &quot;Authorization: Bearer &lt;redacted&gt;&quot; https://localhost:6443/api/v1/namespaces</span><span id="scene07-tokencmd-c" class="caret">&#9612;</span></div>
+    <!-- namespaces list result 103.25s (energy; small 102.8) -->
+    <div id="scene07-nspill" class="clip pill green" data-start="103.25" data-duration="16.5" data-track-index="3" style="left:110px; top:345px; width:640px; height:60px; font-size:28px;">
+      <div id="scene07-nspill-in">&#10003; namespaces list aa rahi hai</div>
+    </div>
+
+    <div id="scene07-jqpanel" class="clip panel" data-start="106" data-duration="13.75" data-track-index="2" style="left:80px; top:510px; width:1760px; height:330px;"></div>
+    <!-- "Phir jq se sirf naam dekho" 106.0s (energy; small 105.0) -->
+    <div id="scene07-jqintro" class="clip line" data-start="106" data-duration="13.75" data-track-index="3" style="left:110px; top:535px; width:1200px; height:34px;">
+      <div id="scene07-jqintro-in">Phir jq se sirf naam dekho</div>
+    </div>
+    <!-- jq cmd typing 110.0s (energy; small 109.32) -->
+    <div id="scene07-jqcmd" class="clip tline cmd" data-start="110" data-duration="9.75" data-track-index="4" style="left:110px; top:605px; width:1700px; font-size:22px;"><span id="scene07-jqcmd-t" class="tw" style="--nch:124">$ curl -f -k https://127.0.0.1:6443/api/v1/namespaces -H &quot;Authorization: Bearer &lt;redacted&gt;&quot; | jq -r '.items[].metadata.name'</span><span id="scene07-jqcmd-c" class="caret">&#9612;</span></div>
+    <!-- "items ke metadata se naam nikalo" 113.1s -->
+    <div id="scene07-jqline" class="clip line" data-start="113.1" data-duration="6.65" data-track-index="3" style="left:110px; top:660px; width:1200px; height:34px;">
+      <div id="scene07-jqline-in">items ke metadata se naam nikalo</div>
+    </div>
+    <!-- namespaces names result 116.14s -->
+    <div id="scene07-namespill" class="clip pill green" data-start="116.14" data-duration="3.61" data-track-index="3" style="left:110px; top:715px; width:660px; height:60px; font-size:28px;">
+      <div id="scene07-namespill-in">&#10003; namespaces ke naam aa rahe hain</div>
+    </div>
+
+    <!-- ============ PHASE 5: CRUD curls (ends 153.1) ============ -->
+    <div id="scene07-crud" class="clip panel" data-start="119.75" data-duration="33.35" data-track-index="2" style="left:80px; top:150px; width:1760px; height:800px;"></div>
+    <div id="scene07-crudheader" class="clip stitle" data-start="119.75" data-duration="33.35" data-track-index="3" style="left:110px; top:175px; width:1500px; height:44px;">
+      <div id="scene07-crudheader-in">Namespace banao, parho, patch karo &mdash; sab curl se</div>
+    </div>
+    <!-- plan strip: POST 120.04s -->
+    <div id="scene07-chip-post" class="clip chip orange" data-start="120.04" data-duration="33.06" data-track-index="3" style="left:110px; top:240px; width:160px; height:56px;">
+      <div id="scene07-chip-post-in">POST</div>
+    </div>
+    <!-- GET 122.54s -->
+    <div id="scene07-chip-get1" class="clip chip" data-start="122.54" data-duration="30.56" data-track-index="3" style="left:290px; top:240px; width:140px; height:56px;">
+      <div id="scene07-chip-get1-in">GET</div>
+    </div>
+    <!-- PATCH 123.3s -->
+    <div id="scene07-chip-patch" class="clip chip orange" data-start="123.3" data-duration="29.8" data-track-index="3" style="left:450px; top:240px; width:180px; height:56px;">
+      <div id="scene07-chip-patch-in">PATCH</div>
+    </div>
+    <!-- GET 125.32s -->
+    <div id="scene07-chip-get2" class="clip chip" data-start="125.32" data-duration="27.78" data-track-index="3" style="left:650px; top:240px; width:140px; height:56px;">
+      <div id="scene07-chip-get2-in">GET</div>
+    </div>
+    <!-- | jq 136.3s -->
+    <div id="scene07-chip-jq" class="clip chip mono" data-start="136.3" data-duration="16.8" data-track-index="3" style="left:850px; top:240px; width:140px; height:56px;">
+      <div id="scene07-chip-jq-in">| jq</div>
+    </div>
+    <!-- test-curl 130.58s -->
+    <div id="scene07-chip-testcurl" class="clip chip mono orange" data-start="130.58" data-duration="22.52" data-track-index="3" style="left:1010px; top:240px; width:260px; height:56px;">
+      <div id="scene07-chip-testcurl-in">test-curl</div>
+    </div>
+
+    <!-- POST row 127.5s (energy; small 127.16) -->
+    <div id="scene07-row1" class="clip row" data-start="127.5" data-duration="25.6" data-track-index="2" style="left:110px; top:320px; width:1700px; height:100px;"></div>
+    <div id="scene07-row1m" class="clip chip orange" data-start="127.5" data-duration="25.6" data-track-index="3" style="left:130px; top:342px; width:140px; height:56px;">
+      <div id="scene07-row1m-in">POST</div>
+    </div>
+    <div id="scene07-row1t" class="clip crow" data-start="127.5" data-duration="25.6" data-track-index="4" style="left:280px; top:340px; width:1520px; height:60px;"><div id="scene07-row1t-in">curl -f -k https://127.0.0.1:6443/api/v1/namespaces -H &quot;Authorization: Bearer &lt;redacted&gt;&quot; -X POST -H &quot;Content-Type: application/json&quot; -d '{&quot;apiVersion&quot;: &quot;v1&quot;, &quot;kind&quot;: &quot;Namespace&quot;, &quot;metadata&quot;: {&quot;name&quot;: &quot;test-curl&quot;}}'</div></div>
+    <!-- GET row 134.75s (energy; small 134.34) -->
+    <div id="scene07-row2" class="clip row" data-start="134.75" data-duration="18.35" data-track-index="2" style="left:110px; top:432px; width:1700px; height:100px;"></div>
+    <div id="scene07-row2m" class="clip chip" data-start="134.75" data-duration="18.35" data-track-index="3" style="left:130px; top:454px; width:140px; height:56px;">
+      <div id="scene07-row2m-in">GET</div>
+    </div>
+    <div id="scene07-row2t" class="clip crow" data-start="134.75" data-duration="18.35" data-track-index="4" style="left:280px; top:452px; width:1520px; height:60px;"><div id="scene07-row2t-in">curl -f -k https://127.0.0.1:6443/api/v1/namespaces/test-curl -H &quot;Authorization: Bearer &lt;redacted&gt;&quot; | jq</div></div>
+    <!-- PATCH row 140.7s -->
+    <div id="scene07-row3" class="clip row" data-start="140.7" data-duration="12.4" data-track-index="2" style="left:110px; top:544px; width:1700px; height:100px;"></div>
+    <div id="scene07-row3m" class="clip chip orange" data-start="140.7" data-duration="12.4" data-track-index="3" style="left:130px; top:566px; width:140px; height:56px;">
+      <div id="scene07-row3m-in">PATCH</div>
+    </div>
+    <div id="scene07-row3t" class="clip crow" data-start="140.7" data-duration="12.4" data-track-index="4" style="left:280px; top:564px; width:1520px; height:60px;"><div id="scene07-row3t-in">curl -f -k https://127.0.0.1:6443/api/v1/namespaces/test-curl -H &quot;Authorization: Bearer &lt;redacted&gt;&quot; -X PATCH -H &quot;Content-Type: application/merge-patch+json&quot; -d '{&quot;metadata&quot;: {&quot;labels&quot;: {&quot;foo&quot;: &quot;bar&quot;}}}'</div></div>
+    <!-- GET labels row 143.06s -->
+    <div id="scene07-row4" class="clip row" data-start="143.06" data-duration="10.04" data-track-index="2" style="left:110px; top:656px; width:1700px; height:100px;"></div>
+    <div id="scene07-row4m" class="clip chip" data-start="143.06" data-duration="10.04" data-track-index="3" style="left:130px; top:678px; width:140px; height:56px;">
+      <div id="scene07-row4m-in">GET</div>
+    </div>
+    <div id="scene07-row4t" class="clip crow" data-start="143.06" data-duration="10.04" data-track-index="4" style="left:280px; top:676px; width:1520px; height:60px;"><div id="scene07-row4t-in">curl -f -k https://127.0.0.1:6443/api/v1/namespaces/test-curl -H &quot;Authorization: Bearer &lt;redacted&gt;&quot; | jq '.metadata.labels'</div></div>
+    <!-- .metadata.labels chip 148.0s (energy onset) -->
+    <div id="scene07-labels" class="clip chip mono orange" data-start="148" data-duration="5.1" data-track-index="3" style="left:110px; top:780px; width:300px; height:56px;">
+      <div id="scene07-labels-in">.metadata.labels</div>
+    </div>
+    <!-- label result 152.0s (energy; small 151.84) -->
+    <div id="scene07-result" class="clip pill green" data-start="152" data-duration="1.1" data-track-index="3" style="left:430px; top:780px; width:560px; height:56px; font-size:28px;">
+      <div id="scene07-result-in">&#10003; label lag gaya &mdash; foo=bar</div>
+    </div>
+
+    <!-- ============ PHASE 6: rule + kubectl (to end) ============ -->
+    <div id="scene07-rule" class="clip panel" data-start="153.1" data-duration="30.8667" data-track-index="2" style="left:80px; top:150px; width:860px; height:620px;"></div>
+    <div id="scene07-ruletitle" class="clip ylabel" data-start="153.1" data-duration="30.8667" data-track-index="3" style="left:110px; top:175px; width:800px; height:40px;">
+      <div id="scene07-ruletitle-in">MERA RULE &mdash; YAAD RAKHO</div>
+    </div>
+    <!-- "Error aaye to usay chhupao mat" 155.8s -->
+    <div id="scene07-rule1" class="clip line" data-start="155.8" data-duration="28.1667" data-track-index="3" style="left:110px; top:250px; width:800px; height:34px;">
+      <div id="scene07-rule1-in">Error aaye to usay chhupao mat</div>
+    </div>
+    <!-- "Log parho, phir fix karo" 158.34s -->
+    <div id="scene07-rule2" class="clip line" data-start="158.34" data-duration="25.6267" data-track-index="3" style="left:110px; top:310px; width:800px; height:34px;">
+      <div id="scene07-rule2-in">Log parho, phir fix karo</div>
+    </div>
+    <!-- "Yehi asal debugging hai" 160.3s -->
+    <div id="scene07-rule3" class="clip line" data-start="160.3" data-duration="23.6667" data-track-index="3" style="left:110px; top:370px; width:800px; height:34px;">
+      <div id="scene07-rule3-in">Yehi asal debugging hai</div>
+    </div>
+    <!-- "Aur is course mein jab error aaye ga," 163.25s (energy; small 162.84) -->
+    <div id="scene07-rule4a" class="clip line" data-start="163.25" data-duration="20.7167" data-track-index="3" style="left:110px; top:440px; width:800px; height:34px;">
+      <div id="scene07-rule4a-in">Aur is course mein jab error aaye ga,</div>
+    </div>
+    <!-- "main bhi yahi karoon ga" 165.4s -->
+    <div id="scene07-rule4b" class="clip line" data-start="165.4" data-duration="18.5667" data-track-index="3" style="left:110px; top:490px; width:800px; height:34px;">
+      <div id="scene07-rule4b-in">main bhi yahi karoon ga</div>
+    </div>
+    <!-- "hum log parhen ge, phir fix karen ge" 166.28s -->
+    <div id="scene07-rule4c" class="clip line" data-start="166.28" data-duration="17.6867" data-track-index="3" style="left:110px; top:540px; width:800px; height:34px;">
+      <div id="scene07-rule4c-in">hum log parhen ge, phir fix karen ge</div>
+    </div>
+
+    <div id="scene07-kc" class="clip panel" data-start="169.5" data-duration="14.4667" data-track-index="2" style="left:980px; top:150px; width:860px; height:620px;"></div>
+    <div id="scene07-kctitle" class="clip utitle" data-start="169.5" data-duration="14.4667" data-track-index="3" style="left:1010px; top:175px; width:800px; height:50px; font-size:40px;">
+      <div id="scene07-kctitle-in">kubectl</div>
+    </div>
+    <!-- "andar se yahi karta hai" 169.5s (energy; small 169.32) -->
+    <div id="scene07-kcline1" class="clip line" data-start="169.5" data-duration="14.4667" data-track-index="3" style="left:1010px; top:250px; width:800px; height:34px;">
+      <div id="scene07-kcline1-in">andar se yahi karta hai</div>
+    </div>
+    <!-- "HTTP request bhejta hai" 173.46s -->
+    <div id="scene07-kcline2" class="clip line" data-start="173.46" data-duration="10.5067" data-track-index="3" style="left:1010px; top:320px; width:800px; height:34px;">
+      <div id="scene07-kcline2-in">&rarr; <b>HTTP</b> request bhejta hai</div>
+    </div>
+    <!-- "kubectl koi jaadu nahi hai" 176.75s (energy; small 176.4) -->
+    <div id="scene07-kcline3" class="clip line" data-start="176.75" data-duration="7.2167" data-track-index="3" style="left:1010px; top:390px; width:800px; height:34px;">
+      <div id="scene07-kcline3-in">kubectl koi jaadu nahi hai</div>
+    </div>
+    <!-- closing pill "API ka dostana chehra" 178.56s -->
+    <div id="scene07-kcpill" class="clip pill orange" data-start="178.56" data-duration="5.4067" data-track-index="3" style="left:1010px; top:470px; width:480px; height:64px; font-size:28px;">
+      <div id="scene07-kcpill-in">API ka dostana chehra</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#scene07-header", "#scene07-header-in", 0.5);
+    fadeIn("#scene07-door1", "#scene07-door1-in", 0.88);
+    fadeIn("#scene07-door2", "#scene07-door2-in", 1.66);
+    fadeIn("#scene07-failline", "#scene07-failline-in", 2.42);
+    fadeIn("#scene07-inv", null, 4.96);
+    fadeIn("#scene07-invtitle", "#scene07-invtitle-in", 4.96);
+    fadeIn("#scene07-anon", "#scene07-anon-in", 6.42);
+    fadeIn("#scene07-plus", "#scene07-plus-in", 6.42);
+    fadeIn("#scene07-always", "#scene07-always-in", 7.46);
+    fadeIn("#scene07-invalid", "#scene07-invalid-in", 9.18);
+    fadeIn("#scene07-disable1", "#scene07-disable1-in", 9.92);
+    fadeIn("#scene07-disable2", "#scene07-disable2-in", 12.48);
+    fadeIn("#scene07-tokenpill", "#scene07-tokenpill-in", 14.56);
+    fadeIn("#scene07-csv", null, 16.38);
+    fadeIn("#scene07-csvtitle", "#scene07-csvtitle-in", 16.38);
+    fadeIn("#scene07-csvsub", "#scene07-csvsub-in", 16.38);
+    fadeIn("#scene07-csv1", "#scene07-csv1-in", 19.48);
+    fadeIn("#scene07-csv2", "#scene07-csv2-in", 21.86);
+    fadeIn("#scene07-csv3", "#scene07-csv3-in", 23.12);
+    fadeIn("#scene07-term-echo", null, 25.31);
+    fadeIn("#scene07-unit", null, 30.82);
+    fadeIn("#scene07-unittitle", "#scene07-unittitle-in", 30.82);
+    fadeIn("#scene07-overwrite", "#scene07-overwrite-in", 33.56);
+    fadeIn("#scene07-baaki", "#scene07-baaki-in", 36.02);
+    fadeIn("#scene07-teen", "#scene07-teen-in", 37.7);
+    fadeIn("#scene07-flag1", "#scene07-flag1-in", 41.04);
+    fadeIn("#scene07-flag2a", "#scene07-flag2a-in", 43.22);
+    fadeIn("#scene07-flag2b", "#scene07-flag2b-in", 46.56);
+    fadeIn("#scene07-flag3a", "#scene07-flag3a-in", 50.3);
+    fadeIn("#scene07-flag3b", "#scene07-flag3b-in", 52.42);
+    fadeIn("#scene07-auth", null, 56.75);
+    fadeIn("#scene07-authline1", "#scene07-authline1-in", 56.75);
+    fadeIn("#scene07-authline2", "#scene07-authline2-in", 59.08);
+    fadeIn("#scene07-deny", "#scene07-deny-in", 64.38);
+    fadeIn("#scene07-nbr", null, 69.58);
+    fadeIn("#scene07-node", "#scene07-node-in", 69.58);
+    fadeIn("#scene07-rbac", "#scene07-rbac-in", 70.7);
+    fadeIn("#scene07-restart", null, 72.7);
+    fadeIn("#scene07-restarttitle", "#scene07-restarttitle-in", 72.7);
+    fadeIn("#scene07-curlpanel", null, 82.32);
+    fadeIn("#scene07-curltitle", "#scene07-curltitle-in", 82.32);
+    fadeIn("#scene07-bina", "#scene07-bina-in", 85.48);
+    fadeIn("#scene07-fail", "#scene07-fail-in", 90);
+    fadeIn("#scene07-chahiye", "#scene07-chahiye-in", 91.75);
+    fadeIn("#scene07-tokenpanel", null, 93.7);
+    fadeIn("#scene07-tokentitle", "#scene07-tokentitle-in", 93.7);
+    fadeIn("#scene07-nspill", "#scene07-nspill-in", 103.25);
+    fadeIn("#scene07-jqpanel", null, 106);
+    fadeIn("#scene07-jqintro", "#scene07-jqintro-in", 106);
+    fadeIn("#scene07-jqline", "#scene07-jqline-in", 113.1);
+    fadeIn("#scene07-namespill", "#scene07-namespill-in", 116.14);
+    fadeIn("#scene07-crud", null, 119.75);
+    fadeIn("#scene07-crudheader", "#scene07-crudheader-in", 119.75);
+    fadeIn("#scene07-chip-post", "#scene07-chip-post-in", 120.04);
+    fadeIn("#scene07-chip-get1", "#scene07-chip-get1-in", 122.54);
+    fadeIn("#scene07-chip-patch", "#scene07-chip-patch-in", 123.3);
+    fadeIn("#scene07-chip-get2", "#scene07-chip-get2-in", 125.32);
+    fadeIn("#scene07-chip-testcurl", "#scene07-chip-testcurl-in", 130.58);
+    fadeIn("#scene07-chip-jq", "#scene07-chip-jq-in", 136.3);
+    fadeIn("#scene07-row1", null, 127.5);
+    fadeIn("#scene07-row1m", "#scene07-row1m-in", 127.5);
+    fadeIn("#scene07-row1t", "#scene07-row1t-in", 127.5);
+    fadeIn("#scene07-row2", null, 134.75);
+    fadeIn("#scene07-row2m", "#scene07-row2m-in", 134.75);
+    fadeIn("#scene07-row2t", "#scene07-row2t-in", 134.75);
+    fadeIn("#scene07-row3", null, 140.7);
+    fadeIn("#scene07-row3m", "#scene07-row3m-in", 140.7);
+    fadeIn("#scene07-row3t", "#scene07-row3t-in", 140.7);
+    fadeIn("#scene07-row4", null, 143.06);
+    fadeIn("#scene07-row4m", "#scene07-row4m-in", 143.06);
+    fadeIn("#scene07-row4t", "#scene07-row4t-in", 143.06);
+    fadeIn("#scene07-labels", "#scene07-labels-in", 148);
+    fadeIn("#scene07-result", "#scene07-result-in", 152);
+    fadeIn("#scene07-rule", null, 153.1);
+    fadeIn("#scene07-ruletitle", "#scene07-ruletitle-in", 153.1);
+    fadeIn("#scene07-rule1", "#scene07-rule1-in", 155.8);
+    fadeIn("#scene07-rule2", "#scene07-rule2-in", 158.34);
+    fadeIn("#scene07-rule3", "#scene07-rule3-in", 160.3);
+    fadeIn("#scene07-rule4a", "#scene07-rule4a-in", 163.25);
+    fadeIn("#scene07-rule4b", "#scene07-rule4b-in", 165.4);
+    fadeIn("#scene07-rule4c", "#scene07-rule4c-in", 166.28);
+    fadeIn("#scene07-kc", null, 169.5);
+    fadeIn("#scene07-kctitle", "#scene07-kctitle-in", 169.5);
+    fadeIn("#scene07-kcline1", "#scene07-kcline1-in", 169.5);
+    fadeIn("#scene07-kcline2", "#scene07-kcline2-in", 173.46);
+    fadeIn("#scene07-kcline3", "#scene07-kcline3-in", 176.75);
+    fadeIn("#scene07-kcpill", "#scene07-kcpill-in", 178.56);
+    lineFade("#scene07-echo", 25.72);
+    lineFade("#scene07-reload", 73.14);
+    lineFade("#scene07-restartcmd", 77.52);
+    lineFade("#scene07-curlcmd", 83.12);
+    lineFade("#scene07-tokencmd", 96.5);
+    lineFade("#scene07-jqcmd", 110);
+    typeLine("#scene07-echo-t", "#scene07-echo-c", 81, 25.72);
+    typeLine("#scene07-reload-t", "#scene07-reload-c", 30, 73.14);
+    typeLine("#scene07-restartcmd-t", "#scene07-restartcmd-c", 39, 77.52);
+    typeLine("#scene07-curlcmd-t", "#scene07-curlcmd-c", 53, 83.12);
+    typeLine("#scene07-tokencmd-t", "#scene07-tokencmd-c", 91, 96.5);
+    typeLine("#scene07-jqcmd-t", "#scene07-jqcmd-c", 124, 110);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene07"] = tl;
+  </script>
+</template>
