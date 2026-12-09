@@ -1,0 +1,4 @@
+# sudo iptables -t nat -L KUBE-SERVICES -n | grep podinfo; echo "rc=$?"
+sudo: iptables: command not found
+rc=1
+# exit code: 0
