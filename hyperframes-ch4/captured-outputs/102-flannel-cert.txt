@@ -1,0 +1,11 @@
+# (
+# cd /etc/kubernetes/pki
+# sudo openssl genrsa -out flannel.key 2048
+# sudo openssl req -new -key flannel.key -out flannel.csr -subj "/CN=system:flannel"
+# sudo openssl x509 -req -in flannel.csr -out flannel.crt \
+#   -CA ca.crt -CAkey ca.key \
+#   -days 365
+# )
+Certificate request self-signature ok
+subject=CN = system:flannel
+# exit code: 0
