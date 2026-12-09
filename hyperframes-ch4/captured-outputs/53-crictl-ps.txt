@@ -1,0 +1,4 @@
+# sudo crictl ps
+CONTAINER           IMAGE               CREATED             STATE               NAME                ATTEMPT             POD ID              POD                       NAMESPACE
+659dd3c45e77d       69945acd20c04       31 seconds ago      Running             podinfo             0                   f09838d771ea0       podinfo-ip-172-31-34-27   default
+# exit code: 0
