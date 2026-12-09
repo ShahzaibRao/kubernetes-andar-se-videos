@@ -1,0 +1,13 @@
+# cd /etc/kubernetes/pki
+sudo openssl genrsa -out admin.key 2048
+sudo openssl req -new -key admin.key -out admin.csr -subj "/CN=admin/O=system:masters"
+sudo openssl x509 -req -in admin.csr -out admin.crt \
+  -CA ca.crt -CAkey ca.key \
+  -days 365
+sudo chmod 644 admin.key
+ls -l admin.crt admin.key
+Certificate request self-signature ok
+subject=CN = admin, O = system:masters
+-rw-r--r-- 1 root root 1021 Dec  6 10:30 admin.crt
+-rw-r--r-- 1 root root 1704 Dec  6 10:30 admin.key
+# exit code: 0
