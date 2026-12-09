@@ -1,0 +1,6 @@
+# bash --login -c "env | grep ETCDCTL"
+ETCDCTL_ENDPOINTS=https://127.0.0.1:2379
+ETCDCTL_KEY=/etc/etcd/pki/client.key
+ETCDCTL_CACERT=/etc/etcd/pki/ca.crt
+ETCDCTL_CERT=/etc/etcd/pki/client.crt
+# exit code: 0
