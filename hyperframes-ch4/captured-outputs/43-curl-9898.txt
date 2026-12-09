@@ -1,0 +1,18 @@
+# curl http://localhost:9898 | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   316  100   316    0     0   180k      0 --:--:-- --:--:-- --:--:--  308k
+{
+  "hostname": "ip-172-31-34-27",
+  "version": "7.0.0",
+  "revision": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",
+  "color": "#1f4e8c",
+  "logo": "/ui/cuddle_clap.gif",
+  "message": "greetings from podinfo",
+  "goos": "linux",
+  "goarch": "amd64",
+  "runtime": "go1.27.4",
+  "num_goroutine": "6",
+  "num_cpu": "2"
+}
+# exit code: 0
