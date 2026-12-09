@@ -1,0 +1,443 @@
+<template>
+  <style>
+    /* Scene 12 — static Pod + namespace mystery (214.3667s).
+       Port of Remotion Scene12StaticPod (Chapter02Part2.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e, greenSoft #86efac,
+       redSoft #fca5a5, terminal bg #10141b.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Terminal cmd lines type 2 frames/char; out lines fade 8 frames.
+       YAML is line-by-line (one div per line, pre-wrap) — never a paragraph.
+       Deviations from Remotion (see report): ajeeb line moved 540 -> 810
+       (Remotion position overlaps terminal B output 156.4-159.4s, verified
+       in the shipped render); YAML block split 103.3s / 106.8s so the
+       image+port lines reveal on the 3204 ding; Static Pod subtitle fades
+       at 2.9s so the 87 ding has a visual reveal. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card.red {
+      border-color: #ef4444;
+    }
+    .card.green {
+      border-color: #22c55e;
+    }
+    .card .ctitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .card .ctitle.sm {
+      font-size: 28px;
+    }
+    .card .cdesc {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .card .cdesc.sm {
+      font-size: 22px;
+    }
+    .card .cblue {
+      color: #a5b4fc;
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .card .cred {
+      color: #fca5a5;
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      color: #e5e5f0;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+    .mono.blue {
+      color: #a5b4fc;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #22c55e;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .pill-pos {
+      position: absolute;
+      right: 140px;
+      top: 880px;
+    }
+    .ajeeb {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 810px;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    /* Terminal window (TerminalFlat) */
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .dot.r {
+      background: #ef4444;
+    }
+    .term-head .dot.o {
+      background: #f59e0b;
+    }
+    .term-head .dot.g {
+      background: #22c55e;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body {
+      padding: 22px 28px;
+      min-height: 60px;
+    }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.out {
+      color: #86efac;
+      font-weight: 500;
+    }
+    .tline.cmd {
+      color: #a5b4fc;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      white-space: normal;
+      word-break: normal;
+    }
+    .tline.cmd .tw {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: calc(var(--hf-type-progress, 1) * 100%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .tline.cmd .caret {
+      flex: 0 0 auto;
+      color: #a5b4fc;
+    }
+    .yaml-line {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 19px;
+      color: #e5e5f0;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+  </style>
+  <div id="root" data-composition-id="seg12" data-width="1920" data-height="1080">
+    <div id="seg12-head" class="clip head" data-start="0" data-duration="214.3667" data-track-index="1">
+      <div id="seg12-head-in">
+        <div class="kicker">CHAPTER 2 · LESSON 04</div>
+        <div class="title">Pod gayab? Nahi, bas doosre kamre mein</div>
+      </div>
+    </div>
+
+    <!-- Phase 1: intro + chicken-egg (0-34.6s) -->
+    <div id="seg12-card-static" class="clip card blue" style="position:absolute;left:96px;top:290px;width:830px;" data-start="0.4" data-duration="34.2" data-track-index="2">
+      <div class="ctitle">Static Pod</div>
+      <div id="seg12-static-sub" class="clip cdesc" data-start="2.9" data-duration="31.7" data-track-index="2">
+        <div id="seg12-static-sub-in">woh Pod jo kubelet seedha manage karta hai, API server ke zariye nahi</div>
+      </div>
+    </div>
+    <div id="seg12-card-monitor" class="clip card" style="position:absolute;right:96px;top:290px;width:830px;" data-start="6.3" data-duration="28.3" data-track-index="2">
+      <div class="ctitle">kubelet ek directory ko monitor karta hai</div>
+      <div class="cdesc">us mein Pod manifest rakho to kubelet khud us Pod ko bana aur restart karta hai</div>
+    </div>
+    <div id="seg12-card-chicken" class="clip card" style="position:absolute;left:96px;right:96px;top:500px;" data-start="16.5" data-duration="18.1" data-track-index="2">
+      <div class="ctitle">Chicken-and-egg problem: control plane chalane ke liye Pod chahiye, Pod chalane ke liye control plane chahiye</div>
+      <div class="cblue">Static Pod se control plane ke components ko kubelet se chala sakte hain, bina API server ke</div>
+    </div>
+
+    <!-- Phase 2: remove Lesson 03 podinfo + mkdir (34.6-68s) -->
+    <div id="seg12-term-rm" class="clip term" style="position:absolute;left:96px;right:96px;top:300px;" data-start="34.6" data-duration="33.4" data-track-index="3">
+      <div class="term-head"><span class="dot r"></span><span class="dot o"></span><span class="dot g"></span><span class="t">rao@ubuntu: ~</span></div>
+      <div class="term-body" style="font-size:20px;">
+        <div id="seg12-t1-l1" class="clip tline cmd" data-start="34.6" data-duration="33.4" data-track-index="3"><span class="tw">$ sudo nerdctl rm -f podinfo</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t1-l2" class="clip tline out" data-start="36.667" data-duration="31.333" data-track-index="3">podinfo</div>
+        <div id="seg12-t1-l3" class="clip tline cmd" data-start="62" data-duration="6" data-track-index="3"><span class="tw">$ sudo mkdir -p /etc/kubernetes/manifests</span><span class="caret">&#9612;</span></div>
+      </div>
+    </div>
+    <div id="seg12-card-clash" class="clip card red" style="position:absolute;left:96px;right:96px;top:560px;" data-start="39.8" data-duration="22.2" data-track-index="4">
+      <div class="ctitle sm">Pehle Lesson 03 wala podinfo hata do — warna port 9898 clash hoga</div>
+      <div class="cdesc">Lesson 03 mein nerdctl run se podinfo port 9898 pakde hue hai — Static Pod bhi hostNetwork: true se 9898 par aaye ga, dono ek sath nahi chal sakte</div>
+    </div>
+
+    <!-- Phase 3: config files (68-142.3s) -->
+    <div id="seg12-card-50conf" class="clip card blue" style="position:absolute;left:96px;top:300px;width:830px;" data-start="68" data-duration="74.3" data-track-index="4">
+      <div class="ctitle sm">50-static-pods.conf — teesri config file</div>
+      <div id="seg12-conf-line" class="clip mono" style="font-size:20px;margin-top:10px;" data-start="82.1" data-duration="60.2" data-track-index="4">
+        <div id="seg12-conf-line-in">staticPodPath: /etc/kubernetes/manifests</div>
+      </div>
+      <div class="cdesc sm" style="margin-top:8px;">kubelet isi folder ko monitor karta hai</div>
+      <div class="mono blue" style="font-size:18px;margin-top:12px;">$ sudoedit /var/lib/kubelet/config.d/50-static-pods.conf</div>
+    </div>
+    <div id="seg12-card-yaml" class="clip card blue" style="position:absolute;right:96px;top:300px;width:830px;" data-start="91.7" data-duration="50.6" data-track-index="4">
+      <div class="ctitle sm">podinfo.yaml — pehla static Pod</div>
+      <div class="cdesc sm" style="margin-top:6px;">yehi app poore course mein use hogi</div>
+      <div id="seg12-yaml-a" class="clip" style="margin-top:10px;" data-start="103.3" data-duration="39" data-track-index="4">
+        <div id="seg12-yaml-a-in">
+          <div class="yaml-line">apiVersion: v1</div>
+          <div class="yaml-line">kind: Pod</div>
+          <div class="yaml-line">metadata:</div>
+          <div class="yaml-line">  name: podinfo</div>
+          <div class="yaml-line">spec:</div>
+          <div class="yaml-line">  hostNetwork: true</div>
+          <div class="yaml-line">  containers:</div>
+          <div class="yaml-line">    - name: podinfo</div>
+        </div>
+      </div>
+      <div id="seg12-yaml-b" class="clip" data-start="106.8" data-duration="35.5" data-track-index="4">
+        <div id="seg12-yaml-b-in">
+          <div class="yaml-line">      image: ghcr.io/stefanprodan/podinfo:latest</div>
+          <div class="yaml-line">      ports:</div>
+          <div class="yaml-line">        - containerPort: 9898</div>
+        </div>
+      </div>
+      <div class="mono blue" style="font-size:18px;margin-top:12px;">$ sudoedit /etc/kubernetes/manifests/podinfo.yaml</div>
+    </div>
+    <div id="seg12-card-hostnet" class="clip card" style="position:absolute;left:96px;right:96px;top:860px;" data-start="112" data-duration="30.3" data-track-index="4">
+      <div class="ctitle sm">hostNetwork: true — Pod host ka network namespace use karta hai, apna alag nahi banata</div>
+      <div class="cdesc">Pod host ka IP share karta hai, to port 9898 seedha localhost par milta hai</div>
+      <div class="cred">Note: Static Pod Secrets, ConfigMaps, ServiceAccounts ko reference nahi kar sakta — sirf hostPath ya emptyDir</div>
+    </div>
+
+    <!-- Phase 4: restart + verify (142.3-159.4s) -->
+    <div id="seg12-term-verify" class="clip term" style="position:absolute;left:96px;right:96px;top:300px;" data-start="142.3" data-duration="17.1" data-track-index="3">
+      <div class="term-head"><span class="dot r"></span><span class="dot o"></span><span class="dot g"></span><span class="t">rao@ubuntu: ~</span></div>
+      <div class="term-body" style="font-size:19px;">
+        <div id="seg12-t2-l1" class="clip tline cmd" data-start="142.3" data-duration="17.1" data-track-index="3"><span class="tw">$ sudo systemctl restart kubelet</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t2-l2" class="clip tline cmd" data-start="148.8" data-duration="10.6" data-track-index="3"><span class="tw">$ curl -sfk https://localhost:10250/pods | jq '.items[0].metadata'</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t2-l3" class="clip tline out" data-start="150.667" data-duration="8.733" data-track-index="3">{</div>
+        <div id="seg12-t2-l4" class="clip tline out" data-start="151.333" data-duration="8.067" data-track-index="3">  "name": "podinfo-ip-172-31-39-226",</div>
+        <div id="seg12-t2-l5" class="clip tline out" data-start="152" data-duration="7.4" data-track-index="3">  "namespace": "default",</div>
+        <div id="seg12-t2-l6" class="clip tline out" data-start="152.667" data-duration="6.733" data-track-index="3">  "kubernetes.io/config.source": "file"</div>
+        <div id="seg12-t2-l7" class="clip tline out" data-start="153.333" data-duration="6.067" data-track-index="3">}</div>
+        <div id="seg12-t2-l8" class="clip tline cmd" data-start="154" data-duration="5.4" data-track-index="3"><span class="tw">$ curl http://localhost:9898 | jq</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t2-l9" class="clip tline out" data-start="155.333" data-duration="4.067" data-track-index="3">  "hostname": "ip-172-31-39-226",</div>
+        <div id="seg12-t2-l10" class="clip tline out" data-start="156" data-duration="3.4" data-track-index="3">  "version": "6.17.0",</div>
+        <div id="seg12-t2-l11" class="clip tline out" data-start="156.667" data-duration="2.733" data-track-index="3">  "message": "greetings from podinfo v6.17.0",</div>
+      </div>
+    </div>
+    <div id="seg12-pill-running" class="clip pill-pos" data-start="152" data-duration="45.333" data-track-index="5">
+      <span class="pill"><span class="dot"></span>● Pod RUNNING — podinfo-ip-172-31-39-226</span>
+    </div>
+    <div id="seg12-ajeeb" class="clip ajeeb" data-start="156.4" data-duration="57.967" data-track-index="6">
+      <div id="seg12-ajeeb-in">Ab ek ajeeb cheez dekho — Pod chal raha hai, lekin ye command khaali dikha rahi hai</div>
+    </div>
+
+    <!-- Phase 5: mystery — empty ps, namespaces (159.4-214.3667s) -->
+    <div id="seg12-term-empty" class="clip term" style="position:absolute;left:96px;right:96px;top:300px;" data-start="159.4" data-duration="25.7" data-track-index="3">
+      <div class="term-head"><span class="dot r"></span><span class="dot o"></span><span class="dot g"></span><span class="t">rao@ubuntu: ~</span></div>
+      <div class="term-body" style="font-size:20px;">
+        <div id="seg12-t3-l1" class="clip tline cmd" data-start="162" data-duration="23.1" data-track-index="3"><span class="tw">$ sudo nerdctl ps</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t3-l2" class="clip tline out" data-start="164" data-duration="21.1" data-track-index="3">CONTAINER ID    IMAGE    COMMAND    CREATED    STATUS    PORTS    NAMES</div>
+        <div id="seg12-t3-l3" class="clip tline cmd" data-start="166" data-duration="19.1" data-track-index="3"><span class="tw">$ sudo ctr container ls</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t3-l4" class="clip tline out" data-start="168" data-duration="17.1" data-track-index="3">CONTAINER    IMAGE    RUNTIME</div>
+      </div>
+    </div>
+    <div id="seg12-card-wajah" class="clip card blue" style="position:absolute;left:96px;right:96px;top:620px;" data-start="169.3" data-duration="15.8" data-track-index="4">
+      <div class="ctitle sm">Wajah: containerd containers ko namespaces mein organize karta hai</div>
+      <div class="cdesc">Kubernetes <span style="color:#a5b4fc;font-weight:800;">k8s.io</span> namespace use karta hai, nerdctl / ctr by default <span style="color:#a5b4fc;font-weight:800;">default</span> namespace dekhte hain</div>
+    </div>
+    <div id="seg12-term-ns" class="clip term" style="position:absolute;left:96px;right:96px;top:300px;" data-start="185.1" data-duration="29.267" data-track-index="3">
+      <div class="term-head"><span class="dot r"></span><span class="dot o"></span><span class="dot g"></span><span class="t">rao@ubuntu: ~</span></div>
+      <div class="term-body" style="font-size:17px;">
+        <div id="seg12-t4-l1" class="clip tline cmd" data-start="186.8" data-duration="27.567" data-track-index="3"><span class="tw">$ sudo ctr namespace ls</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t4-l2" class="clip tline out" data-start="188" data-duration="26.367" data-track-index="3">NAME    LABELS</div>
+        <div id="seg12-t4-l3" class="clip tline out" data-start="188.667" data-duration="25.7" data-track-index="3">default</div>
+        <div id="seg12-t4-l4" class="clip tline out" data-start="189.333" data-duration="25.034" data-track-index="3">k8s.io</div>
+        <div id="seg12-t4-l5" class="clip tline cmd" data-start="189.4" data-duration="24.967" data-track-index="3"><span class="tw">$ sudo nerdctl ps --namespace k8s.io</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t4-l6" class="clip tline out" data-start="191.333" data-duration="23.034" data-track-index="3">CONTAINER ID    IMAGE                                  COMMAND        CREATED           STATUS    PORTS    NAMES</div>
+        <div id="seg12-t4-l7" class="clip tline out" data-start="192.667" data-duration="21.7" data-track-index="3">0328b83cde39    ghcr.io/stefanprodan/podinfo:latest    "./podinfo"    12 seconds ago    Up                 k8s://default/podinfo-ip-172-31-39-226/podinfo</div>
+        <div id="seg12-t4-l8" class="clip tline out" data-start="194" data-duration="20.367" data-track-index="3">829c47109b2e    registry.k8s.io/pause:3.10.1           "/pause"       14 seconds ago    Up                 k8s://default/podinfo-ip-172-31-39-226</div>
+        <div id="seg12-t4-l9" class="clip tline cmd" data-start="196.8" data-duration="17.567" data-track-index="3"><span class="tw">$ sudo ctr --namespace k8s.io container ls</span><span class="caret">&#9612;</span></div>
+        <div id="seg12-t4-l10" class="clip tline out" data-start="198.667" data-duration="15.7" data-track-index="3">0328b83cde39f8dce5fb0aa5929643a6255da3061126c5be1738b6982e9167bb    ghcr.io/stefanprodan/podinfo:latest    io.containerd.runc.v2</div>
+        <div id="seg12-t4-l11" class="clip tline out" data-start="200" data-duration="14.367" data-track-index="3">829c47109b2efcb3a27ffa11194bce0b1141b14d4077906218178cf1d4a934b7    registry.k8s.io/pause:3.10.1           io.containerd.runc.v2</div>
+      </div>
+    </div>
+    <div id="seg12-pill-found" class="clip pill-pos" data-start="197.333" data-duration="17.033" data-track-index="5">
+      <div id="seg12-pill-found-in">
+        <span class="pill"><span class="dot"></span>● Pod mil gaya — k8s.io namespace mein</span>
+      </div>
+    </div>
+    <div id="seg12-note" class="clip note" data-start="203.9" data-duration="10.467" data-track-index="7">
+      <div id="seg12-note-in">Container gayab nahi hua, bas doosre namespace mein hai — yehi woh choti cheez hai jo debugging mein ghanton zaya karti hai agar pata na ho</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    const LINE_FADE = 0.267; // 8 frames @30fps, linear like Remotion
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg12-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg12-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Static Pod subtitle reveals on the ding at frame 87 (2.9s, "seedha manage")
+    tl.fromTo("#seg12-static-sub", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 2.9);
+    tl.fromTo("#seg12-static-sub-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 2.9);
+    // 50-static-pods.conf content line at frame 2463 (82.1s)
+    tl.fromTo("#seg12-conf-line", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 82.1);
+    tl.fromTo("#seg12-conf-line-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 82.1);
+    // podinfo.yaml lines 1-8 at frame 3099 (103.3s); image/ports at frame 3204 (106.8s, ding)
+    tl.fromTo("#seg12-yaml-a", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 103.3);
+    tl.fromTo("#seg12-yaml-a-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 103.3);
+    tl.fromTo("#seg12-yaml-b", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 106.8);
+    tl.fromTo("#seg12-yaml-b-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 106.8);
+    // Ajeeb line at frame 4692 (156.4s)
+    tl.fromTo("#seg12-ajeeb", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 156.4);
+    tl.fromTo("#seg12-ajeeb-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 156.4);
+    // "Pod mil gaya" pill at frame 5920 (197.333s, ding)
+    tl.fromTo("#seg12-pill-found", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 197.333);
+    tl.fromTo("#seg12-pill-found-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 197.333);
+    // Note strip at frame 6117 (203.9s, ding)
+    tl.fromTo("#seg12-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 203.9);
+    tl.fromTo("#seg12-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 203.9);
+    // --- Terminal 1: rm + mkdir (34.6-68s) ---
+    // rm cmd: 28 chars -> 1.867s typing, caret hides at 36.467
+    tl.fromTo("#seg12-t1-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.867, ease: "steps(28)" }, 34.6);
+    tl.to("#seg12-t1-l1 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 36.467);
+    tl.fromTo("#seg12-t1-l2", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 36.667);
+    // mkdir cmd: 41 chars -> 2.733s typing, caret hides at 64.733
+    tl.fromTo("#seg12-t1-l3", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.733, ease: "steps(41)" }, 62);
+    tl.to("#seg12-t1-l3 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 64.733);
+    // --- Terminal 2: restart + pods API + curl 9898 (142.3-159.4s) ---
+    // restart cmd: 33 chars -> 2.2s typing, caret hides at 144.5
+    tl.fromTo("#seg12-t2-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.2, ease: "steps(33)" }, 142.3);
+    tl.to("#seg12-t2-l1 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 144.5);
+    // curl pods cmd: 66 chars -> 4.4s typing, caret hides at 153.2
+    tl.fromTo("#seg12-t2-l2", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 4.4, ease: "steps(66)" }, 148.8);
+    tl.to("#seg12-t2-l2 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 153.2);
+    tl.fromTo("#seg12-t2-l3", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 150.667);
+    tl.fromTo("#seg12-t2-l4", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 151.333);
+    tl.fromTo("#seg12-t2-l5", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 152);
+    tl.fromTo("#seg12-t2-l6", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 152.667);
+    tl.fromTo("#seg12-t2-l7", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 153.333);
+    // curl 9898 cmd: 33 chars -> 2.2s typing, caret hides at 156.2
+    tl.fromTo("#seg12-t2-l8", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.2, ease: "steps(33)" }, 154);
+    tl.to("#seg12-t2-l8 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 156.2);
+    tl.fromTo("#seg12-t2-l9", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 155.333);
+    tl.fromTo("#seg12-t2-l10", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 156);
+    tl.fromTo("#seg12-t2-l11", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 156.667);
+    // --- Terminal 3: empty ps (159.4-185.1s) ---
+    // nerdctl ps cmd: 17 chars -> 1.133s typing, caret hides at 163.133
+    tl.fromTo("#seg12-t3-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.133, ease: "steps(17)" }, 162);
+    tl.to("#seg12-t3-l1 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 163.133);
+    tl.fromTo("#seg12-t3-l2", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 164);
+    // ctr ls cmd: 23 chars -> 1.533s typing, caret hides at 167.533
+    tl.fromTo("#seg12-t3-l3", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.533, ease: "steps(23)" }, 166);
+    tl.to("#seg12-t3-l3 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 167.533);
+    tl.fromTo("#seg12-t3-l4", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 168);
+    // --- Terminal 4: namespaces + k8s.io ps/ls (185.1-214.3667s) ---
+    // namespace ls cmd: 23 chars -> 1.533s typing, caret hides at 188.333
+    tl.fromTo("#seg12-t4-l1", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.533, ease: "steps(23)" }, 186.8);
+    tl.to("#seg12-t4-l1 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 188.333);
+    tl.fromTo("#seg12-t4-l2", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 188);
+    tl.fromTo("#seg12-t4-l3", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 188.667);
+    tl.fromTo("#seg12-t4-l4", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 189.333);
+    // nerdctl ps k8s.io cmd: 36 chars -> 2.4s typing, caret hides at 191.8
+    tl.fromTo("#seg12-t4-l5", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4, ease: "steps(36)" }, 189.4);
+    tl.to("#seg12-t4-l5 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 191.8);
+    tl.fromTo("#seg12-t4-l6", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 191.333);
+    tl.fromTo("#seg12-t4-l7", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 192.667);
+    tl.fromTo("#seg12-t4-l8", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 194);
+    // ctr k8s.io ls cmd: 42 chars -> 2.8s typing, caret hides at 199.6
+    tl.fromTo("#seg12-t4-l9", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.8, ease: "steps(42)" }, 196.8);
+    tl.to("#seg12-t4-l9 .caret", { opacity: 0, duration: 0.01, ease: "none" }, 199.6);
+    tl.fromTo("#seg12-t4-l10", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 198.667);
+    tl.fromTo("#seg12-t4-l11", { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, 200);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg12"] = tl;
+  </script>
+</template>
