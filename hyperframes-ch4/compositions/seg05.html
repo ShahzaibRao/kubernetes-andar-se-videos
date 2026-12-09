@@ -1,0 +1,407 @@
+<template>
+  <style>
+    /* Chapter 4 Segment 05 — "Join flow: token se certificate tak" (225.8333s = 6775 frames @30fps; voice 225.312s).
+       Word-sync: word-times/seg05.json primary. Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running/ADDED only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px rise.
+       NO artificial audio cuts (PAUSE RULE 2026-12-07): typing rides Rao's
+       natural pauses; word-times unshifted. Every reveal gets a ding (39). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel.orange { border-color: #f59e0b; }
+    .panel.green { border-color: #22c55e; }
+    .panel.red { border-color: #ef4444; }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.red { border-color: #ef4444; color: #ef4444; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .codeline.added { color: #22c55e; font-weight: 800; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.green { color: #22c55e; font-weight: 800; }
+    .tline.out.hl { color: #f59e0b; font-weight: 800; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .hl.green {
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: inset 4px 0 0 #22c55e;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .big {
+      color: #e5e5f0;
+      font-size: 60px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .big small {
+      display: block;
+      font-size: 28px;
+      font-weight: 600;
+      color: #8b98a5;
+      margin-top: 14px;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 64px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+  </style>
+  <div id="root" data-composition-id="seg05" data-width="1920" data-height="1080">
+    <div id="s05-header-1" class="clip header" data-start="0" data-duration="14.98" data-track-index="1" style=""><div id="s05-header-1-in"><div class="kicker">CHAPTER 4 • CLUSTER</div><div class="title">Join flow: token se certificate tak</div></div></div>
+    <div id="s05-panel-2" class="clip panel" data-start="8.58" data-duration="41.82" data-track-index="2" style="left:80px; top:180px; width:1760px; height:560px;"></div>
+    <div id="s05-txt-3" class="clip pill orange" data-start="14.98" data-duration="35.42" data-track-index="3" style="left:110px; top:210px; width:80px; height:56px;"><div id="s05-txt-3-in">1</div></div>
+    <div id="s05-txt-4" class="clip line" data-start="14.98" data-duration="35.42" data-track-index="3" style="left:220px; top:220px; width:1600px; font-size:28px;"><div id="s05-txt-4-in">kubelet bootstrap token se apiserver se connect karta hai</div></div>
+    <div id="s05-txt-5" class="clip pill orange" data-start="20.68" data-duration="29.72" data-track-index="3" style="left:110px; top:292px; width:80px; height:56px;"><div id="s05-txt-5-in">2</div></div>
+    <div id="s05-txt-6" class="clip line" data-start="20.68" data-duration="29.72" data-track-index="3" style="left:220px; top:302px; width:1600px; font-size:28px;"><div id="s05-txt-6-in">apni private key banata hai, CSR bhejta hai</div></div>
+    <div id="s05-txt-7" class="clip pill orange" data-start="25.84" data-duration="24.56" data-track-index="3" style="left:110px; top:374px; width:80px; height:56px;"><div id="s05-txt-7-in">3</div></div>
+    <div id="s05-txt-8" class="clip line" data-start="25.84" data-duration="24.56" data-track-index="3" style="left:220px; top:384px; width:1600px; font-size:28px;"><div id="s05-txt-8-in">CSR controller RBAC ke hisab se CSR auto-approve karta hai</div></div>
+    <div id="s05-txt-9" class="clip pill orange" data-start="32.66" data-duration="17.74" data-track-index="3" style="left:110px; top:456px; width:80px; height:56px;"><div id="s05-txt-9-in">4</div></div>
+    <div id="s05-txt-10" class="clip line" data-start="32.66" data-duration="17.74" data-track-index="3" style="left:220px; top:466px; width:1600px; font-size:28px;"><div id="s05-txt-10-in">controller-manager cluster CA se certificate sign karta hai</div></div>
+    <div id="s05-txt-11" class="clip pill orange" data-start="36.58" data-duration="13.82" data-track-index="3" style="left:110px; top:538px; width:80px; height:56px;"><div id="s05-txt-11-in">5</div></div>
+    <div id="s05-txt-12" class="clip line" data-start="36.58" data-duration="13.82" data-track-index="3" style="left:220px; top:548px; width:1600px; font-size:28px;"><div id="s05-txt-12-in">kubelet signed certificate leta hai, naya kubeconfig save karta hai</div></div>
+    <div id="s05-txt-13" class="clip pill orange" data-start="42.52" data-duration="7.88" data-track-index="3" style="left:110px; top:620px; width:80px; height:56px;"><div id="s05-txt-13-in">6</div></div>
+    <div id="s05-txt-14" class="clip line" data-start="42.52" data-duration="7.88" data-track-index="3" style="left:220px; top:630px; width:1600px; font-size:28px;"><div id="s05-txt-14-in">kubelet naye kubeconfig aur certificate se aage ki saari baat karta hai</div></div>
+    <div id="s05-term-15" class="clip term" data-start="50.4" data-duration="44.36" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s05-ln-17" class="clip tline cmd" data-start="50.4" data-duration="44.36" data-track-index="4"><span id="s05-ln-17-t" class="tw" style="--nch:64">$ kubectl wait --for=create node ip-172-31-39-226 --timeout=180s</span><span id="s05-ln-17-c" class="caret">&#9612;</span></div><div id="s05-ln-18" class="clip tline out green" data-start="60.78" data-duration="33.98" data-track-index="4">node/ip-172-31-39-226 condition met</div><div id="s05-ln-20" class="clip tline cmd" data-start="64.38" data-duration="30.38" data-track-index="4"><span id="s05-ln-20-t" class="tw" style="--nch:19">$ kubectl get nodes</span><span id="s05-ln-20-c" class="caret">&#9612;</span></div><div id="s05-ln-21" class="clip tline out" data-start="66.98" data-duration="27.78" data-track-index="4">NAME               STATUS   ROLES    AGE   VERSION</div><div id="s05-ln-22" class="clip tline out green" data-start="66.98" data-duration="27.78" data-track-index="4">ip-172-31-39-226   Ready    &lt;none&gt;   3s    v1.34.0</div><div id="s05-ln-24" class="clip tline cmd" data-start="68.98" data-duration="25.78" data-track-index="4"><span id="s05-ln-24-t" class="tw" style="--nch:17">$ kubectl get csr</span><span id="s05-ln-24-c" class="caret">&#9612;</span></div><div id="s05-ln-25" class="clip tline out" data-start="73.1" data-duration="21.66" data-track-index="4">NAME                                                   AGE   SIGNERNAME                                    REQUESTOR                 REQUESTEDDURATION   CONDITION</div><div id="s05-ln-26" class="clip tline out green" data-start="73.1" data-duration="21.66" data-track-index="4">node-csr-wl7D0Yogkg8dzGcWG5nVXbJE-5Ox0c6AsIykB_Qxd4g   3s    kubernetes.io/kube-apiserver-client-kubelet   system:bootstrap:abcdef   &lt;none&gt;              Approved,Issued</div></div></div>
+    <div id="s05-txt-27" class="clip line green" data-start="73.1" data-duration="21.66" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s05-txt-27-in">CSR status <b>Approved,Issued</b> dikh raha hai — certificate mil gaya hai, trust ban gaya hai</div></div>
+    <div id="s05-txt-28" class="clip line muted" data-start="83.3" data-duration="11.46" data-track-index="3" style="left:80px; top:990px; width:1760px; font-size:26px;"><div id="s05-txt-28-in">Real output: node <b>seedha Ready</b> aaya — NotReady wali line is VM par nahi aayi (network pehle se tayyar tha)</div></div>
+    <div id="s05-term-29" class="clip term" data-start="97.02" data-duration="7.94" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:15px;"><div id="s05-ln-31" class="clip tline cmd" data-start="97.02" data-duration="7.94" data-track-index="4"><span id="s05-ln-31-t" class="tw" style="--nch:40">$ kubectl describe node ip-172-31-39-226</span><span id="s05-ln-31-c" class="caret">&#9612;</span></div><div id="s05-ln-32" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Name:               ip-172-31-39-226</div><div id="s05-ln-33" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Roles:              &lt;none&gt;</div><div id="s05-ln-34" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Labels:             beta.kubernetes.io/arch=amd64</div><div id="s05-ln-35" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">                    beta.kubernetes.io/os=linux</div><div id="s05-ln-36" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">                    kubernetes.io/arch=amd64</div><div id="s05-ln-37" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">                    kubernetes.io/hostname=ip-172-31-39-226</div><div id="s05-ln-38" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">                    kubernetes.io/os=linux</div><div id="s05-ln-39" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Annotations:        node.alpha.kubernetes.io/ttl: 0</div><div id="s05-ln-40" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">                    volumes.kubernetes.io/controller-managed-attach-detach: true</div><div id="s05-ln-41" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">CreationTimestamp:  Mon, 07 Dec 2026 16:33:01 +0000</div><div id="s05-ln-42" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Taints:             &lt;none&gt;</div><div id="s05-ln-43" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Unschedulable:      false</div><div id="s05-ln-44" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Lease:              Failed to get lease: leases.coordination.k8s.io "ip-172-31-39-226" not found</div><div id="s05-ln-45" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Conditions:</div><div id="s05-ln-46" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">  Type             Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message</div><div id="s05-ln-47" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">  ----             ------  -----------------                 ------------------                ------                       -------</div><div id="s05-ln-48" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">  MemoryPressure   False   Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available</div><div id="s05-ln-49" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">  DiskPressure     False   Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure</div><div id="s05-ln-50" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">  PIDPressure      False   Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available</div><div id="s05-ln-51" class="clip tline out green" data-start="101.18" data-duration="3.78" data-track-index="4">  Ready            True    Mon, 07 Dec 2026 16:33:01 +0000   Mon, 07 Dec 2026 16:33:01 +0000   KubeletReady                 kubelet is posting ready status</div><div id="s05-ln-52" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">Addresses:</div><div id="s05-ln-53" class="clip tline out" data-start="101.18" data-duration="3.78" data-track-index="4">  InternalIP:  172.31.39.226</div></div></div>
+    <div id="s05-term-54" class="clip term" data-start="104.96" data-duration="3.94" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:15px;"><div id="s05-ln-55" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  Hostname:    ip-172-31-39-226</div><div id="s05-ln-56" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">Capacity:</div><div id="s05-ln-57" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  cpu:                2</div><div id="s05-ln-58" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  ephemeral-storage:  7941576Ki</div><div id="s05-ln-59" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  hugepages-1Gi:      0</div><div id="s05-ln-60" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  hugepages-2Mi:      0</div><div id="s05-ln-61" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  memory:             935908Ki</div><div id="s05-ln-62" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  pods:               110</div><div id="s05-ln-63" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">Allocatable:</div><div id="s05-ln-64" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  cpu:                2</div><div id="s05-ln-65" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  ephemeral-storage:  7941576Ki</div><div id="s05-ln-66" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  hugepages-1Gi:      0</div><div id="s05-ln-67" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  hugepages-2Mi:      0</div><div id="s05-ln-68" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  memory:             935908Ki</div><div id="s05-ln-69" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  pods:               110</div><div id="s05-ln-70" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">System Info:</div><div id="s05-ln-71" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  Machine ID:                 ec2d14bade6851c09108da873295efab</div><div id="s05-ln-72" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  System UUID:                ec2d14ba-de68-51c0-9108-da873295efab</div><div id="s05-ln-73" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  Boot ID:                    b878b781-2273-4ff4-a1a1-ab75c9fcd7a2</div><div id="s05-ln-74" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  Kernel Version:             6.8.0-1070-aws</div><div id="s05-ln-75" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  OS Image:                   Ubuntu 22.04.5 LTS</div><div id="s05-ln-76" class="clip tline out" data-start="104.96" data-duration="3.94" data-track-index="4">  Operating System:           linux</div></div></div>
+    <div id="s05-term-77" class="clip term" data-start="108.9" data-duration="3.7" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:15px;"><div id="s05-ln-78" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  Architecture:               amd64</div><div id="s05-ln-79" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  Container Runtime Version:  containerd://2.2.1</div><div id="s05-ln-80" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  Kubelet Version:            v1.34.0</div><div id="s05-ln-81" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  Kube-Proxy Version:         </div><div id="s05-ln-82" class="clip tline out hl" data-start="108.9" data-duration="3.7" data-track-index="4">PodCIDR:                      10.244.0.0/24</div><div id="s05-ln-83" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">PodCIDRs:                     10.244.0.0/24</div><div id="s05-ln-84" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">Non-terminated Pods:          (3 in total)</div><div id="s05-ln-85" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  Namespace                   Name                        CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age</div><div id="s05-ln-86" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  ---------                   ----                        ------------  ----------  ---------------  -------------  ---</div><div id="s05-ln-87" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  default                     nginx-86b74b6649-lmd9n      0 (0%)        0 (0%)      0 (0%)           0 (0%)         29h</div><div id="s05-ln-88" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  default                     nginx-86b74b6649-pjpqt      0 (0%)        0 (0%)      0 (0%)           0 (0%)         29h</div><div id="s05-ln-89" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  default                     podinfo-ip-172-31-39-226    0 (0%)        0 (0%)      0 (0%)           0 (0%)         5s</div><div id="s05-ln-90" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">Allocated resources:</div><div id="s05-ln-91" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  (Total limits may be over 100 percent, i.e., overcommitted.)</div><div id="s05-ln-92" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  Resource           Requests  Limits</div><div id="s05-ln-93" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  --------           --------  ------</div><div id="s05-ln-94" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  cpu                0 (0%)    0 (0%)</div><div id="s05-ln-95" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  memory             0 (0%)    0 (0%)</div><div id="s05-ln-96" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  ephemeral-storage  0 (0%)    0 (0%)</div><div id="s05-ln-97" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  hugepages-1Gi      0 (0%)    0 (0%)</div><div id="s05-ln-98" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">  hugepages-2Mi      0 (0%)    0 (0%)</div><div id="s05-ln-99" class="clip tline out" data-start="108.9" data-duration="3.7" data-track-index="4">Events:</div></div></div>
+    <div id="s05-term-100" class="clip term" data-start="112.6" data-duration="3.2" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:15px;"><div id="s05-ln-101" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Type     Reason                   Age              From             Message</div><div id="s05-ln-102" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  ----     ------                   ----             ----             -------</div><div id="s05-ln-103" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Normal   RegisteredNode           5s               node-controller  Node ip-172-31-39-226 event: Registered Node ip-172-31-39-226 in Controller</div><div id="s05-ln-104" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Normal   Starting                 5s               kubelet          Starting kubelet.</div><div id="s05-ln-105" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Warning  InvalidDiskCapacity      5s               kubelet          invalid capacity 0 on image filesystem</div><div id="s05-ln-106" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Normal   NodeHasSufficientMemory  5s (x5 over 5s)  kubelet          Node ip-172-31-39-226 status is now: NodeHasSufficientMemory</div><div id="s05-ln-107" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Normal   NodeHasNoDiskPressure    5s (x5 over 5s)  kubelet          Node ip-172-31-39-226 status is now: NodeHasNoDiskPressure</div><div id="s05-ln-108" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Normal   NodeHasSufficientPID     5s (x5 over 5s)  kubelet          Node ip-172-31-39-226 status is now: NodeHasSufficientPID</div><div id="s05-ln-109" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Normal   NodeAllocatableEnforced  5s               kubelet          Updated Node Allocatable limit across pods</div><div id="s05-ln-110" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Normal   NodeReady                5s               kubelet          Node ip-172-31-39-226 status is now: NodeReady</div><div id="s05-ln-111" class="clip tline out" data-start="112.6" data-duration="3.2" data-track-index="4">  Warning  MissingClusterDNS        3s (x4 over 4s)  kubelet          kubelet does not have ClusterDNS IP configured and cannot create Pod using "ClusterFirst" policy. Falling back to "Default" policy.</div></div></div>
+    <div id="s05-txt-112" class="clip line" data-start="101.18" data-duration="28.42" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s05-txt-112-in">Conditions mein <b>Ready &nbsp; True</b> — KubeletReady. PodCIDR <b>10.244.0.0/24</b> mil gaya hai.</div></div>
+    <div id="s05-panel-113" class="clip panel" data-start="115.8" data-duration="13.8" data-track-index="2" style="left:80px; top:990px; width:1760px; height:70px;"></div>
+    <div id="s05-txt-114" class="clip line muted" data-start="115.8" data-duration="13.8" data-track-index="3" style="left:110px; top:1008px; width:1700px; font-size:26px;"><div id="s05-txt-114-in">Note: script wali <b>NetworkPluginNotReady</b> line real output mein nahi hai — node seedha Ready tha</div></div>
+    <div id="s05-txt-115" class="clip line" data-start="129.6" data-duration="12.52" data-track-index="3" style="left:80px; top:170px; width:1760px; font-size:30px;"><div id="s05-txt-115-in">CNI matlab: kubelet Pod ka network banane ke liye jo <b>plugin</b> use karta hai</div></div>
+    <div id="s05-txt-116" class="clip line muted" data-start="137.74" data-duration="4.38" data-track-index="3" style="left:80px; top:220px; width:1760px; font-size:26px;"><div id="s05-txt-116-in">Is VM par <b>/etc/cni/net.d/nerdctl-bridge.conflist</b> pehle se tha — is liye kubelet network bana saka</div></div>
+    <div id="s05-panel-117" class="clip panel red" data-start="142.12" data-duration="36.68" data-track-index="2" style="left:80px; top:170px; width:1760px; height:420px;"></div>
+    <div id="s05-txt-118" class="clip ylabel" data-start="142.12" data-duration="36.68" data-track-index="3" style="left:110px; top:200px; width:1700px;"><div id="s05-txt-118-in">LOOPBACK STEP — SKIPPED</div></div>
+    <div id="s05-txt-119" class="clip line" data-start="142.12" data-duration="36.68" data-track-index="3" style="left:110px; top:250px; width:1700px; font-size:30px;"><div id="s05-txt-119-in">File <b>/etc/cni/net.d/99-loopback.conf</b> nahi banayi gayi — node pehle se <b>Ready</b> tha</div></div>
+    <div id="s05-txt-120" class="clip line muted" data-start="150.52" data-duration="28.28" data-track-index="3" style="left:110px; top:310px; width:1700px; font-size:26px;"><div id="s05-txt-120-in">Agar zaroorat hoti to file ye hoti (reference only — likhi nahi gayi):</div></div>
+    <div id="s05-txt-121" class="clip line muted mono" data-start="155.82" data-duration="22.98" data-track-index="3" style="left:110px; top:360px; width:1700px; font-size:24px;"><div id="s05-txt-121-in">{</div></div>
+    <div id="s05-txt-122" class="clip line muted mono" data-start="159.92" data-duration="18.88" data-track-index="3" style="left:110px; top:400px; width:1700px; font-size:24px;"><div id="s05-txt-122-in">  "cniVersion": "0.3.1", "name": "lo", "type": "loopback"</div></div>
+    <div id="s05-txt-123" class="clip line muted mono" data-start="163.02" data-duration="15.78" data-track-index="3" style="left:110px; top:440px; width:1700px; font-size:24px;"><div id="s05-txt-123-in">}</div></div>
+    <div id="s05-txt-124" class="clip line muted" data-start="165.98" data-duration="12.82" data-track-index="3" style="left:110px; top:500px; width:1700px; font-size:26px;"><div id="s05-txt-124-in">Ye config sirf Pod ke network namespace mein <b>loopback interface</b> banati hai</div></div>
+    <div id="s05-term-125" class="clip term" data-start="178.8" data-duration="47.0333" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s05-ln-127" class="clip tline cmd" data-start="178.8" data-duration="47.0333" data-track-index="4"><span id="s05-ln-127-t" class="tw" style="--nch:73">$ kubectl wait --for=condition=Ready node ip-172-31-39-226 --timeout=180s</span><span id="s05-ln-127-c" class="caret">&#9612;</span></div><div id="s05-ln-128" class="clip tline out green" data-start="184.28" data-duration="41.5533" data-track-index="4">node/ip-172-31-39-226 condition met</div><div id="s05-ln-130" class="clip tline cmd" data-start="187.9" data-duration="37.9333" data-track-index="4"><span id="s05-ln-130-t" class="tw" style="--nch:19">$ kubectl get nodes</span><span id="s05-ln-130-c" class="caret">&#9612;</span></div><div id="s05-ln-131" class="clip tline out" data-start="191.1" data-duration="34.7333" data-track-index="4">NAME               STATUS   ROLES    AGE   VERSION</div><div id="s05-ln-132" class="clip tline out green" data-start="191.1" data-duration="34.7333" data-track-index="4">ip-172-31-39-226   Ready    &lt;none&gt;   19s   v1.34.0</div></div></div>
+    <div id="s05-txt-133" class="clip line" data-start="191.1" data-duration="29.7" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s05-txt-133-in">Ek aur baat: kubectl get nodes mein sirf <b>2 workers</b> kyun aate hain — master kahan hai?</div></div>
+    <div id="s05-txt-134" class="clip line muted" data-start="196.82" data-duration="23.98" data-track-index="3" style="left:80px; top:990px; width:1760px; font-size:26px;"><div id="s05-txt-134-in">Sirf wohi machines list mein aati hain jin par <b>kubelet</b> chalta hai — master par kubelet install hi nahi hai</div></div>
+    <div id="s05-txt-135" class="clip line muted" data-start="211.14" data-duration="9.66" data-track-index="3" style="left:80px; top:1030px; width:1760px; font-size:26px;"><div id="s05-txt-135-in">Roles column mein <b>none</b> bhi normal hai — hum ne nodes ko koi role label nahi diya hai</div></div>
+    <div id="s05-txt-136" class="clip line green" data-start="220.8" data-duration="5.0333" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:30px;"><div id="s05-txt-136-in">Node <b>Ready</b> hai. Ab is par pehla asal kaam chalate hain.</div></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#s05-header-1", "#s05-header-1-in", 0);
+    fadeIn("#s05-panel-2", null, 8.58);
+    fadeIn("#s05-txt-3", "#s05-txt-3-in", 14.98);
+    fadeIn("#s05-txt-4", "#s05-txt-4-in", 14.98);
+    fadeIn("#s05-txt-5", "#s05-txt-5-in", 20.68);
+    fadeIn("#s05-txt-6", "#s05-txt-6-in", 20.68);
+    fadeIn("#s05-txt-7", "#s05-txt-7-in", 25.84);
+    fadeIn("#s05-txt-8", "#s05-txt-8-in", 25.84);
+    fadeIn("#s05-txt-9", "#s05-txt-9-in", 32.66);
+    fadeIn("#s05-txt-10", "#s05-txt-10-in", 32.66);
+    fadeIn("#s05-txt-11", "#s05-txt-11-in", 36.58);
+    fadeIn("#s05-txt-12", "#s05-txt-12-in", 36.58);
+    fadeIn("#s05-txt-13", "#s05-txt-13-in", 42.52);
+    fadeIn("#s05-txt-14", "#s05-txt-14-in", 42.52);
+    lineFade("#s05-ln-17", 50.4);
+    typeLine("#s05-ln-17-t", "#s05-ln-17-c", 64, 50.4);
+    lineFade("#s05-ln-18", 60.78);
+    lineFade("#s05-ln-20", 64.38);
+    typeLine("#s05-ln-20-t", "#s05-ln-20-c", 19, 64.38);
+    lineFade("#s05-ln-21", 66.98);
+    lineFade("#s05-ln-22", 66.98);
+    lineFade("#s05-ln-24", 68.98);
+    typeLine("#s05-ln-24-t", "#s05-ln-24-c", 17, 68.98);
+    lineFade("#s05-ln-25", 73.1);
+    lineFade("#s05-ln-26", 73.1);
+    fadeIn("#s05-term-15", null, 50.4);
+    fadeIn("#s05-txt-27", "#s05-txt-27-in", 73.1);
+    fadeIn("#s05-txt-28", "#s05-txt-28-in", 83.3);
+    lineFade("#s05-ln-31", 97.02);
+    typeLine("#s05-ln-31-t", "#s05-ln-31-c", 40, 97.02);
+    lineFade("#s05-ln-32", 101.18);
+    lineFade("#s05-ln-33", 101.18);
+    lineFade("#s05-ln-34", 101.18);
+    lineFade("#s05-ln-35", 101.18);
+    lineFade("#s05-ln-36", 101.18);
+    lineFade("#s05-ln-37", 101.18);
+    lineFade("#s05-ln-38", 101.18);
+    lineFade("#s05-ln-39", 101.18);
+    lineFade("#s05-ln-40", 101.18);
+    lineFade("#s05-ln-41", 101.18);
+    lineFade("#s05-ln-42", 101.18);
+    lineFade("#s05-ln-43", 101.18);
+    lineFade("#s05-ln-44", 101.18);
+    lineFade("#s05-ln-45", 101.18);
+    lineFade("#s05-ln-46", 101.18);
+    lineFade("#s05-ln-47", 101.18);
+    lineFade("#s05-ln-48", 101.18);
+    lineFade("#s05-ln-49", 101.18);
+    lineFade("#s05-ln-50", 101.18);
+    lineFade("#s05-ln-51", 101.18);
+    lineFade("#s05-ln-52", 101.18);
+    lineFade("#s05-ln-53", 101.18);
+    fadeIn("#s05-term-29", null, 97.02);
+    lineFade("#s05-ln-55", 104.96);
+    lineFade("#s05-ln-56", 104.96);
+    lineFade("#s05-ln-57", 104.96);
+    lineFade("#s05-ln-58", 104.96);
+    lineFade("#s05-ln-59", 104.96);
+    lineFade("#s05-ln-60", 104.96);
+    lineFade("#s05-ln-61", 104.96);
+    lineFade("#s05-ln-62", 104.96);
+    lineFade("#s05-ln-63", 104.96);
+    lineFade("#s05-ln-64", 104.96);
+    lineFade("#s05-ln-65", 104.96);
+    lineFade("#s05-ln-66", 104.96);
+    lineFade("#s05-ln-67", 104.96);
+    lineFade("#s05-ln-68", 104.96);
+    lineFade("#s05-ln-69", 104.96);
+    lineFade("#s05-ln-70", 104.96);
+    lineFade("#s05-ln-71", 104.96);
+    lineFade("#s05-ln-72", 104.96);
+    lineFade("#s05-ln-73", 104.96);
+    lineFade("#s05-ln-74", 104.96);
+    lineFade("#s05-ln-75", 104.96);
+    lineFade("#s05-ln-76", 104.96);
+    fadeIn("#s05-term-54", null, 104.96);
+    lineFade("#s05-ln-78", 108.9);
+    lineFade("#s05-ln-79", 108.9);
+    lineFade("#s05-ln-80", 108.9);
+    lineFade("#s05-ln-81", 108.9);
+    lineFade("#s05-ln-82", 108.9);
+    lineFade("#s05-ln-83", 108.9);
+    lineFade("#s05-ln-84", 108.9);
+    lineFade("#s05-ln-85", 108.9);
+    lineFade("#s05-ln-86", 108.9);
+    lineFade("#s05-ln-87", 108.9);
+    lineFade("#s05-ln-88", 108.9);
+    lineFade("#s05-ln-89", 108.9);
+    lineFade("#s05-ln-90", 108.9);
+    lineFade("#s05-ln-91", 108.9);
+    lineFade("#s05-ln-92", 108.9);
+    lineFade("#s05-ln-93", 108.9);
+    lineFade("#s05-ln-94", 108.9);
+    lineFade("#s05-ln-95", 108.9);
+    lineFade("#s05-ln-96", 108.9);
+    lineFade("#s05-ln-97", 108.9);
+    lineFade("#s05-ln-98", 108.9);
+    lineFade("#s05-ln-99", 108.9);
+    fadeIn("#s05-term-77", null, 108.9);
+    lineFade("#s05-ln-101", 112.6);
+    lineFade("#s05-ln-102", 112.6);
+    lineFade("#s05-ln-103", 112.6);
+    lineFade("#s05-ln-104", 112.6);
+    lineFade("#s05-ln-105", 112.6);
+    lineFade("#s05-ln-106", 112.6);
+    lineFade("#s05-ln-107", 112.6);
+    lineFade("#s05-ln-108", 112.6);
+    lineFade("#s05-ln-109", 112.6);
+    lineFade("#s05-ln-110", 112.6);
+    lineFade("#s05-ln-111", 112.6);
+    fadeIn("#s05-term-100", null, 112.6);
+    fadeIn("#s05-txt-112", "#s05-txt-112-in", 101.18);
+    fadeIn("#s05-panel-113", null, 115.8);
+    fadeIn("#s05-txt-114", "#s05-txt-114-in", 115.8);
+    fadeIn("#s05-txt-115", "#s05-txt-115-in", 129.6);
+    fadeIn("#s05-txt-116", "#s05-txt-116-in", 137.74);
+    fadeIn("#s05-panel-117", null, 142.12);
+    fadeIn("#s05-txt-118", "#s05-txt-118-in", 142.12);
+    fadeIn("#s05-txt-119", "#s05-txt-119-in", 142.12);
+    fadeIn("#s05-txt-120", "#s05-txt-120-in", 150.52);
+    fadeIn("#s05-txt-121", "#s05-txt-121-in", 155.82);
+    fadeIn("#s05-txt-122", "#s05-txt-122-in", 159.92);
+    fadeIn("#s05-txt-123", "#s05-txt-123-in", 163.02);
+    fadeIn("#s05-txt-124", "#s05-txt-124-in", 165.98);
+    lineFade("#s05-ln-127", 178.8);
+    typeLine("#s05-ln-127-t", "#s05-ln-127-c", 73, 178.8);
+    lineFade("#s05-ln-128", 184.28);
+    lineFade("#s05-ln-130", 187.9);
+    typeLine("#s05-ln-130-t", "#s05-ln-130-c", 19, 187.9);
+    lineFade("#s05-ln-131", 191.1);
+    lineFade("#s05-ln-132", 191.1);
+    fadeIn("#s05-term-125", null, 178.8);
+    fadeIn("#s05-txt-133", "#s05-txt-133-in", 191.1);
+    fadeIn("#s05-txt-134", "#s05-txt-134-in", 196.82);
+    fadeIn("#s05-txt-135", "#s05-txt-135-in", 211.14);
+    fadeIn("#s05-txt-136", "#s05-txt-136-in", 220.8);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg05"] = tl;
+  </script>
+</template>
