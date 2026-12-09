@@ -1,0 +1,14 @@
+# kubectl delete pod -l app=podinfo
+# kubectl wait --for=condition=Ready pod -l app=podinfo --timeout=300s
+# kubectl get pods -l app=podinfo -o wide
+pod "podinfo-c4d7d59d-2cz2p" deleted from default namespace
+pod "podinfo-c4d7d59d-d7btl" deleted from default namespace
+pod "podinfo-c4d7d59d-sndvz" deleted from default namespace
+pod/podinfo-c4d7d59d-6sjlw condition met
+pod/podinfo-c4d7d59d-d6j7f condition met
+pod/podinfo-c4d7d59d-qtzxz condition met
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+podinfo-c4d7d59d-6sjlw   1/1     Running   0          5s    10.244.1.8   ip-172-31-34-27    <none>           <none>
+podinfo-c4d7d59d-d6j7f   1/1     Running   0          5s    10.244.1.7   ip-172-31-34-27    <none>           <none>
+podinfo-c4d7d59d-qtzxz   1/1     Running   0          5s    10.244.0.7   ip-172-31-39-226   <none>           <none>
+# exit code: 0
