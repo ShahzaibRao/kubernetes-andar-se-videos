@@ -1,0 +1,7 @@
+# curl -f -k https://localhost:6443/api/v1/namespaces; echo "curl exit: $?"
+curl exit: 22
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0   157    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (22) The requested URL returned error: 401
+# exit code: 0
