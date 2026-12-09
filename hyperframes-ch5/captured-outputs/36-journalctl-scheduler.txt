@@ -1,0 +1,59 @@
+# sudo journalctl -u kube-scheduler -n 100 --no-pager
+Dec 06 10:33:06 ip-172-31-39-12 systemd[1]: Started Kubernetes Scheduler.
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.413853   11932 serving.go:386] Generated self-signed cert in-memory
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: W1206 10:33:07.957315   11932 authentication.go:368] No authentication-kubeconfig provided in order to lookup client-ca-file in configmap/extension-apiserver-authentication in kube-system, so client certificate authentication won't work.
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: W1206 10:33:07.957344   11932 authentication.go:392] No authentication-kubeconfig provided in order to lookup requestheader-client-ca-file in configmap/extension-apiserver-authentication in kube-system, so request-header client certificate authentication won't work.
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: W1206 10:33:07.957361   11932 authorization.go:193] No authorization-kubeconfig provided, so SubjectAccessReview of authorization tokens won't work.
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.974025   11932 server.go:175] "Starting Kubernetes Scheduler" version="v1.34.0"
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.974050   11932 server.go:177] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.976302   11932 secure_serving.go:211] Serving securely on [::]:10259
+Dec 06 10:33:07 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:07.976329   11932 tlsconfig.go:243] "Starting DynamicServingCertificateController"
+Dec 06 10:33:08 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:08.076985   11932 leaderelection.go:257] attempting to acquire leader lease kube-system/kube-scheduler...
+Dec 06 10:33:08 ip-172-31-39-12 kube-scheduler[11932]: I1206 10:33:08.082859   11932 leaderelection.go:271] successfully acquired lease kube-system/kube-scheduler
+Dec 07 16:31:07 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:07.895960   11932 leaderelection.go:441] Failed to update lock optimistically: Put "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused, falling back to slow path
+Dec 07 16:31:07 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:07.898527   11932 leaderelection.go:448] error retrieving resource lock kube-system/kube-scheduler: Get "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused
+Dec 07 16:31:09 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:09.886398   11932 leaderelection.go:441] Failed to update lock optimistically: Put "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused, falling back to slow path
+Dec 07 16:31:09 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:09.886680   11932 leaderelection.go:448] error retrieving resource lock kube-system/kube-scheduler: Get "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused
+Dec 07 16:31:11 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:11.885813   11932 leaderelection.go:441] Failed to update lock optimistically: Put "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused, falling back to slow path
+Dec 07 16:31:11 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:11.886049   11932 leaderelection.go:448] error retrieving resource lock kube-system/kube-scheduler: Get "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused
+Dec 07 16:31:13 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:13.886366   11932 leaderelection.go:441] Failed to update lock optimistically: Put "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused, falling back to slow path
+Dec 07 16:31:13 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:13.886612   11932 leaderelection.go:448] error retrieving resource lock kube-system/kube-scheduler: Get "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused
+Dec 07 16:31:15 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:15.886470   11932 leaderelection.go:441] Failed to update lock optimistically: Put "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused, falling back to slow path
+Dec 07 16:31:15 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:15.886735   11932 leaderelection.go:448] error retrieving resource lock kube-system/kube-scheduler: Get "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:17.887259   11932 leaderelection.go:441] Failed to update lock optimistically: client rate limiter Wait returned an error: context deadline exceeded, falling back to slow path
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:17.887353   11932 leaderelection.go:448] error retrieving resource lock kube-system/kube-scheduler: client rate limiter Wait returned an error: context deadline exceeded
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: I1207 16:31:17.887369   11932 leaderelection.go:297] failed to renew lease kube-system/kube-scheduler: context deadline exceeded
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:17.887684   11932 leaderelection.go:316] error retrieving resource lock kube-system/kube-scheduler: Get "https://127.0.0.1:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-scheduler?timeout=5s": dial tcp 127.0.0.1:6443: connect: connection refused
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: I1207 16:31:17.890463   11932 secure_serving.go:259] Stopped listening on [::]:10259
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: I1207 16:31:17.890490   11932 server.go:263] "[graceful-termination] secure server has stopped listening"
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: I1207 16:31:17.890506   11932 tlsconfig.go:258] "Shutting down DynamicServingCertificateController"
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: I1207 16:31:17.890535   11932 server.go:265] "[graceful-termination] secure server is exiting"
+Dec 07 16:31:17 ip-172-31-39-12 kube-scheduler[11932]: E1207 16:31:17.890543   11932 server.go:319] "Leaderelection lost"
+Dec 07 16:31:17 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Main process exited, code=exited, status=1/FAILURE
+Dec 07 16:31:17 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Failed with result 'exit-code'.
+Dec 07 16:31:17 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Consumed 2min 23.896s CPU time.
+Dec 07 16:31:20 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Scheduled restart job, restart counter is at 1.
+Dec 07 16:31:20 ip-172-31-39-12 systemd[1]: Stopped Kubernetes Scheduler.
+Dec 07 16:31:20 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Consumed 2min 23.896s CPU time.
+Dec 07 16:32:08 ip-172-31-39-12 systemd[1]: Started Kubernetes Scheduler.
+Dec 07 16:32:10 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:10.486005   15647 serving.go:386] Generated self-signed cert in-memory
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: W1207 16:32:11.561617   15647 authentication.go:368] No authentication-kubeconfig provided in order to lookup client-ca-file in configmap/extension-apiserver-authentication in kube-system, so client certificate authentication won't work.
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: W1207 16:32:11.561643   15647 authentication.go:392] No authentication-kubeconfig provided in order to lookup requestheader-client-ca-file in configmap/extension-apiserver-authentication in kube-system, so request-header client certificate authentication won't work.
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: W1207 16:32:11.561660   15647 authorization.go:193] No authorization-kubeconfig provided, so SubjectAccessReview of authorization tokens won't work.
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.577919   15647 server.go:175] "Starting Kubernetes Scheduler" version="v1.34.0"
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.577943   15647 server.go:177] "Golang settings" GOGC="" GOMAXPROCS="" GOTRACEBACK=""
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.580172   15647 secure_serving.go:211] Serving securely on [::]:10259
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.580275   15647 tlsconfig.go:243] "Starting DynamicServingCertificateController"
+Dec 07 16:32:11 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:11.680613   15647 leaderelection.go:257] attempting to acquire leader lease kube-system/kube-scheduler...
+Dec 07 16:32:29 ip-172-31-39-12 kube-scheduler[15647]: I1207 16:32:29.967986   15647 leaderelection.go:271] successfully acquired lease kube-system/kube-scheduler
+Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: Stopping Kubernetes Scheduler...
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: E1208 06:15:54.367407   15647 event.go:464] "Unable to record event (will not retry!)" err="broadcaster already stopped"
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.369532   15647 secure_serving.go:259] Stopped listening on [::]:10259
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.369642   15647 tlsconfig.go:258] "Shutting down DynamicServingCertificateController"
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.369574   15647 server.go:263] "[graceful-termination] secure server has stopped listening"
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.370497   15647 server.go:265] "[graceful-termination] secure server is exiting"
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.370507   15647 server.go:315] "Requested to terminate, exiting"
+Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Deactivated successfully.
+Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: Stopped Kubernetes Scheduler.
+Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Consumed 1min 7.736s CPU time.
+# exit code: 0
