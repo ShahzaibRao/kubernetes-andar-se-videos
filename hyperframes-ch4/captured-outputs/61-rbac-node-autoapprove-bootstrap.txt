@@ -1,0 +1,16 @@
+# kubectl apply -f - <<EOF
+# apiVersion: rbac.authorization.k8s.io/v1
+# kind: ClusterRoleBinding
+# metadata:
+#   name: node-autoapprove-bootstrap
+# subjects:
+#   - kind: Group
+#     name: system:bootstrappers
+#     apiGroup: rbac.authorization.k8s.io
+# roleRef:
+#   kind: ClusterRole
+#   name: system:certificates.k8s.io:certificatesigningrequests:nodeclient
+#   apiGroup: rbac.authorization.k8s.io
+# EOF
+clusterrolebinding.rbac.authorization.k8s.io/node-autoapprove-bootstrap created
+# exit code: 0
