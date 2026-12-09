@@ -1,0 +1,18 @@
+# POD_NAME=$(kubectl get pods -l app=podinfo -o jsonpath='{.items[0].metadata.name}')
+echo "deleting: $POD_NAME"
+kubectl delete pod $POD_NAME --timeout=20s; echo "delete exit: $?"
+sleep 5
+kubectl get pods -l app=podinfo
+kubectl get replicaset podinfo
+deleting: podinfo-47pc8
+pod "podinfo-47pc8" deleted from default namespace
+error: timed out waiting for the condition on pods/podinfo-47pc8
+delete exit: 1
+NAME            READY   STATUS        RESTARTS   AGE
+podinfo-47pc8   0/1     Terminating   0          5m26s
+podinfo-4drkn   0/1     Pending       0          5m26s
+podinfo-x49cg   0/1     Pending       0          5m1s
+podinfo-x8xhq   0/1     Pending       0          5m26s
+NAME      DESIRED   CURRENT   READY   AGE
+podinfo   3         3         0       6m16s
+# exit code: 0
