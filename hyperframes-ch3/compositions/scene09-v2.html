@@ -1,0 +1,423 @@
+<template>
+  <style>
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header { left: 0; right: 0; top: 36px; text-align: center; }
+    .header .kicker { color: #f59e0b; font-size: 26px; font-weight: 800; letter-spacing: 6px; }
+    .header .title { color: #e5e5f0; font-size: 44px; font-weight: 800; margin-top: 10px; }
+    .panel { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; }
+    .term { background: #10141b; border: 2px solid #33414f; border-radius: 20px; overflow: hidden; }
+    .term-head { display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: #141a22; border-bottom: 1px solid #33414f; }
+    .term-head .d { width: 18px; height: 18px; border-radius: 50%; }
+    .term-head .t { color: #8b98a5; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 600; margin-left: 12px; }
+    .term-body { padding: 22px 28px; }
+    .tline { font-family: "JetBrains Mono", monospace; font-size: 22px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.out { color: #e5e5f0; font-weight: 600; }
+    .tline.out-green { color: #22c55e; font-weight: 700; }
+    .tline.sm { font-size: 20px; }
+    .tw { display: inline-block; vertical-align: top; max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch); overflow: hidden; white-space: nowrap; }
+    .caret { font-family: "JetBrains Mono", monospace; color: #a5b4fc; font-weight: 700; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .card { background: #1c2530; border: 2px solid #33414f; border-radius: 16px; padding: 20px 30px; }
+    .card .ctitle { color: #e5e5f0; font-size: 30px; font-weight: 800; }
+    .card .csub { color: #8b98a5; font-size: 24px; font-weight: 600; margin-top: 8px; }
+    .chip { background: #12161d; border: 2px solid #33414f; border-radius: 12px; color: #e5e5f0; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .chip.mono { font-size: 24px; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .pill { background: #12161d; border: 2px solid #33414f; border-radius: 999px; color: #e5e5f0; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line { color: #e5e5f0; font-size: 26px; font-weight: 600; }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .cfgrow { background: #12161d; border: 2px solid #33414f; border-radius: 12px; display: flex; align-items: center; gap: 16px; padding: 0 20px; }
+    .cfgrow .k { color: #f59e0b; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 800; }
+    .cfgrow .v { color: #e5e5f0; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 600; white-space: nowrap; }
+    .cfgval { color: #e5e5f0; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; }
+    .crow { font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 600; color: #e5e5f0; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .utitle { color: #f59e0b; font-size: 36px; font-weight: 900; }
+    .stitle { color: #e5e5f0; font-size: 32px; font-weight: 800; }
+    .ylabel { color: #f59e0b; font-size: 30px; font-weight: 800; letter-spacing: 4px; }
+    /* v2 — file views (Rules 1/3/6) */
+    .pathhead { color: #f59e0b; font-family: "JetBrains Mono", monospace; font-weight: 800; white-space: nowrap; }
+    .frow { font-family: "JetBrains Mono", monospace; font-size: 18px; line-height: 1.32; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .sanrow { border-left: 4px solid transparent; padding-left: 12px; background: transparent; }
+    .urow { font-family: "JetBrains Mono", monospace; font-size: 17px; line-height: 1.3; color: #e5e5f0; font-weight: 600; white-space: pre-wrap; word-break: break-word; padding-left: 16px; }
+    .tlsrow { border-left: 4px solid transparent; padding-left: 12px; background: transparent; }
+    .added-badge { color: #22c55e; font-weight: 800; font-size: 16px; opacity: 0; }
+    .mini-tag { color: #f59e0b; border: 2px solid #f59e0b; border-radius: 999px; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  </style>
+  <!--
+  Scene 09 v2 — Chapter 3 Segment 9: "apiserver ko TLS se band karo"
+       Rework of v1 (compositions/scene09.html) to Rao's 6 rules (V2-RULES.md).
+       Audio 354.7653s = voice 276.5653s + 78.2000s Rule-5 silence
+       gaps (23 typing events, 15 chars/s). Scene 355.2667s.
+       Word-sync: word-times/seg09-v2.json (base primary; small 217.8-251.4s).
+       Rule 1/6: apiserver.cnf panel = PATH header + FULL 23-line content,
+       SAN rows highlight as named (IP.4 = 172.31.39.12, hostname -I value).
+       Rule 2: every command FULL input + FULL captured output (heredoc tee
+       echo 23 lines; x509 "Certificate request self-signature ok" +
+       subject lines; ls -l apiserver.crt; is-active "active"; set-cluster/
+       set-credentials/set-context/use-context outputs; cluster-info x2;
+       unset output). Rule 3: unit file v3 = PATH header + FULL 32-line
+       content, 3 ADDED TLS lines highlighted + "+ ADDED" badges
+       (--tls-cert-file 185.25, --tls-private-key-file 188.75,
+       --client-ca-file 192.5/badge 194.5). Rule 4: outputs verbatim from
+       captured-outputs-v2/55-68. Rule 5: gaps in seg09-v2-gaps.json.
+       set-credentials/set-context/use-context stay fade-in rows (v1: narration
+       outruns 15 chars/s typing) — full input + full output shown.
+       Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (success only). No buzz (no FAIL).
+       Master SFX cue: "ding cert banne par; ding cluster-info par" —
+       dings = one per distinct reveal time (115 total).
+  -->
+  <div id="root" data-composition-id="scene09-v2" data-width="1920" data-height="1080">
+    <div id="scene09-header" class="clip header" data-start="0.75" data-duration="354.0153" data-track-index="1" style="left:0px; top:36px; width:1920px; height:120px;"><div id="scene09-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">apiserver ko TLS se band karo</div></div></div>
+    <div id="scene09-ca-k8s" class="clip card" data-start="3.87" data-duration="41.8967" data-track-index="3" style="left:80px; top:170px; width:860px; height:230px;"><div id="scene09-ca-k8s-in"><div class="ctitle" style="color:#f59e0b; font-size:40px;">Kubernetes CA</div><div class="csub" style="margin-top:14px;">CN=kubernetes &mdash; naya CA banao</div></div></div>
+    <div id="scene09-ca-etcd" class="clip card" data-start="5.77" data-duration="39.9967" data-track-index="3" style="left:980px; top:170px; width:860px; height:230px;"><div id="scene09-ca-etcd-in"><div class="ctitle" style="font-size:40px;">etcd CA</div><div class="csub" style="margin-top:14px;">CN=etcd &mdash; pehle se bana hua</div></div></div>
+    <div id="scene09-alag" class="clip pill orange" data-start="7.17" data-duration="38.5967" data-track-index="3" style="left:660px; top:420px; width:600px; height:56px;"><div id="scene09-alag-in">ALAG ALAG &mdash; milana mat</div></div>
+    <div id="scene09-term1" class="clip term" data-start="9.75" data-duration="36.0167" data-track-index="2" style="left:80px; top:500px; width:1760px; height:250px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene09-mkdir" class="clip tline cmd" data-start="9.75" data-duration="36.0167" data-track-index="4" style="left:108px; top:573px; width:1700px;"><span id="scene09-mkdir-t" class="tw" style="--nch:35">$ sudo mkdir -p /etc/kubernetes/pki</span><span id="scene09-mkdir-c" class="caret">&#9612;</span></div>
+    <div id="scene09-cd" class="clip tline cmd" data-start="15.8833" data-duration="29.8833" data-track-index="4" style="left:108px; top:606px; width:1700px;"><span id="scene09-cd-t" class="tw" style="--nch:24">$ cd /etc/kubernetes/pki</span><span id="scene09-cd-c" class="caret">&#9612;</span></div>
+    <div id="scene09-genrsa-ca" class="clip tline cmd" data-start="19.1333" data-duration="26.6333" data-track-index="4" style="left:108px; top:639px; width:1700px;"><span id="scene09-genrsa-ca-t" class="tw" style="--nch:38">$ sudo openssl genrsa -out ca.key 2048</span><span id="scene09-genrsa-ca-c" class="caret">&#9612;</span></div>
+    <div id="scene09-req-ca" class="clip tline cmd" data-start="27.8667" data-duration="17.9" data-track-index="4" style="left:108px; top:672px; width:1700px;"><span id="scene09-req-ca-t" class="tw" style="--nch:102">$ sudo openssl req -x509 -new -nodes -key ca.key -out ca.crt -subj &quot;/CN=kubernetes&quot; -sha256 -days 3650</span><span id="scene09-req-ca-c" class="caret">&#9612;</span></div>
+    <div id="scene09-cakey" class="clip pill green" data-start="24.9667" data-duration="20.8" data-track-index="3" style="left:80px; top:790px; width:280px; height:56px;"><div id="scene09-cakey-in">&#10003; ca.key</div></div>
+    <div id="scene09-cn" class="clip pill orange" data-start="40.6667" data-duration="5.1" data-track-index="3" style="left:390px; top:790px; width:340px; height:56px;"><div id="scene09-cn-in">CN=kubernetes</div></div>
+    <div id="scene09-days" class="clip pill" data-start="41.8667" data-duration="3.9" data-track-index="3" style="left:760px; top:790px; width:240px; height:56px;"><div id="scene09-days-in">3650 din</div></div>
+    <div id="scene09-cfg" class="clip panel" data-start="45.7667" data-duration="36.75" data-track-index="2" style="left:80px; top:140px; width:1760px; height:700px;"></div>
+    <div id="scene09-cfgpath" class="clip pathhead" data-start="45.7667" data-duration="39.15" data-track-index="3" style="left:110px; top:162px; width:1700px; height:44px;"><div id="scene09-cfgpath-in"><span style="font-size:28px">/etc/kubernetes/pki/apiserver.cnf</span></div></div>
+    <div id="scene09-suno" class="clip line muted" data-start="47.7667" data-duration="37.15" data-track-index="3" style="left:110px; top:222px; width:1200px; height:34px;"><div id="scene09-suno-in">Pehle suno, is mein kya likh raha hoon</div></div>
+    <div id="scene09-cnf-gA" class="clip" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:272.0px; width:1700px;"><div class="frow">[ req ]</div><div class="frow">default_bits       = 2048</div><div class="frow">distinguished_name = req_distinguished_name</div><div class="frow">req_extensions     = req_ext</div><div class="frow">prompt             = no</div></div>
+    <div id="scene09-cnf-gB" class="clip" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:414.6px; width:1700px;"><div class="frow">[ req_distinguished_name ]</div><div class="frow">CN = kube-apiserver</div></div>
+    <div id="scene09-cnf-gC" class="clip" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:485.8px; width:1700px;"><div class="frow">[ req_ext ]</div><div class="frow">subjectAltName = @alt_names</div></div>
+    <div id="scene09-cnf-gD" class="clip" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:557.1px; width:1700px;"><div class="frow">[ alt_names ]</div></div>
+    <div id="scene09-san-13" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:580.9px; width:1700px;"><div id="scene09-san-13-in" class="frow" style="padding-left:0;">DNS.1 = localhost</div></div>
+    <div id="scene09-san-14" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:604.6px; width:1700px;"><div id="scene09-san-14-in" class="frow" style="padding-left:0;">DNS.2 = kubernetes</div></div>
+    <div id="scene09-san-15" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:628.4px; width:1700px;"><div id="scene09-san-15-in" class="frow" style="padding-left:0;">DNS.3 = kubernetes.default</div></div>
+    <div id="scene09-san-16" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:652.2px; width:1700px;"><div id="scene09-san-16-in" class="frow" style="padding-left:0;">DNS.4 = kubernetes.default.svc</div></div>
+    <div id="scene09-san-17" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:675.9px; width:1700px;"><div id="scene09-san-17-in" class="frow" style="padding-left:0;">DNS.5 = kubernetes.default.svc.cluster.local</div></div>
+    <div id="scene09-san-18" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:699.7px; width:1700px;"><div id="scene09-san-18-in" class="frow" style="padding-left:0;">DNS.6 = control-plane</div></div>
+    <div id="scene09-san-19" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:723.4px; width:1700px;"><div id="scene09-san-19-in" class="frow" style="padding-left:0;">IP.1  = 127.0.0.1</div></div>
+    <div id="scene09-san-20" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:747.2px; width:1700px;"><div id="scene09-san-20-in" class="frow" style="padding-left:0;">IP.2  = ::1</div></div>
+    <div id="scene09-san-21" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:771.0px; width:1700px;"><div id="scene09-san-21-in" class="frow" style="padding-left:0;">IP.3  = 10.96.0.1</div></div>
+    <div id="scene09-san-22" class="clip sanrow" data-start="45.7667" data-duration="36.75" data-track-index="3" style="left:110px; top:794.7px; width:1700px;"><div id="scene09-san-22-in" class="frow" style="padding-left:0;">IP.4  = 172.31.39.12</div></div>
+    <div id="scene09-term2" class="clip term" data-start="82.5167" data-duration="8.65" data-track-index="2" style="left:80px; top:140px; width:1760px; height:800px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/kubernetes/pki</span></div><div class="term-body"></div></div>
+    <div id="scene09-heredoc" class="clip tline cmd" data-start="82.5167" data-duration="8.65" data-track-index="4" style="left:108px; top:213px; width:1700px;"><span id="scene09-heredoc-t" class="tw" style="--nch:36">$ cat &lt;&lt;EOF | sudo tee apiserver.cnf</span><span id="scene09-heredoc-c" class="caret">&#9612;</span></div>
+    <div id="scene09-echo1" class="clip" data-start="85.2167" data-duration="5.95" data-track-index="4" style="left:108px; top:246.0px; width:1700px;"><div class="tline sm out">[ req ]</div><div class="tline sm out">default_bits       = 2048</div><div class="tline sm out">distinguished_name = req_distinguished_name</div><div class="tline sm out">req_extensions     = req_ext</div><div class="tline sm out">prompt             = no</div></div>
+    <div id="scene09-echo2" class="clip" data-start="85.5667" data-duration="5.6" data-track-index="4" style="left:108px; top:426.0px; width:1700px;"><div class="tline sm out">[ req_distinguished_name ]</div><div class="tline sm out">CN = kube-apiserver</div></div>
+    <div id="scene09-echo3" class="clip" data-start="85.9167" data-duration="5.25" data-track-index="4" style="left:108px; top:516.0px; width:1700px;"><div class="tline sm out">[ req_ext ]</div><div class="tline sm out">subjectAltName = @alt_names</div></div>
+    <div id="scene09-echo4" class="clip" data-start="86.2667" data-duration="4.9" data-track-index="4" style="left:108px; top:606.0px; width:1700px;"><div class="tline sm out">[ alt_names ]</div><div class="tline sm out">DNS.1 = localhost</div><div class="tline sm out">DNS.2 = kubernetes</div><div class="tline sm out">DNS.3 = kubernetes.default</div><div class="tline sm out">DNS.4 = kubernetes.default.svc</div><div class="tline sm out">DNS.5 = kubernetes.default.svc.cluster.local</div><div class="tline sm out">DNS.6 = control-plane</div></div>
+    <div id="scene09-echo5" class="clip" data-start="86.6167" data-duration="4.55" data-track-index="4" style="left:108px; top:816.0px; width:1700px;"><div class="tline sm out">IP.1  = 127.0.0.1</div><div class="tline sm out">IP.2  = ::1</div><div class="tline sm out">IP.3  = 10.96.0.1</div><div class="tline sm out">IP.4  = 172.31.39.12</div></div>
+    <div id="scene09-fix" class="clip panel" data-start="91.1667" data-duration="22.75" data-track-index="2" style="left:80px; top:150px; width:1760px; height:440px;"></div>
+    <div id="scene09-fixtitle" class="clip stitle" data-start="91.1667" data-duration="22.75" data-track-index="3" style="left:110px; top:175px; width:1200px; height:44px;"><div id="scene09-fixtitle-in">Yehi fix yahan bhi hai</div></div>
+    <div id="scene09-fix1a" class="clip line" data-start="93.6667" data-duration="20.25" data-track-index="3" style="left:110px; top:240px; width:1200px; height:34px;"><div id="scene09-fix1a-in">grep eth AWS par</div></div>
+    <div id="scene09-fix1b" class="clip line" data-start="95.6667" data-duration="18.25" data-track-index="3" style="left:110px; top:290px; width:1200px; height:34px;"><div id="scene09-fix1b-in"><b>khaali</b> aata hai</div></div>
+    <div id="scene09-fix2" class="clip line" data-start="97.6667" data-duration="16.25" data-track-index="3" style="left:110px; top:340px; width:1200px; height:34px;"><div id="scene09-fix2-in">is liye <b>hostname -I</b> use karo</div></div>
+    <div id="scene09-fix3" class="clip line" data-start="100.6667" data-duration="13.25" data-track-index="3" style="left:110px; top:390px; width:1400px; height:34px;"><div id="scene09-fix3-in">Warna openssl bad ip address par fail hota hai</div></div>
+    <div id="scene09-fixchip" class="clip chip mono orange" data-start="103.9167" data-duration="10" data-track-index="3" style="left:110px; top:440px; width:320px; height:56px;"><div id="scene09-fixchip-in">bad ip address</div></div>
+    <div id="scene09-fix4" class="clip line" data-start="106.9167" data-duration="7" data-track-index="3" style="left:110px; top:515px; width:1200px; height:34px;"><div id="scene09-fix4-in">aur <b>apiserver.crt nahi banta</b></div></div>
+    <div id="scene09-keytitle" class="clip line" data-start="113.9167" data-duration="38.95" data-track-index="3" style="left:80px; top:160px; width:1200px; height:34px;"><div id="scene09-keytitle-in">Ab apiserver key aur cert banao</div></div>
+    <div id="scene09-term3" class="clip term" data-start="110.9167" data-duration="41.95" data-track-index="2" style="left:80px; top:210px; width:1760px; height:300px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene09-genrsa-api" class="clip tline cmd" data-start="110.9167" data-duration="41.95" data-track-index="4" style="left:108px; top:283px; width:1700px;"><span id="scene09-genrsa-api-t" class="tw" style="--nch:45">$ sudo openssl genrsa -out apiserver.key 2048</span><span id="scene09-genrsa-api-c" class="caret">&#9612;</span></div>
+    <div id="scene09-req-api" class="clip tline cmd" data-start="121.4167" data-duration="31.45" data-track-index="4" style="left:108px; top:316px; width:1700px;"><span id="scene09-req-api-t" class="tw" style="--nch:83">$ sudo openssl req -new -key apiserver.key -out apiserver.csr -config apiserver.cnf</span><span id="scene09-req-api-c" class="caret">&#9612;</span></div>
+    <div id="scene09-x509a" class="clip tline cmd" data-start="132.6" data-duration="20.2667" data-track-index="4" style="left:108px; top:349px; width:1700px;"><span id="scene09-x509a-t" class="tw" style="--nch:61">$ sudo openssl x509 -req -in apiserver.csr -out apiserver.crt</span><span id="scene09-x509a-c" class="caret">&#9612;</span></div>
+    <div id="scene09-x509b" class="clip tline cmd" data-start="140.7967" data-duration="12.07" data-track-index="4" style="left:108px; top:382px; width:1700px;"><span id="scene09-x509b-t" class="tw" style="--nch:78">&nbsp;-CA ca.crt -CAkey ca.key -days 365 -extfile apiserver.cnf -extensions req_ext</span><span id="scene09-x509b-c" class="caret">&#9612;</span></div>
+    <div id="scene09-x509o1" class="clip tline out" data-start="146.2967" data-duration="6.57" data-track-index="4" style="left:108px; top:415px; width:1700px;"><div id="scene09-x509o1-in">Certificate request self-signature ok</div></div>
+    <div id="scene09-x509o2" class="clip tline out" data-start="146.5967" data-duration="6.27" data-track-index="4" style="left:108px; top:448px; width:1700px;"><div id="scene09-x509o2-in">subject=CN = kube-apiserver</div></div>
+    <div id="scene09-apikey" class="clip pill green" data-start="118.1667" data-duration="34.7" data-track-index="3" style="left:80px; top:520px; width:320px; height:56px;"><div id="scene09-apikey-in">&#10003; apiserver.key</div></div>
+    <div id="scene09-signpill" class="clip pill" data-start="139.7667" data-duration="13.1" data-track-index="3" style="left:430px; top:520px; width:480px; height:56px;"><div id="scene09-signpill-in">CA se sign karo &middot; 365 din</div></div>
+    <div id="scene09-term4" class="clip term" data-start="152.8667" data-duration="6.4" data-track-index="2" style="left:80px; top:450px; width:1760px; height:180px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/kubernetes/pki</span></div><div class="term-body"></div></div>
+    <div id="scene09-ls" class="clip tline cmd" data-start="151.4667" data-duration="7.8" data-track-index="4" style="left:108px; top:523px; width:1700px;"><span id="scene09-ls-t" class="tw" style="--nch:21">$ ls -l apiserver.crt</span><span id="scene09-ls-c" class="caret">&#9612;</span></div>
+    <div id="scene09-lsout" class="clip tline out" data-start="153.1667" data-duration="6.1" data-track-index="4" style="left:108px; top:556px; width:1700px;"><div id="scene09-lsout-in">-rw-r--r-- 1 root root 1330 Dec  6 10:30 apiserver.crt</div></div>
+    <div id="scene09-filepill" class="clip pill green" data-start="156.0667" data-duration="3.2" data-track-index="3" style="left:80px; top:680px; width:640px; height:60px;"><div id="scene09-filepill-in">&#10003; file bani hui hai &mdash; apiserver.crt</div></div>
+    <div id="scene09-admin" class="clip panel" data-start="159.2667" data-duration="47.3" data-track-index="2" style="left:80px; top:150px; width:1760px; height:200px;"></div>
+    <div id="scene09-admintitle" class="clip utitle" data-start="159.2667" data-duration="47.3" data-track-index="3" style="left:110px; top:175px; width:800px; height:44px;"><div id="scene09-admintitle-in">admin cert banao</div></div>
+    <div id="scene09-admkey" class="clip pill green" data-start="167.1" data-duration="39.4667" data-track-index="3" style="left:110px; top:240px; width:280px; height:56px;"><div id="scene09-admkey-in">&#10003; admin.key</div></div>
+    <div id="scene09-subj" class="clip chip mono orange" data-start="182.4667" data-duration="24.1" data-track-index="3" style="left:420px; top:240px; width:480px; height:56px;"><div id="scene09-subj-in">CN=admin / O=system:masters</div></div>
+    <div id="scene09-chmodchip" class="clip pill green" data-start="203.0667" data-duration="3.5" data-track-index="3" style="left:930px; top:240px; width:320px; height:56px;"><div id="scene09-chmodchip-in">&#10003; admin.key 644</div></div>
+    <div id="scene09-term5" class="clip term" data-start="160.3667" data-duration="46.2" data-track-index="2" style="left:80px; top:400px; width:1760px; height:300px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/kubernetes/pki</span></div><div class="term-body"></div></div>
+    <div id="scene09-genrsa-admin" class="clip tline cmd" data-start="160.3667" data-duration="46.2" data-track-index="4" style="left:108px; top:473px; width:1700px;"><span id="scene09-genrsa-admin-t" class="tw" style="--nch:41">$ sudo openssl genrsa -out admin.key 2048</span><span id="scene09-genrsa-admin-c" class="caret">&#9612;</span></div>
+    <div id="scene09-req-admin" class="clip tline cmd" data-start="169.86" data-duration="36.7067" data-track-index="4" style="left:108px; top:506px; width:1700px;"><span id="scene09-req-admin-t" class="tw" style="--nch:88">$ sudo openssl req -new -key admin.key -out admin.csr -subj &quot;/CN=admin/O=system:masters&quot;</span><span id="scene09-req-admin-c" class="caret">&#9612;</span></div>
+    <div id="scene09-x509-admin" class="clip tline cmd" data-start="185.4667" data-duration="21.1" data-track-index="4" style="left:108px; top:539px; width:1700px;"><span id="scene09-x509-admin-t" class="tw" style="--nch:88">$ sudo openssl x509 -req -in admin.csr -out admin.crt -CA ca.crt -CAkey ca.key -days 365</span><span id="scene09-x509-admin-c" class="caret">&#9612;</span></div>
+    <div id="scene09-x509ao1" class="clip tline out" data-start="191.6333" data-duration="14.9333" data-track-index="4" style="left:108px; top:572px; width:1700px;"><div id="scene09-x509ao1-in">Certificate request self-signature ok</div></div>
+    <div id="scene09-x509ao2" class="clip tline out" data-start="191.9333" data-duration="14.6333" data-track-index="4" style="left:108px; top:605px; width:1700px;"><div id="scene09-x509ao2-in">subject=CN = admin, O = system:masters</div></div>
+    <div id="scene09-chmod" class="clip tline cmd" data-start="198.3333" data-duration="8.2333" data-track-index="4" style="left:108px; top:638px; width:1700px;"><span id="scene09-chmod-t" class="tw" style="--nch:26">$ sudo chmod 644 admin.key</span><span id="scene09-chmod-c" class="caret">&#9612;</span></div>
+    <div id="scene09-ruko" class="clip panel" data-start="206.5667" data-duration="29.1167" data-track-index="2" style="left:80px; top:150px; width:1760px; height:520px;"></div>
+    <div id="scene09-rukotitle" class="clip ylabel" data-start="206.5667" data-duration="29.1167" data-track-index="3" style="left:110px; top:180px; width:1200px; height:40px;"><div id="scene09-rukotitle-in">RUKO &mdash; O FIELD KA JAADU</div></div>
+    <div id="scene09-ofield" class="clip chip orange" data-start="208.0667" data-duration="27.6167" data-track-index="3" style="left:110px; top:240px; width:200px; height:56px;"><div id="scene09-ofield-in">O field</div></div>
+    <div id="scene09-omasters" class="clip chip mono orange" data-start="210.8667" data-duration="24.8167" data-track-index="3" style="left:340px; top:240px; width:380px; height:56px;"><div id="scene09-omasters-in">O=system:masters</div></div>
+    <div id="scene09-rbac" class="clip line" data-start="214.2667" data-duration="21.4167" data-track-index="3" style="left:110px; top:330px; width:800px; height:34px;"><div id="scene09-rbac-in"><b>RBAC</b> us field ko user ka group parhta hai</div></div>
+    <div id="scene09-clusteradmin" class="clip pill green" data-start="217.4667" data-duration="18.2167" data-track-index="3" style="left:110px; top:390px; width:760px; height:60px;"><div id="scene09-clusteradmin-in">system:masters &rarr; cluster-admin</div></div>
+    <div id="scene09-har1" class="clip line" data-start="221.0667" data-duration="14.6167" data-track-index="3" style="left:1010px; top:240px; width:800px; height:34px;"><div id="scene09-har1-in">Is liye admin cert se</div></div>
+    <div id="scene09-har2" class="clip line" data-start="222.6667" data-duration="13.0167" data-track-index="3" style="left:1010px; top:290px; width:800px; height:34px;"><div id="scene09-har2-in"><b>har kaam</b> ho jata hai</div></div>
+    <div id="scene09-warn1" class="clip line" data-start="225.8667" data-duration="9.8167" data-track-index="3" style="left:1010px; top:360px; width:800px; height:34px;"><div id="scene09-warn1-in">aur is liye is cert ko</div></div>
+    <div id="scene09-warn2" class="clip line" data-start="228.0667" data-duration="7.6167" data-track-index="3" style="left:1010px; top:410px; width:800px; height:34px;"><div id="scene09-warn2-in"><b>sambhal kar rakhna</b> hai</div></div>
+    <div id="scene09-unit" class="clip panel" data-start="230.8167" data-duration="33.6167" data-track-index="2" style="left:80px; top:130px; width:1100px; height:850px;"></div>
+    <div id="scene09-teeunit" class="clip tline cmd" data-start="230.8167" data-duration="33.6167" data-track-index="4" style="left:104px; top:158px; width:1700px; font-size:18px;"><span id="scene09-teeunit-t" class="tw" style="--nch:73">$ sudo tee /etc/systemd/system/kube-apiserver.service &gt; /dev/null &lt;&lt;&#x27;EOF&#x27;</span><span id="scene09-teeunit-c" class="caret">&#9612;</span></div>
+    <div id="scene09-unitpath" class="clip pathhead" data-start="235.9833" data-duration="28.45" data-track-index="3" style="left:104px; top:200px; width:1052px; height:36px;"><div id="scene09-unitpath-in"><span style="font-size:24px">/etc/systemd/system/kube-apiserver.service</span></div></div>
+    <div id="scene09-unittag" class="clip mini-tag" data-start="237.9333" data-duration="26.5" data-track-index="2" style="left:880px; top:202px; width:220px; height:32px;"><div id="scene09-unittag-in">3 LINES ADDED</div></div>
+    <div id="scene09-unit-g1" class="clip" data-start="235.9833" data-duration="28.45" data-track-index="3" style="left:104px; top:252.0px; width:1052px;"><div class="urow">[Unit]</div><div class="urow">Description=Kubernetes API Server</div><div class="urow">Documentation=https://kubernetes.io</div><div class="urow">After=etcd.service</div><div class="urow">Requires=etcd.service</div></div>
+    <div id="scene09-unit-g2" class="clip" data-start="235.9833" data-duration="28.45" data-track-index="3" style="left:104px; top:384.6px; width:1052px;"><div class="urow">[Service]</div><div class="urow">Type=notify</div><div class="urow">&nbsp;</div><div class="urow">ExecStart=/usr/local/bin/kube-apiserver \</div></div>
+    <div id="scene09-unit-g3" class="clip" data-start="235.9833" data-duration="28.45" data-track-index="3" style="left:104px; top:473.0px; width:1052px;"><div class="urow">    --service-cluster-ip-range=10.96.0.0/12 \</div><div class="urow">    --service-account-issuer=https://kubernetes.default.svc.cluster.local \</div><div class="urow">    --service-account-key-file=/etc/kubernetes/pki/sa.pub \</div><div class="urow">    --service-account-signing-key-file=/etc/kubernetes/pki/sa.key \</div><div class="urow">    --etcd-cafile=/etc/etcd/pki/ca.crt \</div><div class="urow">    --etcd-certfile=/etc/etcd/pki/client.crt \</div><div class="urow">    --etcd-keyfile=/etc/etcd/pki/client.key \</div><div class="urow">    --etcd-servers=https://127.0.0.1:2379 \</div><div class="urow">    --anonymous-auth=false \</div><div class="urow">    --token-auth-file=/etc/kubernetes/tokens.csv \</div><div class="urow">    --authorization-mode=Node,RBAC \</div></div>
+    <div id="scene09-unit-g4" class="clip" data-start="235.9833" data-duration="28.45" data-track-index="3" style="left:104px; top:782.4px; width:1052px;"><div class="urow">&nbsp;</div><div class="urow">EnvironmentFile=-/etc/default/%p</div><div class="urow">&nbsp;</div><div class="urow">Restart=on-failure</div><div class="urow">RestartSec=5</div><div class="urow">&nbsp;</div><div class="urow">[Install]</div><div class="urow">WantedBy=multi-user.target</div></div>
+    <div id="scene09-tls-21" class="clip tlsrow" data-start="235.9833" data-duration="28.45" data-track-index="3" style="left:104px; top:716.1px; width:1052px;"><div id="scene09-tls-21-in" class="urow" style="padding-left:0;">    --tls-cert-file=/etc/kubernetes/pki/apiserver.crt \ <span id="scene09-tls-21-badge" class="added-badge">+ ADDED</span></div></div>
+    <div id="scene09-tls-22" class="clip tlsrow" data-start="235.9833" data-duration="28.45" data-track-index="3" style="left:104px; top:738.2px; width:1052px;"><div id="scene09-tls-22-in" class="urow" style="padding-left:0;">    --tls-private-key-file=/etc/kubernetes/pki/apiserver.key \ <span id="scene09-tls-22-badge" class="added-badge">+ ADDED</span></div></div>
+    <div id="scene09-tls-23" class="clip tlsrow" data-start="235.9833" data-duration="28.45" data-track-index="3" style="left:104px; top:760.3px; width:1052px;"><div id="scene09-tls-23-in" class="urow" style="padding-left:0;">    --client-ca-file=/etc/kubernetes/pki/ca.crt <span id="scene09-tls-23-badge" class="added-badge">+ ADDED</span></div></div>
+    <div id="scene09-self" class="clip panel" data-start="252.9333" data-duration="28.1333" data-track-index="2" style="left:1220px; top:150px; width:620px; height:490px;"></div>
+    <div id="scene09-selfline" class="clip line" data-start="252.9333" data-duration="28.1333" data-track-index="3" style="left:1250px; top:175px; width:560px; height:100px;"><div id="scene09-selfline-in">Bina TLS flags ke apiserver khud self-signed cert bana leta hai</div></div>
+    <div id="scene09-selfchip" class="clip chip orange" data-start="255.3333" data-duration="25.7333" data-track-index="3" style="left:1250px; top:290px; width:300px; height:56px;"><div id="scene09-selfchip-in">self-signed cert</div></div>
+    <div id="scene09-unrel" class="clip line" data-start="257.9333" data-duration="23.1333" data-track-index="3" style="left:1250px; top:370px; width:560px; height:34px;"><div id="scene09-unrel-in"><b>unreliable</b> authentication</div></div>
+    <div id="scene09-cwarn" class="clip line" data-start="259.9333" data-duration="21.1333" data-track-index="3" style="left:1250px; top:420px; width:560px; height:34px;"><div id="scene09-cwarn-in">client <b>warnings</b></div></div>
+    <div id="scene09-own" class="clip line" data-start="261.4333" data-duration="19.6333" data-track-index="3" style="left:1250px; top:470px; width:560px; height:34px;"><div id="scene09-own-in">Is liye hum <b>apne cert</b> lagate hain</div></div>
+    <div id="scene09-restarttitle" class="clip stitle" data-start="264.4333" data-duration="17.5833" data-track-index="3" style="left:110px; top:645px; width:800px; height:44px;"><div id="scene09-restarttitle-in">Restart karo</div></div>
+    <div id="scene09-restart" class="clip term" data-start="264.4333" data-duration="17.5833" data-track-index="2" style="left:80px; top:695px; width:1760px; height:240px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: /etc/kubernetes/pki</span></div><div class="term-body"></div></div>
+    <div id="scene09-reload" class="clip tline cmd" data-start="265.6833" data-duration="16.3333" data-track-index="4" style="left:108px; top:768px; width:1700px;"><span id="scene09-reload-t" class="tw" style="--nch:30">$ sudo systemctl daemon-reload</span><span id="scene09-reload-c" class="caret">&#9612;</span></div>
+    <div id="scene09-restartcmd" class="clip tline cmd" data-start="270.9333" data-duration="11.0833" data-track-index="4" style="left:108px; top:801px; width:1700px;"><span id="scene09-restartcmd-t" class="tw" style="--nch:39">$ sudo systemctl restart kube-apiserver</span><span id="scene09-restartcmd-c" class="caret">&#9612;</span></div>
+    <div id="scene09-isactive" class="clip tline cmd" data-start="273.8333" data-duration="8.1833" data-track-index="4" style="left:108px; top:834px; width:1700px;"><span id="scene09-isactive-t" class="tw" style="--nch:41">$ sudo systemctl is-active kube-apiserver</span><span id="scene09-isactive-c" class="caret">&#9612;</span></div>
+    <div id="scene09-activeout" class="clip tline out-green" data-start="276.8667" data-duration="5.15" data-track-index="4" style="left:108px; top:867px; width:1700px;"><div id="scene09-activeout-in">active</div></div>
+    <div id="scene09-kc" class="clip panel" data-start="282.0167" data-duration="42.95" data-track-index="2" style="left:80px; top:150px; width:1760px; height:210px;"></div>
+    <div id="scene09-kctitle" class="clip stitle" data-start="282.0167" data-duration="42.95" data-track-index="3" style="left:110px; top:175px; width:1600px; height:44px;"><div id="scene09-kctitle-in">kubectl &mdash; token se hata kar CA + client cert par lao</div></div>
+    <div id="scene09-kcline1" class="clip line" data-start="282.7667" data-duration="42.2" data-track-index="3" style="left:110px; top:240px; width:1200px; height:34px;"><div id="scene09-kcline1-in"><b>token</b> se hata kar</div></div>
+    <div id="scene09-kcline2" class="clip line" data-start="285.2667" data-duration="39.7" data-track-index="3" style="left:110px; top:290px; width:1200px; height:34px;"><div id="scene09-kcline2-in"><b>CA + client cert</b> par lao</div></div>
+    <div id="scene09-term6" class="clip term" data-start="288.2667" data-duration="36.7" data-track-index="2" style="left:80px; top:400px; width:1760px; height:470px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene09-sc1" class="clip tline cmd" data-start="288.2667" data-duration="36.7" data-track-index="4" style="left:108px; top:473px; width:1700px;"><span id="scene09-sc1-t" class="tw" style="--nch:87">$ kubectl config set-cluster default --certificate-authority=/etc/kubernetes/pki/ca.crt</span><span id="scene09-sc1-c" class="caret">&#9612;</span></div>
+    <div id="scene09-sc2" class="clip tline cmd" data-start="299.8667" data-duration="25.1" data-track-index="4" style="left:108px; top:506px; width:1700px;"><span id="scene09-sc2-t" class="tw" style="--nch:51">&nbsp;--embed-certs=true --server=https://127.0.0.1:6443</span><span id="scene09-sc2-c" class="caret">&#9612;</span></div>
+    <div id="scene09-scout" class="clip tline out" data-start="303.5667" data-duration="21.4" data-track-index="4" style="left:108px; top:539px; width:1700px;"><div id="scene09-scout-in">Cluster &quot;default&quot; set.</div></div>
+    <div id="scene09-cred1" class="clip crow" data-start="312.9667" data-duration="12" data-track-index="4" style="left:108px; top:572px; width:1700px; height:30px;"><div id="scene09-cred1-in">kubectl config set-credentials default</div></div>
+    <div id="scene09-cred2" class="clip crow" data-start="314.9667" data-duration="10" data-track-index="4" style="left:108px; top:605px; width:1700px; height:30px;"><div id="scene09-cred2-in">--client-certificate=/etc/kubernetes/pki/admin.crt</div></div>
+    <div id="scene09-cred3" class="clip crow" data-start="317.9667" data-duration="7" data-track-index="4" style="left:108px; top:638px; width:1700px; height:30px;"><div id="scene09-cred3-in">--client-key=/etc/kubernetes/pki/admin.key --embed-certs=true</div></div>
+    <div id="scene09-credout" class="clip tline out" data-start="318.9667" data-duration="6" data-track-index="4" style="left:108px; top:671px; width:1700px;"><div id="scene09-credout-in">User &quot;default&quot; set.</div></div>
+    <div id="scene09-ctx" class="clip crow" data-start="320.4667" data-duration="4.5" data-track-index="4" style="left:108px; top:704px; width:1700px; height:30px;"><div id="scene09-ctx-in">kubectl config set-context default --cluster=default --user=default</div></div>
+    <div id="scene09-ctxout" class="clip tline out" data-start="320.9667" data-duration="4" data-track-index="4" style="left:108px; top:737px; width:1700px;"><div id="scene09-ctxout-in">Context &quot;default&quot; modified.</div></div>
+    <div id="scene09-use" class="clip crow" data-start="322.2167" data-duration="2.75" data-track-index="4" style="left:108px; top:770px; width:1700px; height:30px;"><div id="scene09-use-in">kubectl config use-context default</div></div>
+    <div id="scene09-useout" class="clip tline out" data-start="322.7167" data-duration="2.25" data-track-index="4" style="left:108px; top:803px; width:1700px;"><div id="scene09-useout-in">Switched to context &quot;default&quot;.</div></div>
+    <div id="scene09-embed" class="clip chip" data-start="304.9667" data-duration="20" data-track-index="3" style="left:80px; top:900px; width:300px; height:56px;"><div id="scene09-embed-in">embed-certs=true</div></div>
+    <div id="scene09-server" class="clip chip" data-start="306.7167" data-duration="18.25" data-track-index="3" style="left:410px; top:900px; width:180px; height:56px;"><div id="scene09-server-in">server</div></div>
+    <div id="scene09-host" class="clip chip mono" data-start="308.4667" data-duration="16.5" data-track-index="3" style="left:620px; top:900px; width:340px; height:56px;"><div id="scene09-host-in">https://127.0.0.1</div></div>
+    <div id="scene09-port" class="clip chip mono orange" data-start="310.5667" data-duration="14.4" data-track-index="3" style="left:990px; top:900px; width:160px; height:56px;"><div id="scene09-port-in">:6443</div></div>
+    <div id="scene09-term7" class="clip term" data-start="324.9667" data-duration="29.7986" data-track-index="2" style="left:80px; top:380px; width:1760px; height:180px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene09-ci" class="clip tline cmd" data-start="326.9667" data-duration="27.7986" data-track-index="4" style="left:108px; top:453px; width:1700px;"><span id="scene09-ci-t" class="tw" style="--nch:22">$ kubectl cluster-info</span><span id="scene09-ci-c" class="caret">&#9612;</span></div>
+    <div id="scene09-ciout1" class="clip tline out" data-start="328.7333" data-duration="26.032" data-track-index="4" style="left:108px; top:486px; width:1700px;"><div id="scene09-ciout1-in">Kubernetes control plane is running at https://127.0.0.1:6443</div></div>
+    <div id="scene09-ciout2" class="clip tline out" data-start="329.0333" data-duration="25.732" data-track-index="4" style="left:108px; top:519px; width:1700px;"><div id="scene09-ciout2-in">To further debug and diagnose cluster problems, use &#x27;kubectl cluster-info dump&#x27;.</div></div>
+    <div id="scene09-capill" class="clip pill green" data-start="332.1833" data-duration="22.582" data-track-index="3" style="left:80px; top:600px; width:560px; height:60px;"><div id="scene09-capill-in">&#10003; CA verify karke chal raha hai</div></div>
+    <div id="scene09-noline" class="clip line" data-start="335.6333" data-duration="19.132" data-track-index="3" style="left:670px; top:615px; width:1000px; height:34px;"><div id="scene09-noline-in">bina <b>insecure</b> flag ke</div></div>
+    <div id="scene09-term8" class="clip term" data-start="338.9333" data-duration="15.832" data-track-index="2" style="left:80px; top:700px; width:1760px; height:270px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body"></div></div>
+    <div id="scene09-unset" class="clip tline cmd" data-start="341.7333" data-duration="13.032" data-track-index="4" style="left:108px; top:773px; width:1700px;"><span id="scene09-unset-t" class="tw" style="--nch:42">$ kubectl config unset users.default.token</span><span id="scene09-unset-c" class="caret">&#9612;</span></div>
+    <div id="scene09-unsetout" class="clip tline out" data-start="346.3" data-duration="8.4653" data-track-index="4" style="left:108px; top:806px; width:1700px;"><div id="scene09-unsetout-in">Property &quot;users.default.token&quot; unset.</div></div>
+    <div id="scene09-ci2" class="clip tline cmd" data-start="344.8333" data-duration="9.932" data-track-index="4" style="left:108px; top:839px; width:1700px;"><span id="scene09-ci2-t" class="tw" style="--nch:22">$ kubectl cluster-info</span><span id="scene09-ci2-c" class="caret">&#9612;</span></div>
+    <div id="scene09-ci2out1" class="clip tline out" data-start="346.6" data-duration="8.1653" data-track-index="4" style="left:108px; top:872px; width:1700px;"><div id="scene09-ci2out1-in">Kubernetes control plane is running at https://127.0.0.1:6443</div></div>
+    <div id="scene09-ci2out2" class="clip tline out" data-start="346.9" data-duration="7.8653" data-track-index="4" style="left:108px; top:905px; width:1700px;"><div id="scene09-ci2out2-in">To further debug and diagnose cluster problems, use &#x27;kubectl cluster-info dump&#x27;.</div></div>
+    <div id="scene09-close" class="clip pill orange" data-start="350.45" data-duration="4.3153" data-track-index="3" style="left:80px; top:990px; width:620px; height:60px;"><div id="scene09-close-in">Us ke baad bhi sab kaam karta hai</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    function hlRow(sel, at, color) {
+      const bg = color === "green" ? "rgba(34,197,94,0.16)" : "rgba(245,158,11,0.16)";
+      const bd = color === "green" ? "#22c55e" : "#f59e0b";
+      tl.to(sel, { backgroundColor: bg, borderLeftColor: bd, duration: 0.3, ease: "none" }, at);
+    }
+    function badgeIn(sel, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, at);
+    }
+    fadeIn("#scene09-header", "#scene09-header-in", 0.75);
+    fadeIn("#scene09-ca-k8s", "#scene09-ca-k8s-in", 3.87);
+    fadeIn("#scene09-ca-etcd", "#scene09-ca-etcd-in", 5.77);
+    fadeIn("#scene09-alag", "#scene09-alag-in", 7.17);
+    fadeIn("#scene09-term1", null, 9.75);
+    fadeIn("#scene09-cakey", "#scene09-cakey-in", 24.9667);
+    fadeIn("#scene09-cn", "#scene09-cn-in", 40.6667);
+    fadeIn("#scene09-days", "#scene09-days-in", 41.8667);
+    fadeIn("#scene09-cfg", null, 45.7667);
+    fadeIn("#scene09-cfgpath", "#scene09-cfgpath-in", 45.7667);
+    fadeIn("#scene09-suno", "#scene09-suno-in", 47.7667);
+    fadeIn("#scene09-cnf-gA", null, 45.7667);
+    fadeIn("#scene09-cnf-gB", null, 45.7667);
+    fadeIn("#scene09-cnf-gC", null, 45.7667);
+    fadeIn("#scene09-cnf-gD", null, 45.7667);
+    fadeIn("#scene09-san-13", "#scene09-san-13-in", 45.7667);
+    fadeIn("#scene09-san-14", "#scene09-san-14-in", 45.7667);
+    fadeIn("#scene09-san-15", "#scene09-san-15-in", 45.7667);
+    fadeIn("#scene09-san-16", "#scene09-san-16-in", 45.7667);
+    fadeIn("#scene09-san-17", "#scene09-san-17-in", 45.7667);
+    fadeIn("#scene09-san-18", "#scene09-san-18-in", 45.7667);
+    fadeIn("#scene09-san-19", "#scene09-san-19-in", 45.7667);
+    fadeIn("#scene09-san-20", "#scene09-san-20-in", 45.7667);
+    fadeIn("#scene09-san-21", "#scene09-san-21-in", 45.7667);
+    fadeIn("#scene09-san-22", "#scene09-san-22-in", 45.7667);
+    fadeIn("#scene09-term2", null, 82.5167);
+    fadeIn("#scene09-fix", null, 91.1667);
+    fadeIn("#scene09-fixtitle", "#scene09-fixtitle-in", 91.1667);
+    fadeIn("#scene09-fix1a", "#scene09-fix1a-in", 93.6667);
+    fadeIn("#scene09-fix1b", "#scene09-fix1b-in", 95.6667);
+    fadeIn("#scene09-fix2", "#scene09-fix2-in", 97.6667);
+    fadeIn("#scene09-fix3", "#scene09-fix3-in", 100.6667);
+    fadeIn("#scene09-fixchip", "#scene09-fixchip-in", 103.9167);
+    fadeIn("#scene09-fix4", "#scene09-fix4-in", 106.9167);
+    fadeIn("#scene09-keytitle", "#scene09-keytitle-in", 113.9167);
+    fadeIn("#scene09-term3", null, 110.9167);
+    fadeIn("#scene09-apikey", "#scene09-apikey-in", 118.1667);
+    fadeIn("#scene09-signpill", "#scene09-signpill-in", 139.7667);
+    fadeIn("#scene09-term4", null, 152.8667);
+    fadeIn("#scene09-filepill", "#scene09-filepill-in", 156.0667);
+    fadeIn("#scene09-admin", null, 159.2667);
+    fadeIn("#scene09-admintitle", "#scene09-admintitle-in", 159.2667);
+    fadeIn("#scene09-admkey", "#scene09-admkey-in", 167.1);
+    fadeIn("#scene09-subj", "#scene09-subj-in", 182.4667);
+    fadeIn("#scene09-chmodchip", "#scene09-chmodchip-in", 203.0667);
+    fadeIn("#scene09-term5", null, 160.3667);
+    fadeIn("#scene09-ruko", null, 206.5667);
+    fadeIn("#scene09-rukotitle", "#scene09-rukotitle-in", 206.5667);
+    fadeIn("#scene09-ofield", "#scene09-ofield-in", 208.0667);
+    fadeIn("#scene09-omasters", "#scene09-omasters-in", 210.8667);
+    fadeIn("#scene09-rbac", "#scene09-rbac-in", 214.2667);
+    fadeIn("#scene09-clusteradmin", "#scene09-clusteradmin-in", 217.4667);
+    fadeIn("#scene09-har1", "#scene09-har1-in", 221.0667);
+    fadeIn("#scene09-har2", "#scene09-har2-in", 222.6667);
+    fadeIn("#scene09-warn1", "#scene09-warn1-in", 225.8667);
+    fadeIn("#scene09-warn2", "#scene09-warn2-in", 228.0667);
+    fadeIn("#scene09-unit", null, 230.8167);
+    fadeIn("#scene09-unitpath", "#scene09-unitpath-in", 235.9833);
+    fadeIn("#scene09-unittag", "#scene09-unittag-in", 237.9333);
+    fadeIn("#scene09-unit-g1", null, 235.9833);
+    fadeIn("#scene09-unit-g2", null, 235.9833);
+    fadeIn("#scene09-unit-g3", null, 235.9833);
+    fadeIn("#scene09-unit-g4", null, 235.9833);
+    fadeIn("#scene09-tls-21", "#scene09-tls-21-in", 235.9833);
+    fadeIn("#scene09-tls-22", "#scene09-tls-22-in", 235.9833);
+    fadeIn("#scene09-tls-23", "#scene09-tls-23-in", 235.9833);
+    fadeIn("#scene09-self", null, 252.9333);
+    fadeIn("#scene09-selfline", "#scene09-selfline-in", 252.9333);
+    fadeIn("#scene09-selfchip", "#scene09-selfchip-in", 255.3333);
+    fadeIn("#scene09-unrel", "#scene09-unrel-in", 257.9333);
+    fadeIn("#scene09-cwarn", "#scene09-cwarn-in", 259.9333);
+    fadeIn("#scene09-own", "#scene09-own-in", 261.4333);
+    fadeIn("#scene09-restarttitle", "#scene09-restarttitle-in", 264.4333);
+    fadeIn("#scene09-restart", null, 264.4333);
+    fadeIn("#scene09-kc", null, 282.0167);
+    fadeIn("#scene09-kctitle", "#scene09-kctitle-in", 282.0167);
+    fadeIn("#scene09-kcline1", "#scene09-kcline1-in", 282.7667);
+    fadeIn("#scene09-kcline2", "#scene09-kcline2-in", 285.2667);
+    fadeIn("#scene09-term6", null, 288.2667);
+    fadeIn("#scene09-embed", "#scene09-embed-in", 304.9667);
+    fadeIn("#scene09-server", "#scene09-server-in", 306.7167);
+    fadeIn("#scene09-host", "#scene09-host-in", 308.4667);
+    fadeIn("#scene09-port", "#scene09-port-in", 310.5667);
+    fadeIn("#scene09-term7", null, 324.9667);
+    fadeIn("#scene09-capill", "#scene09-capill-in", 332.1833);
+    fadeIn("#scene09-noline", "#scene09-noline-in", 335.6333);
+    fadeIn("#scene09-term8", null, 338.9333);
+    fadeIn("#scene09-close", "#scene09-close-in", 350.45);
+    hlRow("#scene09-san-13", 51.5167, "orange");
+    hlRow("#scene09-san-14", 53.4667, "orange");
+    hlRow("#scene09-san-15", 55.3667, "orange");
+    hlRow("#scene09-san-16", 57.7667, "orange");
+    hlRow("#scene09-san-17", 61.5167, "orange");
+    hlRow("#scene09-san-18", 65.0167, "orange");
+    hlRow("#scene09-san-19", 66.7667, "orange");
+    hlRow("#scene09-san-20", 69.2667, "orange");
+    hlRow("#scene09-san-21", 74.0167, "orange");
+    hlRow("#scene09-san-22", 75.5167, "orange");
+    hlRow("#scene09-tls-21", 241.1833, "green");
+    hlRow("#scene09-tls-22", 244.6833, "green");
+    hlRow("#scene09-tls-23", 248.4333, "green");
+    badgeIn("#scene09-tls-21-badge", 241.1833);
+    badgeIn("#scene09-tls-22-badge", 244.6833);
+    badgeIn("#scene09-tls-23-badge", 250.4333);
+    lineFade("#scene09-mkdir", 9.75);
+    lineFade("#scene09-cd", 15.8833);
+    lineFade("#scene09-genrsa-ca", 19.1333);
+    lineFade("#scene09-req-ca", 27.8667);
+    lineFade("#scene09-heredoc", 82.5167);
+    lineFade("#scene09-echo1", 85.2167);
+    lineFade("#scene09-echo2", 85.5667);
+    lineFade("#scene09-echo3", 85.9167);
+    lineFade("#scene09-echo4", 86.2667);
+    lineFade("#scene09-echo5", 86.6167);
+    lineFade("#scene09-genrsa-api", 110.9167);
+    lineFade("#scene09-req-api", 121.4167);
+    lineFade("#scene09-x509a", 132.6);
+    lineFade("#scene09-x509b", 140.7967);
+    lineFade("#scene09-x509o1", 146.2967);
+    lineFade("#scene09-x509o2", 146.5967);
+    lineFade("#scene09-ls", 151.4667);
+    lineFade("#scene09-lsout", 153.1667);
+    lineFade("#scene09-genrsa-admin", 160.3667);
+    lineFade("#scene09-req-admin", 169.86);
+    lineFade("#scene09-x509-admin", 185.4667);
+    lineFade("#scene09-x509ao1", 191.6333);
+    lineFade("#scene09-x509ao2", 191.9333);
+    lineFade("#scene09-chmod", 198.3333);
+    lineFade("#scene09-teeunit", 230.8167);
+    lineFade("#scene09-reload", 265.6833);
+    lineFade("#scene09-restartcmd", 270.9333);
+    lineFade("#scene09-isactive", 273.8333);
+    lineFade("#scene09-activeout", 276.8667);
+    lineFade("#scene09-sc1", 288.2667);
+    lineFade("#scene09-sc2", 299.8667);
+    lineFade("#scene09-scout", 303.5667);
+    lineFade("#scene09-cred1", 312.9667);
+    lineFade("#scene09-cred2", 314.9667);
+    lineFade("#scene09-cred3", 317.9667);
+    lineFade("#scene09-credout", 318.9667);
+    lineFade("#scene09-ctx", 320.4667);
+    lineFade("#scene09-ctxout", 320.9667);
+    lineFade("#scene09-use", 322.2167);
+    lineFade("#scene09-useout", 322.7167);
+    lineFade("#scene09-ci", 326.9667);
+    lineFade("#scene09-ciout1", 328.7333);
+    lineFade("#scene09-ciout2", 329.0333);
+    lineFade("#scene09-unset", 341.7333);
+    lineFade("#scene09-unsetout", 346.3);
+    lineFade("#scene09-ci2", 344.8333);
+    lineFade("#scene09-ci2out1", 346.6);
+    lineFade("#scene09-ci2out2", 346.9);
+    typeLine("#scene09-mkdir-t", "#scene09-mkdir-c", 35, 9.75);
+    typeLine("#scene09-cd-t", "#scene09-cd-c", 24, 15.8833);
+    typeLine("#scene09-genrsa-ca-t", "#scene09-genrsa-ca-c", 38, 19.1333);
+    typeLine("#scene09-req-ca-t", "#scene09-req-ca-c", 102, 27.8667);
+    typeLine("#scene09-heredoc-t", "#scene09-heredoc-c", 36, 82.5167);
+    typeLine("#scene09-genrsa-api-t", "#scene09-genrsa-api-c", 45, 110.9167);
+    typeLine("#scene09-req-api-t", "#scene09-req-api-c", 83, 121.4167);
+    typeLine("#scene09-x509a-t", "#scene09-x509a-c", 61, 132.6);
+    typeLine("#scene09-x509b-t", "#scene09-x509b-c", 78, 140.7967);
+    typeLine("#scene09-ls-t", "#scene09-ls-c", 21, 151.4667);
+    typeLine("#scene09-genrsa-admin-t", "#scene09-genrsa-admin-c", 41, 160.3667);
+    typeLine("#scene09-req-admin-t", "#scene09-req-admin-c", 88, 169.86);
+    typeLine("#scene09-x509-admin-t", "#scene09-x509-admin-c", 88, 185.4667);
+    typeLine("#scene09-chmod-t", "#scene09-chmod-c", 26, 198.3333);
+    typeLine("#scene09-teeunit-t", "#scene09-teeunit-c", 73, 230.8167);
+    typeLine("#scene09-reload-t", "#scene09-reload-c", 30, 265.6833);
+    typeLine("#scene09-restartcmd-t", "#scene09-restartcmd-c", 39, 270.9333);
+    typeLine("#scene09-isactive-t", "#scene09-isactive-c", 41, 273.8333);
+    typeLine("#scene09-sc1-t", "#scene09-sc1-c", 87, 288.2667);
+    typeLine("#scene09-sc2-t", "#scene09-sc2-c", 51, 299.8667);
+    typeLine("#scene09-ci-t", "#scene09-ci-c", 22, 326.9667);
+    typeLine("#scene09-unset-t", "#scene09-unset-c", 42, 341.7333);
+    typeLine("#scene09-ci2-t", "#scene09-ci2-c", 22, 344.8333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene09-v2"] = tl;
+  </script>
+</template>
