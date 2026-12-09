@@ -1,0 +1,20 @@
+# cat /etc/etcd/pki/server.cnf
+[ req ]
+default_bits       = 2048
+distinguished_name = req_distinguished_name
+req_extensions     = req_ext
+prompt             = no
+
+[ req_distinguished_name ]
+CN = server
+
+[ req_ext ]
+subjectAltName = @alt_names
+
+[ alt_names ]
+DNS.1 = localhost
+DNS.2 = ip-172-31-39-12
+IP.1  = 127.0.0.1
+IP.2  = ::1
+IP.3 = 172.31.39.12
+# exit code: 0
