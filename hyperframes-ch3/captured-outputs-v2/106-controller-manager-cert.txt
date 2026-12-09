@@ -1,0 +1,13 @@
+# (
+cd /etc/kubernetes/pki
+sudo openssl genrsa -out controller-manager.key 2048
+sudo openssl req -new -key controller-manager.key -out controller-manager.csr -subj "/CN=system:kube-controller-manager"
+sudo openssl x509 -req -in controller-manager.csr -out controller-manager.crt \
+  -CA ca.crt -CAkey ca.key \
+  -days 365
+)
+ls -l /etc/kubernetes/pki/controller-manager.crt
+Certificate request self-signature ok
+subject=CN = system:kube-controller-manager
+-rw-r--r-- 1 root root 1021 Dec  6 10:34 /etc/kubernetes/pki/controller-manager.crt
+# exit code: 0
