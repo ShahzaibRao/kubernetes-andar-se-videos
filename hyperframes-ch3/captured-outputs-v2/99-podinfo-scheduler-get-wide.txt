@@ -1,0 +1,9 @@
+# kubectl get pod podinfo-scheduler -o wide
+kubectl get pods -o wide
+NAME                READY   STATUS    RESTARTS   AGE   IP       NODE        NOMINATED NODE   READINESS GATES
+podinfo-scheduler   0/1     Pending   0          8s    <none>   worker-01   <none>           <none>
+NAME                  READY   STATUS    RESTARTS   AGE   IP       NODE        NOMINATED NODE   READINESS GATES
+podinfo-node-name     0/1     Pending   0          69s   <none>   worker-01   <none>           <none>
+podinfo-scheduler     0/1     Pending   0          8s    <none>   worker-01   <none>           <none>
+podinfo-unscheduled   0/1     Pending   0          89s   <none>   worker-01   <none>           <none>
+# exit code: 0
