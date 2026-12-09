@@ -1,0 +1,163 @@
+[
+ {
+  "label": "FLANNEL_VERSION=v0.27.2",
+  "text": "$ FLANNEL_VERSION=v0.27.2",
+  "t": 22.8,
+  "n": 25,
+  "rate": 20
+ },
+ {
+  "label": "FLANNEL_PLUGIN_VERSION=v1.7.1-flannel2",
+  "text": "$ FLANNEL_PLUGIN_VERSION=v1.7.1-flannel2",
+  "t": 24.0,
+  "n": 40,
+  "rate": 20
+ },
+ {
+  "label": "cd ~",
+  "text": "$ cd ~",
+  "t": 25.2,
+  "n": 6,
+  "rate": 15
+ },
+ {
+  "label": "curl -fsSLO \"https://github.com/flannel-",
+  "text": "$ curl -fsSLO \"https://github.com/flannel-io/flannel/releases/download/${FLANNEL_VERSION?}/flannel-${FLANNEL_VERSION?}-linux-amd64.tar.gz\"",
+  "t": 27.5,
+  "n": 138,
+  "rate": 25
+ },
+ {
+  "label": "curl -fsSLO \"https://github.com/flannel-",
+  "text": "$ curl -fsSLO \"https://github.com/flannel-io/cni-plugin/releases/download/${FLANNEL_PLUGIN_VERSION?}/cni-plugin-flannel-linux-amd64-${FLANNEL_PLUGIN_VERSION?}.tgz\"",
+  "t": 32.0,
+  "n": 163,
+  "rate": 25
+ },
+ {
+  "label": "tar xzvof \"flannel-${FLANNEL_VERSION?}-l",
+  "text": "$ tar xzvof \"flannel-${FLANNEL_VERSION?}-linux-amd64.tar.gz\"",
+  "t": 37.5,
+  "n": 60,
+  "rate": 20
+ },
+ {
+  "label": "tar xzvof \"cni-plugin-flannel-linux-amd6",
+  "text": "$ tar xzvof \"cni-plugin-flannel-linux-amd64-${FLANNEL_PLUGIN_VERSION?}.tgz\"",
+  "t": 40.0,
+  "n": 75,
+  "rate": 20
+ },
+ {
+  "label": "sudo install -m",
+  "text": "$ sudo install -m 755 flanneld /usr/local/bin",
+  "t": 43.5,
+  "n": 45,
+  "rate": 20
+ },
+ {
+  "label": "sudo install -m",
+  "text": "$ sudo install -m 755 flannel-amd64 /opt/cni/bin/flannel",
+  "t": 46.0,
+  "n": 56,
+  "rate": 20
+ },
+ {
+  "label": "sudo tee /etc/systemd/system/flanneld.se",
+  "text": "$ sudo tee /etc/systemd/system/flanneld.service > /dev/null <<'EOF'",
+  "t": 110.5,
+  "n": 67,
+  "rate": 20
+ },
+ {
+  "label": "sudo mkdir -p",
+  "text": "$ sudo mkdir -p /etc/flannel",
+  "t": 147.0,
+  "n": 28,
+  "rate": 15
+ },
+ {
+  "label": "sudo tee /etc/flannel/net-conf.json",
+  "text": "$ sudo tee /etc/flannel/net-conf.json > /dev/null <<'EOF'",
+  "t": 180.5,
+  "n": 57,
+  "rate": 20
+ },
+ {
+  "label": "sudo tee /etc/cni/net.d/10-flannel.confl",
+  "text": "$ sudo tee /etc/cni/net.d/10-flannel.conflist > /dev/null <<'EOF'",
+  "t": 210.5,
+  "n": 65,
+  "rate": 20
+ },
+ {
+  "label": "sudo scp control-plane:/etc/kubernetes/f",
+  "text": "$ sudo scp control-plane:/etc/kubernetes/flannel.conf /etc/kubernetes/flannel.conf",
+  "t": 236.5,
+  "n": 82,
+  "rate": 20
+ },
+ {
+  "label": "sudo chmod 644",
+  "text": "$ sudo chmod 644 /etc/kubernetes/flannel.conf",
+  "t": 246.0,
+  "n": 45,
+  "rate": 20
+ },
+ {
+  "label": "sudo modprobe br_netfilter",
+  "text": "$ sudo modprobe br_netfilter",
+  "t": 292.6,
+  "n": 28,
+  "rate": 15
+ },
+ {
+  "label": "sudo modprobe vxlan",
+  "text": "$ sudo modprobe vxlan",
+  "t": 296.0,
+  "n": 21,
+  "rate": 15
+ },
+ {
+  "label": "echo br_netfilter |",
+  "text": "$ echo br_netfilter | sudo tee /etc/modules-load.d/br_netfilter.conf",
+  "t": 299.3,
+  "n": 68,
+  "rate": 15
+ },
+ {
+  "label": "lsmod | grep",
+  "text": "$ lsmod | grep -E 'br_netfilter|vxlan'",
+  "t": 306.0,
+  "n": 38,
+  "rate": 15
+ },
+ {
+  "label": "sudo systemctl daemon-reload",
+  "text": "$ sudo systemctl daemon-reload",
+  "t": 327.6,
+  "n": 30,
+  "rate": 15
+ },
+ {
+  "label": "sudo systemctl enable",
+  "text": "$ sudo systemctl enable --now flanneld",
+  "t": 330.5,
+  "n": 38,
+  "rate": 15
+ },
+ {
+  "label": "sudo rm /etc/cni/net.d/10-bridge.conf",
+  "text": "$ sudo rm /etc/cni/net.d/10-bridge.conf",
+  "t": 341.5,
+  "n": 39,
+  "rate": 15
+ },
+ {
+  "label": "sudo ls -la",
+  "text": "$ sudo ls -la /etc/cni/net.d/",
+  "t": 343.0,
+  "n": 29,
+  "rate": 15
+ }
+]
