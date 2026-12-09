@@ -1,0 +1,2 @@
+# sudo systemctl stop kube-apiserver
+# exit code: 0
