@@ -1,0 +1,2 @@
+# ip -brief addr | grep nerdctl0
+# exit code: 1
