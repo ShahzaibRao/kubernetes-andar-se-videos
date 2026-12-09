@@ -5,3 +5,16 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# HyperFrames build outputs — rendered video/audio, caches, downloads.
+# Voiceover recordings (assets/seg*.mp3, *.wav) are the author's own and
+# are intentionally NOT in this repo; SFX in assets/sfx/ ARE tracked.
+.hyperframes/
+renders/
+downloads*/
+build-seg*/
+*.mp4
+*.wav
+*.m4a
+assets/*.mp3
+assets/*.wav
