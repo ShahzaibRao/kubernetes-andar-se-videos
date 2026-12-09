@@ -1,0 +1,17 @@
+# kubectl version --client
+kubectl version --client -o yaml
+Client Version: v1.34.0
+Kustomize Version: v5.7.1
+clientVersion:
+  buildDate: "2025-08-27T10:17:33Z"
+  compiler: gc
+  gitCommit: f28b4c9efbca5c5c0af716d9f2d5702667ee8a45
+  gitTreeState: clean
+  gitVersion: v1.34.0
+  goVersion: go1.24.6
+  major: "1"
+  minor: "34"
+  platform: linux/amd64
+kustomizeVersion: v5.7.1
+
+# exit code: 0
