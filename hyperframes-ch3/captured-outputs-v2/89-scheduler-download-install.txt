@@ -1,0 +1,7 @@
+# KUBE_VERSION=v1.34.0
+cd ~
+curl -fsSLO https://dl.k8s.io/${KUBE_VERSION?}/bin/linux/amd64/kube-scheduler
+sudo install -m 755 kube-scheduler /usr/local/bin
+ls -l /usr/local/bin/kube-scheduler
+-rwxr-xr-x 1 root root 48840888 Dec  6 10:32 /usr/local/bin/kube-scheduler
+# exit code: 0
