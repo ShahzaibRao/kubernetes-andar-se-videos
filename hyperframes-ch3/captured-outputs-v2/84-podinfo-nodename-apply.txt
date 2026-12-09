@@ -1,0 +1,14 @@
+# kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: podinfo-node-name
+spec:
+  nodeName: worker-01
+  automountServiceAccountToken: false
+  containers:
+    - name: podinfo
+      image: ghcr.io/stefanprodan/podinfo:latest
+EOF
+pod/podinfo-node-name created
+# exit code: 0
