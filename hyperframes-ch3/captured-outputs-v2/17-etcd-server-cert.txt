@@ -1,0 +1,9 @@
+# cd /etc/etcd/pki
+sudo openssl genrsa -out server.key 2048
+sudo openssl req -new -key server.key -out server.csr -config server.cnf
+sudo openssl x509 -req -in server.csr -out server.crt \
+  -CA ca.crt -CAkey ca.key \
+  -days 365 -extfile server.cnf -extensions req_ext
+Certificate request self-signature ok
+subject=CN = server
+# exit code: 0
