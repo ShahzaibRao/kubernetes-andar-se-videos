@@ -1,0 +1,4 @@
+# kubectl get replicaset podinfo
+NAME      DESIRED   CURRENT   READY   AGE
+podinfo   1         1         0       3s
+# exit code: 0
