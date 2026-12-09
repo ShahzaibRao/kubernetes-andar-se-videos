@@ -1,0 +1,107 @@
+{
+ "voice_old_s": 141.312,
+ "voice_new_s": 188.2453,
+ "scene_duration_s": 188.76666666666668,
+ "total_inserted_s": 46.9333,
+ "typing_total_s": 34.9333,
+ "read_total_s": 12.0,
+ "rule": "silence inserted in audio at each gap point (old timeline); every later word/visual shifts by the inserted offsets. Typing gaps = the command's typewriter duration (chars/rate from v1). Read gaps = extra silent display time so a full output is actually readable before the next command types.",
+ "gaps": [
+  {
+   "insert_at_old_s": 7.94,
+   "kind": "type",
+   "duration_s": 2.9333,
+   "label": "cmd1 registry keys"
+  },
+  {
+   "insert_at_old_s": 10.87,
+   "kind": "read",
+   "duration_s": 3.0,
+   "label": "read/scroll /registry keys output (189 keys)"
+  },
+  {
+   "insert_at_old_s": 16.04,
+   "kind": "type",
+   "duration_s": 3.6667,
+   "label": "cmd2 namespaces keys"
+  },
+  {
+   "insert_at_old_s": 22.34,
+   "kind": "type",
+   "duration_s": 4.0667,
+   "label": "cmd3 default value"
+  },
+  {
+   "insert_at_old_s": 46.82,
+   "kind": "type",
+   "duration_s": 1.3333,
+   "label": "env | grep ETCDCTL"
+  },
+  {
+   "insert_at_old_s": 54.76,
+   "kind": "type",
+   "duration_s": 1.2,
+   "label": "source ~/.bashrc"
+  },
+  {
+   "insert_at_old_s": 76.04,
+   "kind": "type",
+   "duration_s": 2.8667,
+   "label": "bash --login health"
+  },
+  {
+   "insert_at_old_s": 96.5,
+   "kind": "type",
+   "duration_s": 0.4,
+   "label": "cd ~"
+  },
+  {
+   "insert_at_old_s": 98.5,
+   "kind": "type",
+   "duration_s": 3.4,
+   "label": "curl auger tarball"
+  },
+  {
+   "insert_at_old_s": 102.0,
+   "kind": "type",
+   "duration_s": 2.8,
+   "label": "tar xzvof auger"
+  },
+  {
+   "insert_at_old_s": 104.8,
+   "kind": "type",
+   "duration_s": 2.8,
+   "label": "sudo install auger"
+  },
+  {
+   "insert_at_old_s": 108.25,
+   "kind": "type",
+   "duration_s": 1.0,
+   "label": "auger version"
+  },
+  {
+   "insert_at_old_s": 118.86,
+   "kind": "type",
+   "duration_s": 3.8,
+   "label": "decode (yaml)"
+  },
+  {
+   "insert_at_old_s": 122.66,
+   "kind": "read",
+   "duration_s": 4.0,
+   "label": "read auger decode YAML output"
+  },
+  {
+   "insert_at_old_s": 122.66,
+   "kind": "type",
+   "duration_s": 4.6667,
+   "label": "decode -o json | jq"
+  },
+  {
+   "insert_at_old_s": 127.33,
+   "kind": "read",
+   "duration_s": 5.0,
+   "label": "read auger decode JSON output"
+  }
+ ]
+}
