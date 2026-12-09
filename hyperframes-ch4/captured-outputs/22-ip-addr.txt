@@ -1,0 +1,4 @@
+# ip -brief addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens5             UP             172.31.34.27/20 metric 100 fe80::8ff:f9ff:fe6d:3367/64 
+# exit code: 0
