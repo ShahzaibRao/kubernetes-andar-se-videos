@@ -1,0 +1,11 @@
+# cd /etc/etcd/pki
+sudo chown -R etcd:etcd .
+ls -l
+total 24
+-rw-r--r-- 1 etcd etcd 1793 Dec  6 10:27 ca.crt
+-rw------- 1 etcd etcd 3272 Dec  6 10:27 ca.key
+-rw-r--r-- 1 etcd etcd  319 Dec  6 10:27 server.cnf
+-rw-r--r-- 1 etcd etcd 1521 Dec  6 10:27 server.crt
+-rw-r--r-- 1 etcd etcd 1005 Dec  6 10:27 server.csr
+-rw------- 1 etcd etcd 1700 Dec  6 10:27 server.key
+# exit code: 0
