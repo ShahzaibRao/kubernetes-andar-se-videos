@@ -1,0 +1,130 @@
+<template>
+  <style>
+    /* Scene 01 — Title (22.1s = 663 frames).
+       Port of Remotion SceneTitle (scenes.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.5s ease-in-out fade + 8px rise (Remotion useFlatFade
+       15f; foot 12f = 0.4s). */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .titleblock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 250px;
+      text-align: center;
+    }
+    .titleblock .kicker {
+      color: #7c8cff;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .titleblock .big {
+      color: #e5e5f0;
+      font-size: 150px;
+      font-weight: 900;
+      line-height: 1.05;
+      margin-top: 20px;
+    }
+    .subblock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 640px;
+      text-align: center;
+    }
+    .subblock .s1 {
+      color: #e5e5f0;
+      font-size: 52px;
+      font-weight: 800;
+    }
+    .subblock .s2 {
+      color: #a5b4fc;
+      font-size: 32px;
+      font-weight: 600;
+      margin-top: 14px;
+    }
+    .chips {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 800px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      padding: 12px 26px;
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .chip.blue { border-color: #7c8cff; }
+    .foot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 40px;
+      text-align: center;
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 500;
+    }
+  </style>
+  <div id="root" data-composition-id="scene01" data-width="1920" data-height="1080">
+    <div id="scene01-title" class="clip titleblock" data-start="3.9" data-duration="18.2" data-track-index="1">
+      <div id="scene01-title-in">
+        <div class="kicker">KUBERNETES ANDAR SE</div>
+        <div class="big">Kubernetes<br />Andar Se</div>
+      </div>
+    </div>
+
+    <div id="scene01-sub" class="clip subblock" data-start="11.2667" data-duration="10.8333" data-track-index="2">
+      <div id="scene01-sub-in">
+        <div class="s1">Chapter 1 — Welcome + Tips &amp; Tricks</div>
+        <div class="s2">Rao Shahzaib • Kubernetes ko chalana nahi — andar dekhna hai</div>
+      </div>
+    </div>
+
+    <div id="scene01-chips" class="clip chips" data-start="15.2667" data-duration="6.8333" data-track-index="3">
+      <div id="scene01-chips-in" style="display:flex; justify-content:center; gap:20px;">
+        <span class="chip blue">Bottom-up • Very Hard Way</span>
+        <span class="chip">13 lessons • 4 modules</span>
+        <span class="chip">Har component akela, phir jod kar</span>
+      </div>
+    </div>
+
+    <div id="scene01-foot" class="clip foot" data-start="16.6667" data-duration="5.4333" data-track-index="4">
+      <div id="scene01-foot-in">Kubernetes v1.34.0 • containerd 2.2.1 • runc v1.4.0</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    // Title at frame 117 (3.9s), fade 15f = 0.5s
+    tl.fromTo("#scene01-title", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 3.9);
+    tl.fromTo("#scene01-title-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 3.9);
+    // Sub at frame 338 (11.2667s), fade 15f = 0.5s
+    tl.fromTo("#scene01-sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 11.2667);
+    tl.fromTo("#scene01-sub-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 11.2667);
+    // Chips at frame 458 (15.2667s), fade 15f = 0.5s
+    tl.fromTo("#scene01-chips", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 15.2667);
+    tl.fromTo("#scene01-chips-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 15.2667);
+    // Foot at frame 500 (16.6667s), fade 12f = 0.4s
+    tl.fromTo("#scene01-foot", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: EASE }, 16.6667);
+    tl.fromTo("#scene01-foot-in", { y: 8 }, { y: 0, duration: 0.4, ease: EASE }, 16.6667);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene01"] = tl;
+  </script>
+</template>
