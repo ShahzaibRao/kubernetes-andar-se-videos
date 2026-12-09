@@ -1,0 +1,22 @@
+# sudo systemctl status coredns --no-pager
+# curl -s http://127.0.0.1:8080/health; echo
+● coredns.service - CoreDNS DNS server
+     Loaded: loaded (/etc/systemd/system/coredns.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:44:25 UTC; 2s ago
+       Docs: https://coredns.io
+   Main PID: 19494 (coredns)
+      Tasks: 8 (limit: 1020)
+     Memory: 11.3M
+        CPU: 60ms
+     CGroup: /system.slice/coredns.service
+             └─19494 /usr/local/bin/coredns -conf=/etc/coredns/Corefile
+
+Dec 07 16:44:25 ip-172-31-39-12 systemd[1]: Started CoreDNS DNS server.
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: maxprocs: Leaving GOMAXPROCS=2: CPU quota undefined
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: .:53 on 172.31.39.12
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: .:53 on fe80::8ff:c7ff:fe40:dbe9%ens5
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: [INFO] plugin/reload: Running configuration SHA512 = 405162d90450f5019bb8e86175523bd1d408cea37d6a7d602dd1309922cbb072383d79b2f17860ffa2cabe28c0305c7e6870442b37a926be8543d8e8e6ffe320
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: CoreDNS-1.12.2
+Dec 07 16:44:25 ip-172-31-39-12 coredns[19494]: linux/amd64, go1.24.4, 0eb5542
+OK
+# exit code: 0
