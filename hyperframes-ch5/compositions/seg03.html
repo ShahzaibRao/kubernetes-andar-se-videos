@@ -1,0 +1,387 @@
+<template>
+  <style>
+    /* Chapter 5 Segment 03 — "DNS — naam se test" (246.4000s = 7392 frames @30fps; voice 245.880s).
+       Word-sync: word-times/seg03.json primary. Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running/ADDED only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px rise.
+       NO artificial audio cuts (PAUSE RULE 2026-12-07): typing rides Rao's
+       natural pauses; word-times unshifted. Every reveal gets a ding (34). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel.orange { border-color: #f59e0b; }
+    .panel.green { border-color: #22c55e; }
+    .panel.red { border-color: #ef4444; }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.red { border-color: #ef4444; color: #ef4444; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .codeline.added { color: #22c55e; font-weight: 800; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.green { color: #22c55e; font-weight: 800; }
+    .tline.out.hl { color: #f59e0b; font-weight: 800; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .hl.green {
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: inset 4px 0 0 #22c55e;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .big {
+      color: #e5e5f0;
+      font-size: 60px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .big small {
+      display: block;
+      font-size: 28px;
+      font-weight: 600;
+      color: #8b98a5;
+      margin-top: 14px;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 64px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+  </style>
+  <div id="root" data-composition-id="seg03" data-width="1920" data-height="1080">
+    <div id="s03-header-1" class="clip header" data-start="1.44" data-duration="18.02" data-track-index="1" style=""><div id="s03-header-1-in"><div class="kicker">CHAPTER 5 • CLUSTER</div><div class="title">DNS — naam se test</div></div></div>
+    <div id="s03-txt-2" class="clip line" data-start="1.44" data-duration="4.24" data-track-index="3" style="left:80px; top:300px; width:1760px; font-size:30px;"><div id="s03-txt-2-in">Ab <b>naam</b> se test karte hain — Pod ko naam se bulate hain, IP se nahi</div></div>
+    <div id="s03-txt-3" class="clip line" data-start="5.68" data-duration="7.48" data-track-index="3" style="left:80px; top:360px; width:1760px; font-size:32px;"><div id="s03-txt-3-in">Lekin pehle ek <b>trap</b></div></div>
+    <div id="s03-txt-4" class="clip line" data-start="6.08" data-duration="7.08" data-track-index="3" style="left:80px; top:420px; width:1760px; font-size:28px;"><div id="s03-txt-4-in"><b>resolv.conf</b> kya hai? Pod ke andar ek chhoti file — is mein likha hota hai ke DNS se poochna kahan hai</div></div>
+    <div id="s03-txt-5" class="clip line" data-start="13.16" data-duration="6.3" data-track-index="3" style="left:80px; top:480px; width:1760px; font-size:28px;"><div id="s03-txt-5-in">Agar curl se <b>Could not resolve host</b> aaye, aur resolv.conf mein nameserver <b>127.0.0.53</b> dikhe, to ghabrate nahi hain</div></div>
+    <div id="s03-pathbar-6" class="clip pathbar" data-start="19.46" data-duration="36.24" data-track-index="2" style="left:80px; top:16px; width:1760px; height:56px;"><div id="s03-pathbar-6-in">/etc/resolv.conf — Pod ke andar (rollout restart se PEHLE)</div></div>
+    <div id="s03-codeblock-7" class="clip codeblock" data-start="19.46" data-duration="36.24" data-track-index="2" style="left:80px; top:150px; width:1760px; height:128px;"></div>
+    <div id="s03-hl-8" class="clip hl" data-start="19.46" data-duration="36.24" data-track-index="2" style="left:110px; top:164px; width:1700px; height:30px;"></div>
+    <div id="s03-cl-9" class="clip codeline " data-start="19.46" data-duration="36.24" data-track-index="3" style="left:140px; top:166px; width:1640px; height:32px; font-size:22px;"><div id="s03-cl-9-in">search default.svc.cluster.local svc.cluster.local cluster.local eu-north-1.compute.internal</div></div>
+    <div id="s03-hl-10" class="clip hl" data-start="19.46" data-duration="36.24" data-track-index="2" style="left:110px; top:196px; width:1700px; height:30px;"></div>
+    <div id="s03-cl-11" class="clip codeline " data-start="19.46" data-duration="36.24" data-track-index="3" style="left:140px; top:198px; width:1640px; height:32px; font-size:22px;"><div id="s03-cl-11-in">nameserver 172.31.39.12</div></div>
+    <div id="s03-cl-12" class="clip codeline dim" data-start="19.46" data-duration="36.24" data-track-index="3" style="left:140px; top:230px; width:1640px; height:32px; font-size:22px;"><div id="s03-cl-12-in">options ndots:5</div></div>
+    <div id="s03-txt-13" class="clip line" data-start="26.38" data-duration="7.04" data-track-index="3" style="left:80px; top:500px; width:1760px; font-size:28px;"><div id="s03-txt-13-in"><b>127.0.0.53</b> ka matlab: Pod node ka apna DNS pooch raha hai, cluster ka CoreDNS nahi</div></div>
+    <div id="s03-panel-14" class="clip panel orange" data-start="33.42" data-duration="22.28" data-track-index="2" style="left:80px; top:480px; width:1760px; height:200px;"></div>
+    <div id="s03-txt-15" class="clip ylabel" data-start="33.42" data-duration="22.28" data-track-index="3" style="left:110px; top:500px; width:1700px;"><div id="s03-txt-15-in">HONEST NOTE — trap is baar reproduce NAHI hua</div></div>
+    <div id="s03-txt-16" class="clip line" data-start="33.42" data-duration="22.28" data-track-index="3" style="left:110px; top:550px; width:1700px; font-size:26px;"><div id="s03-txt-16-in">nameserver <b>pehle se 172.31.39.12</b> tha — Ch4 ke Pods kubelet ki DNS config ke baad bane the</div></div>
+    <div id="s03-txt-17" class="clip line muted" data-start="39.78" data-duration="15.92" data-track-index="3" style="left:110px; top:600px; width:1700px; font-size:24px;"><div id="s03-txt-17-in">search mein <b>4th domain eu-north-1.compute.internal</b> bhi hai (node DHCP se) — script mein sirf 3 cluster domains hain</div></div>
+    <div id="s03-txt-18" class="clip line muted" data-start="45.22" data-duration="10.48" data-track-index="3" style="left:110px; top:640px; width:1700px; font-size:24px;"><div id="s03-txt-18-in">rollout restart phir bhi script ke mutabiq karte hain — <b>no-op fix</b></div></div>
+    <div id="s03-term-19" class="clip term" data-start="55.7" data-duration="20.61" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s03-ln-21" class="clip tline cmd" data-start="58.36" data-duration="17.95" data-track-index="4"><span id="s03-ln-21-t" class="tw" style="--nch:44">$ kubectl rollout restart deployment/podinfo</span><span id="s03-ln-21-c" class="caret">&#9612;</span></div><div id="s03-ln-22" class="clip tline out green" data-start="61.29" data-duration="15.02" data-track-index="4">deployment.apps/podinfo restarted</div><div id="s03-ln-24" class="clip tline cmd" data-start="65.36" data-duration="10.95" data-track-index="4"><span id="s03-ln-24-t" class="tw" style="--nch:57">$ kubectl rollout status deployment/podinfo --timeout=90s</span><span id="s03-ln-24-c" class="caret">&#9612;</span></div><div id="s03-ln-25" class="clip tline out" data-start="69.49" data-duration="6.82" data-track-index="4">Waiting for deployment "podinfo" rollout to finish: 2 out of 3 new replicas have been updated...</div><div id="s03-ln-26" class="clip tline out" data-start="69.49" data-duration="6.82" data-track-index="4">Waiting for deployment "podinfo" rollout to finish: 2 out of 3 new replicas have been updated...</div><div id="s03-ln-27" class="clip tline out" data-start="69.49" data-duration="6.82" data-track-index="4">Waiting for deployment "podinfo" rollout to finish: 2 out of 3 new replicas have been updated...</div><div id="s03-ln-28" class="clip tline out" data-start="69.49" data-duration="6.82" data-track-index="4">Waiting for deployment "podinfo" rollout to finish: 1 old replicas are pending termination...</div><div id="s03-ln-29" class="clip tline out" data-start="69.49" data-duration="6.82" data-track-index="4">Waiting for deployment "podinfo" rollout to finish: 1 old replicas are pending termination...</div><div id="s03-ln-30" class="clip tline out green" data-start="69.49" data-duration="6.82" data-track-index="4">deployment "podinfo" successfully rolled out</div></div></div>
+    <div id="s03-txt-31" class="clip line" data-start="70.73" data-duration="5.58" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-31-in">Naye Pods mein nameserver <b>control-plane ka IP</b> hota hai</div></div>
+    <div id="s03-term-32" class="clip term" data-start="76.31" data-duration="27.2" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s03-ln-34" class="clip tline cmd" data-start="82.79" data-duration="20.72" data-track-index="4"><span id="s03-ln-34-t" class="tw" style="--nch:60">$ kubectl exec deploy/podinfo -- curl -fsS http://podinfo:80</span><span id="s03-ln-34-c" class="caret">&#9612;</span></div><div id="s03-ln-35" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">{</div><div id="s03-ln-36" class="clip tline out hl" data-start="86.46" data-duration="17.05" data-track-index="4">  "hostname": "podinfo-6b7f4657d-5csgw",</div><div id="s03-ln-37" class="clip tline out hl" data-start="86.46" data-duration="17.05" data-track-index="4">  "version": "7.0.0",</div><div id="s03-ln-38" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "revision": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",</div><div id="s03-ln-39" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "color": "#1f4e8c",</div><div id="s03-ln-40" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "logo": "/ui/cuddle_clap.gif",</div><div id="s03-ln-41" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "message": "greetings from podinfo",</div><div id="s03-ln-42" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "goos": "linux",</div><div id="s03-ln-43" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "goarch": "amd64",</div><div id="s03-ln-44" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "runtime": "go1.27.4",</div><div id="s03-ln-45" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "num_goroutine": "6",</div><div id="s03-ln-46" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">  "num_cpu": "2"</div><div id="s03-ln-47" class="clip tline out" data-start="86.46" data-duration="17.05" data-track-index="4">}</div></div></div>
+    <div id="s03-txt-48" class="clip line" data-start="96.11" data-duration="7.4" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-48-in"><b>Chal raha hai</b> — CoreDNS naam ko ClusterIP mein badalta hai, kube-proxy traffic backend Pod tak pahunchata hai</div></div>
+    <div id="s03-term-49" class="clip term" data-start="103.51" data-duration="35.55" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s03-ln-51" class="clip tline cmd" data-start="106.99" data-duration="32.07" data-track-index="4"><span id="s03-ln-51-t" class="tw" style="--nch:53">$ kubectl exec deploy/podinfo -- cat /etc/resolv.conf</span><span id="s03-ln-51-c" class="caret">&#9612;</span></div><div id="s03-ln-52" class="clip tline out" data-start="110.39" data-duration="28.67" data-track-index="4">search default.svc.cluster.local svc.cluster.local cluster.local eu-north-1.compute.internal</div><div id="s03-ln-53" class="clip tline out hl" data-start="110.39" data-duration="28.67" data-track-index="4">nameserver 172.31.39.12</div><div id="s03-ln-54" class="clip tline out" data-start="110.39" data-duration="28.67" data-track-index="4">options ndots:5</div></div></div>
+    <div id="s03-txt-55" class="clip line" data-start="115.36" data-duration="13.68" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:26px;"><div id="s03-txt-55-in">Nameserver <b>control-plane machine ka IP</b> hai — search domains: default.svc.cluster.local, svc.cluster.local, cluster.local</div></div>
+    <div id="s03-txt-56" class="clip line muted" data-start="115.36" data-duration="13.68" data-track-index="3" style="left:80px; top:990px; width:1760px; font-size:24px;"><div id="s03-txt-56-in">+ eu-north-1.compute.internal — file BEFORE jaisi hi hai, restart se kuch badla nahi (no-op fix)</div></div>
+    <div id="s03-txt-57" class="clip line" data-start="129.04" data-duration="10.02" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-57-in"><b>Search domain</b> kya hai? Chhota naam likhte hain to Pod khud us ke peeche domain jor deta hai</div></div>
+    <div id="s03-term-58" class="clip term" data-start="139.06" data-duration="29.24" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div id="s03-ln-60" class="clip tline cmd" data-start="143.7" data-duration="24.6" data-track-index="4"><span id="s03-ln-60-t" class="tw" style="--nch:81">$ kubectl exec deploy/podinfo -- curl -fsS --max-time 5 http://podinfo.default:80</span><span id="s03-ln-60-c" class="caret">&#9612;</span></div><div id="s03-ln-61" class="clip tline out hl" data-start="149.17" data-duration="19.13" data-track-index="4">  "hostname": "podinfo-6b7f4657d-s72j2",</div><div id="s03-ln-62" class="clip tline out" data-start="149.17" data-duration="19.13" data-track-index="4">  "version": "7.0.0",</div><div id="s03-ln-64" class="clip tline cmd" data-start="151.79" data-duration="16.51" data-track-index="4"><span id="s03-ln-64-t" class="tw" style="--nch:85">$ kubectl exec deploy/podinfo -- curl -fsS --max-time 5 http://podinfo.default.svc:80</span><span id="s03-ln-64-c" class="caret">&#9612;</span></div><div id="s03-ln-65" class="clip tline out hl" data-start="157.26" data-duration="11.04" data-track-index="4">  "hostname": "podinfo-6b7f4657d-khkwb",</div><div id="s03-ln-66" class="clip tline out" data-start="157.26" data-duration="11.04" data-track-index="4">  "version": "7.0.0",</div><div id="s03-ln-68" class="clip tline cmd" data-start="157.92" data-duration="10.38" data-track-index="4"><span id="s03-ln-68-t" class="tw" style="--nch:99">$ kubectl exec deploy/podinfo -- curl -fsS --max-time 5 http://podinfo.default.svc.cluster.local:80</span><span id="s03-ln-68-c" class="caret">&#9612;</span></div><div id="s03-ln-69" class="clip tline out hl" data-start="164.32" data-duration="3.98" data-track-index="4">  "hostname": "podinfo-6b7f4657d-5csgw",</div><div id="s03-ln-70" class="clip tline out" data-start="164.32" data-duration="3.98" data-track-index="4">  "version": "7.0.0",</div></div></div>
+    <div id="s03-txt-71" class="clip line" data-start="164.96" data-duration="3.34" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-71-in">Charon ek hi <b>ClusterIP</b> par resolve hote hain</div></div>
+    <div id="s03-txt-72" class="clip line muted" data-start="164.96" data-duration="3.34" data-track-index="3" style="left:80px; top:990px; width:1760px; font-size:24px;"><div id="s03-txt-72-in">poori JSON (12 lines) pehle curl jaisi hi hai — sirf hostname badalta hai</div></div>
+    <div id="s03-txt-73" class="clip line" data-start="168.3" data-duration="10.5" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-73-in"><b>nslookup</b> kya hai? Ek chhota tool jo naam ka IP poochta hai — curl se alag tareeqe se</div></div>
+    <div id="s03-term-74" class="clip term" data-start="181.64" data-duration="14.8" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s03-ln-76" class="clip tline cmd" data-start="182.36" data-duration="14.08" data-track-index="4"><span id="s03-ln-76-t" class="tw" style="--nch:47">$ kubectl exec deploy/podinfo -- which nslookup</span><span id="s03-ln-76-c" class="caret">&#9612;</span></div><div id="s03-ln-77" class="clip tline out green" data-start="185.36" data-duration="11.08" data-track-index="4">/usr/bin/nslookup</div></div></div>
+    <div id="s03-txt-78" class="clip line" data-start="181.64" data-duration="14.8" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-78-in">Podinfo image mein nslookup hai — <b>/usr/bin/nslookup</b></div></div>
+    <div id="s03-term-79" class="clip term" data-start="196.44" data-duration="20.28" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;"><div id="s03-ln-81" class="clip tline cmd" data-start="206.08" data-duration="10.64" data-track-index="4"><span id="s03-ln-81-t" class="tw" style="--nch:75">$ kubectl exec deploy/podinfo -- nslookup podinfo.default.svc.cluster.local</span><span id="s03-ln-81-c" class="caret">&#9612;</span></div><div id="s03-ln-82" class="clip tline out" data-start="211.48" data-duration="5.24" data-track-index="4">Server:		172.31.39.12</div><div id="s03-ln-83" class="clip tline out" data-start="211.48" data-duration="5.24" data-track-index="4">Address:	172.31.39.12:53</div><div id="s03-ln-84" class="clip tline out" data-start="211.48" data-duration="5.24" data-track-index="4"></div><div id="s03-ln-85" class="clip tline out" data-start="211.48" data-duration="5.24" data-track-index="4">Name:	podinfo.default.svc.cluster.local</div><div id="s03-ln-86" class="clip tline out hl" data-start="211.48" data-duration="5.24" data-track-index="4">Address: 10.96.238.75</div></div></div>
+    <div id="s03-txt-87" class="clip line" data-start="196.44" data-duration="9.64" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-87-in"><b>FQDN</b> se kaam karta hai — FQDN matlab fully qualified domain name</div></div>
+    <div id="s03-txt-88" class="clip line green" data-start="211.48" data-duration="5.24" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-88-in">Service ka ClusterIP milta hai — <b>10.96.238.75</b></div></div>
+    <div id="s03-term-89" class="clip term" data-start="216.72" data-duration="29.68" data-track-index="2" style="left:80px; top:170px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:16px;"><div id="s03-ln-91" class="clip tline cmd" data-start="219.3" data-duration="27.1" data-track-index="4"><span id="s03-ln-91-t" class="tw" style="--nch:49">$ kubectl exec deploy/podinfo -- nslookup podinfo</span><span id="s03-ln-91-c" class="caret">&#9612;</span></div><div id="s03-ln-92" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4">Server:		172.31.39.12</div><div id="s03-ln-93" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4">Address:	172.31.39.12:53</div><div id="s03-ln-94" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-95" class="clip tline out hl" data-start="222.37" data-duration="24.03" data-track-index="4">** server can't find podinfo.eu-north-1.compute.internal: NXDOMAIN</div><div id="s03-ln-96" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-97" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4">Name:	podinfo.default.svc.cluster.local</div><div id="s03-ln-98" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4">Address: 10.96.238.75</div><div id="s03-ln-99" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-100" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-101" class="clip tline out hl" data-start="222.37" data-duration="24.03" data-track-index="4">** server can't find podinfo.svc.cluster.local: NXDOMAIN</div><div id="s03-ln-102" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-103" class="clip tline out hl" data-start="222.37" data-duration="24.03" data-track-index="4">** server can't find podinfo.cluster.local: NXDOMAIN</div><div id="s03-ln-104" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-105" class="clip tline out hl" data-start="222.37" data-duration="24.03" data-track-index="4">** server can't find podinfo.svc.cluster.local: NXDOMAIN</div><div id="s03-ln-106" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-107" class="clip tline out hl" data-start="222.37" data-duration="24.03" data-track-index="4">** server can't find podinfo.cluster.local: NXDOMAIN</div><div id="s03-ln-108" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-109" class="clip tline out hl" data-start="222.37" data-duration="24.03" data-track-index="4">** server can't find podinfo.eu-north-1.compute.internal: NXDOMAIN</div><div id="s03-ln-110" class="clip tline out" data-start="222.37" data-duration="24.03" data-track-index="4"></div><div id="s03-ln-111" class="clip tline out hl" data-start="222.37" data-duration="24.03" data-track-index="4">command terminated with exit code 1</div></div></div>
+    <div id="s03-txt-112" class="clip line muted" data-start="222.37" data-duration="9.27" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:24px;"><div id="s03-txt-112-in">pehle <b>eu-north-1.compute.internal</b> try hota hai (4th search domain) — phir baaki cluster domains, sab NXDOMAIN</div></div>
+    <div id="s03-txt-113" class="clip line" data-start="231.64" data-duration="5.18" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-113-in">BusyBox nslookup search domains ko curl ki tarah <b>nahi</b> chalata</div></div>
+    <div id="s03-txt-114" class="clip line" data-start="236.96" data-duration="6.6" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:28px;"><div id="s03-txt-114-in">Is liye chhote naam <b>curl</b> se test karte hain. Nslookup sirf <b>FQDN</b> ke liye.</div></div>
+    <div id="s03-txt-115" class="clip line green" data-start="243.56" data-duration="2.84" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:30px;"><div id="s03-txt-115-in"><b>DNS zinda hai.</b></div></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#s03-header-1", "#s03-header-1-in", 1.44);
+    fadeIn("#s03-txt-2", "#s03-txt-2-in", 1.44);
+    fadeIn("#s03-txt-3", "#s03-txt-3-in", 5.68);
+    fadeIn("#s03-txt-4", "#s03-txt-4-in", 6.08);
+    fadeIn("#s03-txt-5", "#s03-txt-5-in", 13.16);
+    fadeIn("#s03-pathbar-6", "#s03-pathbar-6-in", 19.46);
+    fadeIn("#s03-codeblock-7", null, 19.46);
+    fadeIn("#s03-hl-8", null, 19.46);
+    fadeIn("#s03-cl-9", "#s03-cl-9-in", 19.46);
+    fadeIn("#s03-hl-10", null, 19.46);
+    fadeIn("#s03-cl-11", "#s03-cl-11-in", 19.46);
+    fadeIn("#s03-cl-12", "#s03-cl-12-in", 19.46);
+    fadeIn("#s03-txt-13", "#s03-txt-13-in", 26.38);
+    fadeIn("#s03-panel-14", null, 33.42);
+    fadeIn("#s03-txt-15", "#s03-txt-15-in", 33.42);
+    fadeIn("#s03-txt-16", "#s03-txt-16-in", 33.42);
+    fadeIn("#s03-txt-17", "#s03-txt-17-in", 39.78);
+    fadeIn("#s03-txt-18", "#s03-txt-18-in", 45.22);
+    lineFade("#s03-ln-21", 58.36);
+    typeLine("#s03-ln-21-t", "#s03-ln-21-c", 44, 58.36);
+    lineFade("#s03-ln-22", 61.29);
+    lineFade("#s03-ln-24", 65.36);
+    typeLine("#s03-ln-24-t", "#s03-ln-24-c", 57, 65.36);
+    lineFade("#s03-ln-25", 69.49);
+    lineFade("#s03-ln-26", 69.49);
+    lineFade("#s03-ln-27", 69.49);
+    lineFade("#s03-ln-28", 69.49);
+    lineFade("#s03-ln-29", 69.49);
+    lineFade("#s03-ln-30", 69.49);
+    fadeIn("#s03-term-19", null, 55.7);
+    fadeIn("#s03-txt-31", "#s03-txt-31-in", 70.73);
+    lineFade("#s03-ln-34", 82.79);
+    typeLine("#s03-ln-34-t", "#s03-ln-34-c", 60, 82.79);
+    lineFade("#s03-ln-35", 86.46);
+    lineFade("#s03-ln-36", 86.46);
+    lineFade("#s03-ln-37", 86.46);
+    lineFade("#s03-ln-38", 86.46);
+    lineFade("#s03-ln-39", 86.46);
+    lineFade("#s03-ln-40", 86.46);
+    lineFade("#s03-ln-41", 86.46);
+    lineFade("#s03-ln-42", 86.46);
+    lineFade("#s03-ln-43", 86.46);
+    lineFade("#s03-ln-44", 86.46);
+    lineFade("#s03-ln-45", 86.46);
+    lineFade("#s03-ln-46", 86.46);
+    lineFade("#s03-ln-47", 86.46);
+    fadeIn("#s03-term-32", null, 76.31);
+    fadeIn("#s03-txt-48", "#s03-txt-48-in", 96.11);
+    lineFade("#s03-ln-51", 106.99);
+    typeLine("#s03-ln-51-t", "#s03-ln-51-c", 53, 106.99);
+    lineFade("#s03-ln-52", 110.39);
+    lineFade("#s03-ln-53", 110.39);
+    lineFade("#s03-ln-54", 110.39);
+    fadeIn("#s03-term-49", null, 103.51);
+    fadeIn("#s03-txt-55", "#s03-txt-55-in", 115.36);
+    fadeIn("#s03-txt-56", "#s03-txt-56-in", 115.36);
+    fadeIn("#s03-txt-57", "#s03-txt-57-in", 129.04);
+    lineFade("#s03-ln-60", 143.7);
+    typeLine("#s03-ln-60-t", "#s03-ln-60-c", 81, 143.7);
+    lineFade("#s03-ln-61", 149.17);
+    lineFade("#s03-ln-62", 149.17);
+    lineFade("#s03-ln-64", 151.79);
+    typeLine("#s03-ln-64-t", "#s03-ln-64-c", 85, 151.79);
+    lineFade("#s03-ln-65", 157.26);
+    lineFade("#s03-ln-66", 157.26);
+    lineFade("#s03-ln-68", 157.92);
+    typeLine("#s03-ln-68-t", "#s03-ln-68-c", 99, 157.92);
+    lineFade("#s03-ln-69", 164.32);
+    lineFade("#s03-ln-70", 164.32);
+    fadeIn("#s03-term-58", null, 139.06);
+    fadeIn("#s03-txt-71", "#s03-txt-71-in", 164.96);
+    fadeIn("#s03-txt-72", "#s03-txt-72-in", 164.96);
+    fadeIn("#s03-txt-73", "#s03-txt-73-in", 168.3);
+    lineFade("#s03-ln-76", 182.36);
+    typeLine("#s03-ln-76-t", "#s03-ln-76-c", 47, 182.36);
+    lineFade("#s03-ln-77", 185.36);
+    fadeIn("#s03-term-74", null, 181.64);
+    fadeIn("#s03-txt-78", "#s03-txt-78-in", 181.64);
+    lineFade("#s03-ln-81", 206.08);
+    typeLine("#s03-ln-81-t", "#s03-ln-81-c", 75, 206.08);
+    lineFade("#s03-ln-82", 211.48);
+    lineFade("#s03-ln-83", 211.48);
+    lineFade("#s03-ln-84", 211.48);
+    lineFade("#s03-ln-85", 211.48);
+    lineFade("#s03-ln-86", 211.48);
+    fadeIn("#s03-term-79", null, 196.44);
+    fadeIn("#s03-txt-87", "#s03-txt-87-in", 196.44);
+    fadeIn("#s03-txt-88", "#s03-txt-88-in", 211.48);
+    lineFade("#s03-ln-91", 219.3);
+    typeLine("#s03-ln-91-t", "#s03-ln-91-c", 49, 219.3);
+    lineFade("#s03-ln-92", 222.37);
+    lineFade("#s03-ln-93", 222.37);
+    lineFade("#s03-ln-94", 222.37);
+    lineFade("#s03-ln-95", 222.37);
+    lineFade("#s03-ln-96", 222.37);
+    lineFade("#s03-ln-97", 222.37);
+    lineFade("#s03-ln-98", 222.37);
+    lineFade("#s03-ln-99", 222.37);
+    lineFade("#s03-ln-100", 222.37);
+    lineFade("#s03-ln-101", 222.37);
+    lineFade("#s03-ln-102", 222.37);
+    lineFade("#s03-ln-103", 222.37);
+    lineFade("#s03-ln-104", 222.37);
+    lineFade("#s03-ln-105", 222.37);
+    lineFade("#s03-ln-106", 222.37);
+    lineFade("#s03-ln-107", 222.37);
+    lineFade("#s03-ln-108", 222.37);
+    lineFade("#s03-ln-109", 222.37);
+    lineFade("#s03-ln-110", 222.37);
+    lineFade("#s03-ln-111", 222.37);
+    fadeIn("#s03-term-89", null, 216.72);
+    fadeIn("#s03-txt-112", "#s03-txt-112-in", 222.37);
+    fadeIn("#s03-txt-113", "#s03-txt-113-in", 231.64);
+    fadeIn("#s03-txt-114", "#s03-txt-114-in", 236.96);
+    fadeIn("#s03-txt-115", "#s03-txt-115-in", 243.56);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg03"] = tl;
+  </script>
+</template>
