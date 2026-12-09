@@ -1,0 +1,309 @@
+<template>
+  <style>
+    /* Scene 05 — Image aa gayi, mazdoor nahi mila (52.4333s = 1573f @30fps).
+       Port of Remotion Scene05CtrFail (Chapter02.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e, red #ef4444.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Terminal cmd lines type 2 frames/char (N/15 s, steps(N)) via
+       --hf-type-progress on a ch-width-clipped span; the caret hides
+       when typing ends. out/err/note lines fade in over 8 frames (0.267s).
+       ERROR BUZZ at frame 688 (22.9333s): FAILED card + red pill. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .cardsrow {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 250px;
+      display: flex;
+      gap: 24px;
+    }
+    .card {
+      flex: 0 0 560px;
+      min-height: 170px;
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card.red {
+      border-color: #ef4444;
+    }
+    .card.green {
+      border-color: #22c55e;
+    }
+    .ct {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .ct32 {
+      font-size: 32px;
+    }
+    .ct28 {
+      font-size: 28px;
+    }
+    .cd {
+      color: #8b98a5;
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .dockerline {
+      color: #a5b4fc;
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #8b98a5;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8b98a5;
+      display: inline-block;
+    }
+    .pill.red {
+      border-color: #ef4444;
+    }
+    .pill.red .dot {
+      background: #ef4444;
+    }
+    .term {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 470px;
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .tdot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .tdot.r {
+      background: #ef4444;
+    }
+    .tdot.o {
+      background: #f59e0b;
+    }
+    .tdot.g {
+      background: #22c55e;
+    }
+    .term-title {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body {
+      padding: 22px 28px;
+      font-size: 20px;
+    }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd {
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .tline.out {
+      color: #86efac;
+      font-weight: 500;
+    }
+    .tline.err {
+      color: #fca5a5;
+      font-weight: 500;
+    }
+    .tline.note {
+      color: #e5e5f0;
+      font-weight: 500;
+    }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      color: #a5b4fc;
+    }
+    .row2 {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 830px;
+      display: flex;
+      gap: 24px;
+    }
+    .row2 .card {
+      flex: 0 0 852px;
+      min-height: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="seg05" data-width="1920" data-height="1080">
+    <div id="seg05-head" class="clip head" data-start="0" data-duration="52.4333" data-track-index="1">
+      <div id="seg05-head-in">
+        <div class="kicker">LESSON 03 · CTR</div>
+        <div class="title">Image aa gayi, mazdoor nahi mila</div>
+      </div>
+    </div>
+
+    <div class="cardsrow">
+      <div id="seg05-card-ctr" class="clip card" data-start="4.7333" data-duration="47.7" data-track-index="2">
+        <div id="seg05-card-ctr-in">
+          <div class="ct ct32">ctr</div>
+          <div class="cd">containerd ka apna CLI — low-level</div>
+        </div>
+        <div id="seg05-dockerline" class="clip dockerline" data-start="6.8333" data-duration="45.6" data-track-index="3">
+          <div id="seg05-dockerline-in">Docker CLI jaisa nahi — seedha manager se baat</div>
+        </div>
+      </div>
+      <div id="seg05-card-pull" class="clip card" data-start="10.3667" data-duration="17.3666" data-track-index="2">
+        <div class="ct">ctr pull</div>
+        <div class="cd">image registry se khinchta hai</div>
+        <div class="cd" style="margin-top: 4px">pull → unpack → store</div>
+      </div>
+      <div id="seg05-card-manager" class="clip card blue" data-start="27.7333" data-duration="24.7" data-track-index="2">
+        <div id="seg05-card-manager-in">
+          <div class="ct">Manager ne runc ko bulaaya</div>
+          <div class="cd">containerd ne kaam runc ko diya — lekin mazdoor hai hi nahi</div>
+        </div>
+      </div>
+      <div id="seg05-card-failed" class="clip card red" data-start="22.9333" data-duration="29.5" data-track-index="2">
+        <div id="seg05-card-failed-in">
+          <div class="ct">Container — FAILED ✗</div>
+          <div style="margin-top: 10px"><span class="pill red"><span class="dot"></span>✗ FAILED</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminal: pull output + run cmd + full verbatim runc error (762) -->
+    <div id="seg05-term" class="clip term" data-start="15.2333" data-duration="37.2" data-track-index="4">
+      <div id="seg05-term-in">
+        <div class="term-head">
+          <div class="tdot r"></div><div class="tdot o"></div><div class="tdot g"></div>
+          <div class="term-title">rao@ubuntu: ~</div>
+        </div>
+        <div class="term-body">
+          <div id="seg05-t-l1" class="clip tline cmd" data-start="15.2333" data-duration="37.2" data-track-index="5"><span class="tw" id="seg05-t-l1-t" style="--nch:70">$ sudo ctr images pull ghcr.io/sagikazarmark/docker-hello-world:latest</span><span class="caret" id="seg05-t-l1-c">▌</span></div>
+          <div id="seg05-t-l2" class="clip tline out" data-start="20" data-duration="32.4333" data-track-index="5">Completed pull from OCI Registry (ghcr.io/sagikazarmark/docker-hello-world:latest) elapsed: 4.3 s total: 42.2 K (9.8 KiB/s)</div>
+          <div id="seg05-t-l3" class="clip tline cmd" data-start="19.9333" data-duration="32.5" data-track-index="5"><span class="tw" id="seg05-t-l3-t" style="--nch:73">$ sudo ctr run --rm ghcr.io/sagikazarmark/docker-hello-world:latest hello</span><span class="caret" id="seg05-t-l3-c">▌</span></div>
+          <div id="seg05-t-l4" class="clip tline err" data-start="25.4" data-duration="27.0333" data-track-index="5">ctr: failed to create shim task: OCI runtime create failed: unable to retrieve OCI runtime error (open /run/containerd/io.containerd.runtime.v2.task/default/hello/log.json: no such file or directory): exec: "runc": executable file not found in $PATH</div>
+          <div id="seg05-t-l5" class="clip tline note" data-start="34.7333" data-duration="17.7" data-track-index="5">→ manager ne runc ko bulaya — runc mila hi nahi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div id="seg05-card-rule" class="clip card blue" data-start="39.6667" data-duration="12.7666" data-track-index="6">
+        <div id="seg05-card-rule-in">
+          <div class="ct ct28">Rule — manager sirf manage karta hai</div>
+        </div>
+      </div>
+      <div id="seg05-card-fix" class="clip card green" data-start="43.6" data-duration="8.8333" data-track-index="6">
+        <div id="seg05-card-fix-in">
+          <div class="ct ct28">Fix — runc install karo, phir restart</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    const LINE_FADE = 0.267; // 8 frames @30fps (Remotion TermLineFlatView)
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg05-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg05-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // FadeIn helper: clip opacity + child rise
+    function fadeIn(clip, inner, at) {
+      tl.fromTo(clip, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    // Cards row: ctr 142, pull steps Timed 311-832 (no tween), manager 832, FAILED 688 (buzz)
+    fadeIn("#seg05-card-ctr", "#seg05-card-ctr-in", 4.7333);
+    fadeIn("#seg05-dockerline", "#seg05-dockerline-in", 6.8333);
+    fadeIn("#seg05-card-manager", "#seg05-card-manager-in", 27.7333);
+    fadeIn("#seg05-card-failed", "#seg05-card-failed-in", 22.9333);
+    // Terminal fades in at 457
+    fadeIn("#seg05-term", "#seg05-term-in", 15.2333);
+    // Rule 1190, fix 1308
+    fadeIn("#seg05-card-rule", "#seg05-card-rule-in", 39.6667);
+    fadeIn("#seg05-card-fix", "#seg05-card-fix-in", 43.6);
+    // Terminal lines: 8-frame opacity fade at `at`
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    // Cmd line: type --hf-type-progress 0->1, steps(N), N/15 s; caret hides at end
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    lineFade("#seg05-t-l1", 15.2333); typeLine("#seg05-t-l1-t", "#seg05-t-l1-c", 70, 15.2333);
+    lineFade("#seg05-t-l2", 20);
+    lineFade("#seg05-t-l3", 19.9333); typeLine("#seg05-t-l3-t", "#seg05-t-l3-c", 73, 19.9333);
+    lineFade("#seg05-t-l4", 25.4);
+    lineFade("#seg05-t-l5", 34.7333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg05"] = tl;
+  </script>
+</template>
