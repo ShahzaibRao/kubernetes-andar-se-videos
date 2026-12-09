@@ -1,0 +1,392 @@
+<template>
+  <style>
+    /* Scene 06 v2 — Chapter 3 Segment 6: "apiserver install: unit file aur
+       SA keys" (168.9s = 5067 frames @30fps; voice 168.376s = v1 133.376s
+       + 35.0s Rule-5 silence inserted at 14 typing moments, 15 c/s).
+       Word-sync: word-times/seg06-v2.json (small primary + base fill
+       82.63-113.96s, all timings shifted by the inserted gaps).
+       Rule 2: FULL outputs verbatim from captured-outputs-v2/ (apt 30,
+       SA keys 34, enable 35). Rule 1+6: unit file FULL verbatim (26 rows,
+       Documentation + [Install] added vs v1) with PATH header at the very
+       top and orange highlight on spoken lines. Rule 5: typing happens in
+       silence; narration resumes after the command is fully typed.
+       Fixes vs v1: term-dl order (curl above install), single apt command
+       line, `$ cd` per capture 34, tee `> /dev/null` per capture 32,
+       pill-bin at install typing end. No FAIL — no buzz. 56 dings. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    /* top-level clips only: nested terminal lines carry class=clip too
+       but must stay in flow inside .term-body */
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="scene06-v2" data-width="1920" data-height="1080">
+    <div id="scene06-header" class="clip header" data-start="1.2800" data-duration="44.3333" data-track-index="1" style=""><div id="scene06-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">apiserver install: unit file aur SA keys</div></div></div>
+    <div id="scene06-pill-ver" class="clip pill orange" data-start="4.9800" data-duration="40.6333" data-track-index="3" style="left:1200px; top:150px; width:640px; height:56px;"><div id="scene06-pill-ver-in">kube-apiserver &mdash; v1.34.0</div></div>
+    <div id="scene06-line-jq" class="clip line" data-start="5.9800" data-duration="39.6333" data-track-index="3" style="left:1200px; top:222px; width:640px; height:34px;"><div id="scene06-line-jq-in">Pehle <b>jq</b> install karo</div></div>
+    <div id="scene06-line-json" class="clip line" data-start="15.9467" data-duration="29.6667" data-track-index="3" style="left:1200px; top:274px; width:640px; height:68px;"><div id="scene06-line-json-in">Ye aage <b>JSON output</b> parhne ke liye chahiye</div></div>
+    <div id="scene06-line-fresh" class="clip line muted" data-start="18.9667" data-duration="26.6467" data-track-index="3" style="left:1200px; top:350px; width:640px; height:34px;"><div id="scene06-line-fresh-in">fresh VM par pehle se nahi hota</div></div>
+    <div id="scene06-pill-bin" class="clip pill" data-start="42.1333" data-duration="3.4800" data-track-index="3" style="left:1200px; top:460px; width:420px; height:50px;"><div id="scene06-pill-bin-in">&rarr; /usr/local/bin</div></div>
+    <div id="scene06-term-jq" class="clip term" data-start="5.9800" data-duration="4.7667" data-track-index="2" style="left:80px; top:150px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="scene06-l1" class="clip tline cmd" data-start="7.8800" data-duration="2.8667" data-track-index="4"><span id="scene06-l1-t" class="tw" style="--nch:43">$ sudo apt update &amp;&amp; sudo apt install -y jq</span><span id="scene06-l1-c" class="caret">&#9612;</span></div></div></div>
+    <div id="scene06-term-aptA" class="clip term" data-start="10.7467" data-duration="3.0000" data-track-index="2" style="left:80px; top:150px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div class="tline cmd">$ sudo apt update &amp;&amp; sudo apt install -y jq</div><div class="tline out">WARNING: apt does not have a stable CLI interface. Use with caution in scripts.</div><div class="tline out">Hit:1 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy InRelease</div><div class="tline out">Get:2 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]</div><div class="tline out">Get:3 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]</div><div class="tline out">Hit:4 http://security.ubuntu.com/ubuntu jammy-security InRelease</div><div class="tline out">Get:5 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4071 kB]</div><div class="tline out">Get:6 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1307 kB]</div><div class="tline out">Fetched 5633 kB in 1s (4427 kB/s)</div><div class="tline out">Reading package lists...</div><div class="tline out">Building dependency tree...</div><div class="tline out">Reading state information...</div><div class="tline out">4 packages can be upgraded. Run 'apt list --upgradable' to see them.</div></div></div><div id="scene06-term-aptB" class="clip term" data-start="13.7467" data-duration="3.0000" data-track-index="2" style="left:80px; top:150px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div class="tline cmd">$ sudo apt update &amp;&amp; sudo apt install -y jq</div><div class="tline out">WARNING: apt does not have a stable CLI interface. Use with caution in scripts.</div><div class="tline out">Reading package lists...</div><div class="tline out">Building dependency tree...</div><div class="tline out">Reading state information...</div><div class="tline out">The following additional packages will be installed:</div><div class="tline out">&nbsp;&nbsp;libjq1 libonig5</div><div class="tline out">The following NEW packages will be installed:</div><div class="tline out">&nbsp;&nbsp;jq libjq1 libonig5</div><div class="tline out">0 upgraded, 3 newly installed, 0 to remove and 4 not upgraded.</div><div class="tline out">Need to get 359 kB of archives.</div><div class="tline out">After this operation, 1090 kB of additional disk space will be used.</div><div class="tline out">Get:1 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy/main amd64 libonig5 amd64 6.9.7.1-2build1 [172 kB]</div><div class="tline out">Get:2 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/main amd64 libjq1 amd64 1.6-2.1ubuntu3.3 [135 kB]</div><div class="tline out">Get:3 http://eu-north-1.ec2.archive.ubuntu.com/ubuntu jammy-updates/main amd64 jq amd64 1.6-2.1ubuntu3.3 [52.6 kB]</div><div class="tline out">debconf: delaying package configuration, since apt-utils is not installed</div><div class="tline out">Fetched 359 kB in 0s (12.0 MB/s)</div></div></div><div id="scene06-term-aptC" class="clip term" data-start="16.7467" data-duration="4.4400" data-track-index="2" style="left:80px; top:150px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;"><div class="tline cmd">$ sudo apt update &amp;&amp; sudo apt install -y jq</div><div class="tline out">Selecting previously unselected package libonig5:amd64.</div><div class="tline out">(Reading database ... 51482 files and directories currently installed.)</div><div class="tline out">Preparing to unpack .../libonig5_6.9.7.1-2build1_amd64.deb ...</div><div class="tline out">Unpacking libonig5:amd64 (6.9.7.1-2build1) ...</div><div class="tline out">Selecting previously unselected package libjq1:amd64.</div><div class="tline out">Preparing to unpack .../libjq1_1.6-2.1ubuntu3.3_amd64.deb ...</div><div class="tline out">Unpacking libjq1:amd64 (1.6-2.1ubuntu3.3) ...</div><div class="tline out">Selecting previously unselected package jq.</div><div class="tline out">Preparing to unpack .../jq_1.6-2.1ubuntu3.3_amd64.deb ...</div><div class="tline out">Unpacking jq (1.6-2.1ubuntu3.3) ...</div><div class="tline out">Setting up libonig5:amd64 (6.9.7.1-2build1) ...</div><div class="tline out">Setting up libjq1:amd64 (1.6-2.1ubuntu3.3) ...</div><div class="tline out">Setting up jq (1.6-2.1ubuntu3.3) ...</div><div class="tline out">Processing triggers for libc-bin (2.35-0ubuntu3.18) ...</div><div class="tline out">Running kernel seems to be up-to-date.</div><div class="tline out">No services need to be restarted.</div><div class="tline out">No containers need to be restarted.</div><div class="tline out">No user sessions are running outdated binaries.</div><div class="tline out">No VM guests are running outdated hypervisor (qemu) binaries on this host.</div></div></div>
+    <div id="scene06-term-dl" class="clip term" data-start="21.1867" data-duration="24.4267" data-track-index="2" style="left:80px; top:380px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="scene06-l3" class="clip tline cmd" data-start="21.1867" data-duration="24.4267" data-track-index="4"><span id="scene06-l3-t" class="tw" style="--nch:22">$ KUBE_VERSION=v1.34.0</span><span id="scene06-l3-c" class="caret">&#9612;</span></div><div id="scene06-l4" class="clip tline cmd" data-start="25.7133" data-duration="19.9000" data-track-index="4"><span id="scene06-l4-t" class="tw" style="--nch:6">$ cd ~</span><span id="scene06-l4-c" class="caret">&#9612;</span></div><div id="scene06-l5" class="clip tline cmd" data-start="28.4533" data-duration="17.1600" data-track-index="4"><span id="scene06-l5a" class="tw" style="--nch:32">$ curl -fsSLO https://dl.k8s.io/</span><span id="scene06-l5b" class="tw" style="--nch:46">${KUBE_VERSION}/bin/linux/amd64/kube-apiserver</span><span id="scene06-l5-c" class="caret">&#9612;</span></div><div id="scene06-l6" class="clip tline cmd" data-start="38.7333" data-duration="6.8800" data-track-index="4"><span id="scene06-l6-t" class="tw" style="--nch:51">$ sudo install -m 755 kube-apiserver /usr/local/bin</span><span id="scene06-l6-c" class="caret">&#9612;</span></div></div></div>
+        <div id="scene06-panel-unit" class="clip panel" data-start="45.6133" data-duration="42.0800" data-track-index="2" style="left:80px; top:170px; width:1760px; height:820px;"></div>
+    <div id="scene06-pathbar" class="clip pathbar" data-start="45.6133" data-duration="42.0800" data-track-index="2" style="left:80px; top:16px; width:1760px; height:56px;"><div id="scene06-pathbar-in">/etc/systemd/system/kube-apiserver.service</div></div>
+    <div id="scene06-sub-suno" class="clip line" data-start="48.8533" data-duration="38.8400" data-track-index="3" style="left:110px; top:92px; width:900px; height:34px;"><div id="scene06-sub-suno-in">Pehle suno &mdash; is mein <b>kya likh raha hoon</b></div></div>
+    <div id="scene06-note-content" class="clip line muted" data-start="48.8533" data-duration="38.8400" data-track-index="3" style="left:110px; top:130px; width:900px; height:30px;"><div id="scene06-note-content-in">content pehle, command baad mein</div></div>
+    <div id="scene06-codeblock" class="clip codeblock" data-start="45.6133" data-duration="42.0800" data-track-index="2" style="left:80px; top:170px; width:1180px; height:800px;"></div>
+    <div id="scene06-hl-after" class="clip hl" data-start="52.0933" data-duration="35.6000" data-track-index="2" style="left:110px; top:273px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-requires" class="clip hl" data-start="54.5733" data-duration="33.1200" data-track-index="2" style="left:110px; top:302px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-exec" class="clip hl" data-start="61.5333" data-duration="26.1600" data-track-index="2" style="left:110px; top:447px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-range" class="clip hl" data-start="64.7733" data-duration="22.9200" data-track-index="2" style="left:110px; top:476px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-keyfile" class="clip hl" data-start="73.1933" data-duration="14.5000" data-track-index="2" style="left:110px; top:534px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-signkey" class="clip hl" data-start="74.6733" data-duration="13.0200" data-track-index="2" style="left:110px; top:563px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-cafile" class="clip hl" data-start="80.6133" data-duration="7.0800" data-track-index="2" style="left:110px; top:592px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-certfile" class="clip hl" data-start="81.9733" data-duration="5.7200" data-track-index="2" style="left:110px; top:621px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-keyfile2" class="clip hl" data-start="83.4133" data-duration="4.2800" data-track-index="2" style="left:110px; top:650px; width:1120px; height:29px;"></div>
+    <div id="scene06-hl-servers" class="clip hl" data-start="83.4133" data-duration="4.2800" data-track-index="2" style="left:110px; top:679px; width:1120px; height:29px;"></div>
+    <div id="scene06-uf-unit" class="clip codeline sect" data-start="45.6133" data-duration="42.0800" data-track-index="3" style="left:140px; top:186px; width:1120px; height:30px;"><div id="scene06-uf-unit-in">[Unit]</div></div>
+    <div id="scene06-uf-desc" class="clip codeline " data-start="45.6133" data-duration="42.0800" data-track-index="3" style="left:140px; top:215px; width:1120px; height:30px;"><div id="scene06-uf-desc-in">Description=Kubernetes API Server</div></div>
+    <div id="scene06-uf-doc" class="clip codeline " data-start="45.6133" data-duration="42.0800" data-track-index="3" style="left:140px; top:244px; width:1120px; height:30px;"><div id="scene06-uf-doc-in">Documentation=https://kubernetes.io</div></div>
+    <div id="scene06-uf-after" class="clip codeline " data-start="52.0933" data-duration="35.6000" data-track-index="3" style="left:140px; top:273px; width:1120px; height:30px;"><div id="scene06-uf-after-in">After=etcd.service</div></div>
+    <div id="scene06-uf-requires" class="clip codeline " data-start="54.5733" data-duration="33.1200" data-track-index="3" style="left:140px; top:302px; width:1120px; height:30px;"><div id="scene06-uf-requires-in">Requires=etcd.service</div></div>
+    <div id="scene06-uf-service" class="clip codeline sect" data-start="61.5333" data-duration="26.1600" data-track-index="3" style="left:140px; top:360px; width:1120px; height:30px;"><div id="scene06-uf-service-in">[Service]</div></div>
+    <div id="scene06-uf-type" class="clip codeline dim" data-start="61.5333" data-duration="26.1600" data-track-index="3" style="left:140px; top:389px; width:1120px; height:30px;"><div id="scene06-uf-type-in">Type=notify</div></div>
+    <div id="scene06-uf-exec" class="clip codeline " data-start="61.5333" data-duration="26.1600" data-track-index="3" style="left:140px; top:447px; width:1120px; height:30px;"><div id="scene06-uf-exec-in">ExecStart=/usr/local/bin/kube-apiserver \</div></div>
+    <div id="scene06-uf-range" class="clip codeline " data-start="64.7733" data-duration="22.9200" data-track-index="3" style="left:140px; top:476px; width:1120px; height:30px;"><div id="scene06-uf-range-in">&nbsp;&nbsp;&nbsp;&nbsp;--service-cluster-ip-range=10.96.0.0/12 \</div></div>
+    <div id="scene06-uf-issuer" class="clip codeline dim" data-start="64.7733" data-duration="22.9200" data-track-index="3" style="left:140px; top:505px; width:1120px; height:30px;"><div id="scene06-uf-issuer-in">&nbsp;&nbsp;&nbsp;&nbsp;--service-account-issuer=https://kubernetes.default.svc.cluster.local \</div></div>
+    <div id="scene06-uf-keyfile" class="clip codeline " data-start="73.1933" data-duration="14.5000" data-track-index="3" style="left:140px; top:534px; width:1120px; height:30px;"><div id="scene06-uf-keyfile-in">&nbsp;&nbsp;&nbsp;&nbsp;--service-account-key-file=/etc/kubernetes/pki/sa.pub \</div></div>
+    <div id="scene06-uf-signkey" class="clip codeline " data-start="74.6733" data-duration="13.0200" data-track-index="3" style="left:140px; top:563px; width:1120px; height:30px;"><div id="scene06-uf-signkey-in">&nbsp;&nbsp;&nbsp;&nbsp;--service-account-signing-key-file=/etc/kubernetes/pki/sa.key \</div></div>
+    <div id="scene06-uf-cafile" class="clip codeline " data-start="80.6133" data-duration="7.0800" data-track-index="3" style="left:140px; top:592px; width:1120px; height:30px;"><div id="scene06-uf-cafile-in">&nbsp;&nbsp;&nbsp;&nbsp;--etcd-cafile=/etc/etcd/pki/ca.crt \</div></div>
+    <div id="scene06-uf-certfile" class="clip codeline " data-start="81.9733" data-duration="5.7200" data-track-index="3" style="left:140px; top:621px; width:1120px; height:30px;"><div id="scene06-uf-certfile-in">&nbsp;&nbsp;&nbsp;&nbsp;--etcd-certfile=/etc/etcd/pki/client.crt \</div></div>
+    <div id="scene06-uf-keyfile2" class="clip codeline " data-start="83.4133" data-duration="4.2800" data-track-index="3" style="left:140px; top:650px; width:1120px; height:30px;"><div id="scene06-uf-keyfile2-in">&nbsp;&nbsp;&nbsp;&nbsp;--etcd-keyfile=/etc/etcd/pki/client.key \</div></div>
+    <div id="scene06-uf-servers" class="clip codeline " data-start="83.4133" data-duration="4.2800" data-track-index="3" style="left:140px; top:679px; width:1120px; height:30px;"><div id="scene06-uf-servers-in">&nbsp;&nbsp;&nbsp;&nbsp;--etcd-servers=https://127.0.0.1:2379</div></div>
+    <div id="scene06-uf-envfile" class="clip codeline dim" data-start="85.0933" data-duration="2.6000" data-track-index="3" style="left:140px; top:737px; width:1120px; height:30px;"><div id="scene06-uf-envfile-in">EnvironmentFile=-/etc/default/%p</div></div>
+    <div id="scene06-uf-restart" class="clip codeline dim" data-start="85.0933" data-duration="2.6000" data-track-index="3" style="left:140px; top:795px; width:1120px; height:30px;"><div id="scene06-uf-restart-in">Restart=on-failure</div></div>
+    <div id="scene06-uf-restartsec" class="clip codeline dim" data-start="85.0933" data-duration="2.6000" data-track-index="3" style="left:140px; top:824px; width:1120px; height:30px;"><div id="scene06-uf-restartsec-in">RestartSec=5</div></div>
+    <div id="scene06-uf-install" class="clip codeline sect" data-start="85.0933" data-duration="2.6000" data-track-index="3" style="left:140px; top:882px; width:1120px; height:30px;"><div id="scene06-uf-install-in">[Install]</div></div>
+    <div id="scene06-uf-wantedby" class="clip codeline " data-start="85.0933" data-duration="2.6000" data-track-index="3" style="left:140px; top:911px; width:1120px; height:30px;"><div id="scene06-uf-wantedby-in">WantedBy=multi-user.target</div></div>
+<div id="scene06-note-dep" class="clip line" data-start="56.2133" data-duration="31.4800" data-track-index="3" style="left:1330px; top:300px; width:510px; height:68px;"><div id="scene06-note-dep-in">apiserver etcd ke baghair <b>uth hi nahi sakta</b></div></div>
+    <div id="scene06-pill-dep" class="clip pill orange" data-start="59.8733" data-duration="27.8200" data-track-index="3" style="left:1330px; top:380px; width:420px; height:50px;"><div id="scene06-pill-dep-in">Yehi dependency hai</div></div>
+    <div id="scene06-pill-range" class="clip pill orange" data-start="68.6133" data-duration="19.0800" data-track-index="3" style="left:1330px; top:460px; width:320px; height:56px; font-size:30px;"><div id="scene06-pill-range-in">10.96.0.0/12</div></div>
+    <div id="scene06-line-sa" class="clip line" data-start="71.6933" data-duration="16.0000" data-track-index="3" style="left:1330px; top:540px; width:510px; height:68px;"><div id="scene06-line-sa-in">ServiceAccount keys &mdash; <b>sa.pub</b> aur <b>sa.key</b></div></div>
+    <div id="scene06-line-token" class="clip line" data-start="76.6733" data-duration="11.0200" data-track-index="3" style="left:1330px; top:620px; width:510px; height:34px;"><div id="scene06-line-token-in">token sign karne ke liye</div></div>
+    <div id="scene06-line-etcd" class="clip line" data-start="78.1933" data-duration="9.5000" data-track-index="3" style="left:1330px; top:664px; width:510px; height:68px;"><div id="scene06-line-etcd-in">aur <b>etcd</b> se baat &mdash; ca.crt, client.crt, client.key</div></div>
+    <div id="scene06-line-wahi" class="clip line muted" data-start="85.0933" data-duration="2.6000" data-track-index="3" style="left:1330px; top:744px; width:510px; height:68px;"><div id="scene06-line-wahi-in">wahi client cert jo abhi banaya hai</div></div>
+    <div id="scene06-strip-tee" class="clip codeblock" data-start="87.6933" data-duration="10.5167" data-track-index="2" style="left:80px; top:460px; width:1760px; height:170px;"></div>
+    <div id="scene06-cmd-tee" class="clip tline cmd" data-start="87.6933" data-duration="10.5167" data-track-index="4" style="left:110px; top:490px; width:1700px; font-size:22px;"><span id="scene06-cmd-tee-t" class="tw" style="--nch:73">$ sudo tee /etc/systemd/system/kube-apiserver.service &gt; /dev/null &lt;&lt;'EOF'</span><span id="scene06-cmd-tee-c" class="caret">&#9612;</span></div>
+    <div id="scene06-prompt-tee" class="clip tline cmd" data-start="92.5600" data-duration="5.6500" data-track-index="4" style="left:110px; top:540px; width:200px; font-size:22px;"><span>$</span></div>
+    <div id="scene06-line-poori" class="clip line green" data-start="95.3300" data-duration="2.8800" data-track-index="3" style="left:110px; top:660px; width:660px; height:34px;"><div id="scene06-line-poori-in">&#10003; poori file ek saath likh jati hai</div></div>
+    <div id="scene06-panel-sa" class="clip panel" data-start="98.2100" data-duration="35.0767" data-track-index="2" style="left:80px; top:150px; width:1760px; height:90px;"></div>
+    <div id="scene06-title-sa" class="clip stitle" data-start="98.2100" data-duration="35.0767" data-track-index="3" style="left:110px; top:172px; width:900px; height:44px;"><div id="scene06-title-sa-in">ServiceAccount keys banao</div></div>
+    <div id="scene06-term-sa" class="clip term" data-start="98.2100" data-duration="35.0767" data-track-index="2" style="left:80px; top:270px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="scene06-c1" class="clip tline cmd" data-start="100.8300" data-duration="32.4567" data-track-index="4"><span id="scene06-c1-t" class="tw" style="--nch:35">$ sudo mkdir -p /etc/kubernetes/pki</span><span id="scene06-c1-c" class="caret">&#9612;</span></div><div id="scene06-c2" class="clip tline cmd" data-start="108.3633" data-duration="24.9233" data-track-index="4"><span id="scene06-c2-t" class="tw" style="--nch:24">$ cd /etc/kubernetes/pki</span><span id="scene06-c2-c" class="caret">&#9612;</span></div><div id="scene06-c3" class="clip tline cmd" data-start="111.9433" data-duration="21.3433" data-track-index="4"><span id="scene06-c3-t" class="tw" style="--nch:38">$ sudo openssl genrsa -out sa.key 2048</span><span id="scene06-c3-c" class="caret">&#9612;</span></div><div id="scene06-c4" class="clip tline cmd" data-start="119.4967" data-duration="13.7900" data-track-index="4"><span id="scene06-c4-t" class="tw" style="--nch:49">$ sudo openssl rsa -in sa.key -pubout -out sa.pub</span><span id="scene06-c4-c" class="caret">&#9612;</span></div><div id="scene06-o1" class="clip tline out" data-start="122.7633" data-duration="10.5233" data-track-index="4">writing RSA key</div><div id="scene06-c5" class="clip tline cmd" data-start="127.3633" data-duration="5.9233" data-track-index="4"><span id="scene06-c5-t" class="tw" style="--nch:4">$ cd</span><span id="scene06-c5-c" class="caret">&#9612;</span></div><div id="scene06-c6" class="clip tline cmd" data-start="129.3500" data-duration="3.9367" data-track-index="4"><span id="scene06-c6-t" class="tw" style="--nch:28">$ ls -l /etc/kubernetes/pki/</span><span id="scene06-c6-c" class="caret">&#9612;</span></div><div id="scene06-o2" class="clip tline out" data-start="131.2167" data-duration="2.0700" data-track-index="4">total 8</div><div id="scene06-o3" class="clip tline out" data-start="131.2167" data-duration="2.0700" data-track-index="4">-rw------- 1 root root 1704 Dec  6 10:28 sa.key</div><div id="scene06-o4" class="clip tline out" data-start="131.2167" data-duration="2.0700" data-track-index="4">-rw-r--r-- 1 root root  451 Dec  6 10:28 sa.pub</div></div></div>
+    <div id="scene06-chip-sakey" class="clip chip mono" data-start="111.9433" data-duration="21.3433" data-track-index="3" style="left:80px; top:740px; width:300px; height:50px;"><div id="scene06-chip-sakey-in">sa.key</div></div>
+    <div id="scene06-chip-sapub" class="clip chip mono" data-start="119.4967" data-duration="13.7900" data-track-index="3" style="left:420px; top:740px; width:300px; height:50px;"><div id="scene06-chip-sapub-in">sa.pub</div></div>
+    <div id="scene06-line-wapas" class="clip line" data-start="127.3633" data-duration="5.9233" data-track-index="3" style="left:80px; top:820px; width:900px; height:34px;"><div id="scene06-line-wapas-in">Phir wapas <b>home directory</b> mein aao</div></div>
+    <div id="scene06-panel-range" class="clip panel" data-start="133.2867" data-duration="19.1600" data-track-index="2" style="left:80px; top:150px; width:1760px; height:560px;"></div>
+    <div id="scene06-pill-iprange" class="clip pill orange" data-start="133.2867" data-duration="19.1600" data-track-index="3" style="left:110px; top:200px; width:420px; height:70px; font-size:34px;"><div id="scene06-pill-iprange-in">10.96.0.0/12</div></div>
+    <div id="scene06-line-range1" class="clip line" data-start="136.3867" data-duration="16.0600" data-track-index="3" style="left:110px; top:300px; width:1200px; height:34px;"><div id="scene06-line-range1-in">woh <b>range</b> hai</div></div>
+    <div id="scene06-line-range2" class="clip line" data-start="137.8467" data-duration="14.6000" data-track-index="3" style="left:110px; top:340px; width:1200px; height:34px;"><div id="scene06-line-range2-in">jahan se <b>Service IPs</b> milti hain</div></div>
+    <div id="scene06-label-pehla" class="clip ylabel" data-start="140.8067" data-duration="11.6400" data-track-index="3" style="left:110px; top:420px; width:600px; height:34px;"><div id="scene06-label-pehla-in">PEHLA ADDRESS</div></div>
+    <div id="scene06-pill-firstip" class="clip pill orange" data-start="142.0667" data-duration="10.3800" data-track-index="3" style="left:110px; top:460px; width:300px; height:60px; font-size:30px;"><div id="scene06-pill-firstip-in">10.96.0.1</div></div>
+    <div id="scene06-line-k8ssvc" class="clip line" data-start="144.0267" data-duration="8.4200" data-track-index="3" style="left:440px; top:478px; width:900px; height:34px;"><div id="scene06-line-k8ssvc-in"><b>kubernetes Service</b> ko jata hai</div></div>
+    <div id="scene06-line-sans" class="clip line" data-start="145.3667" data-duration="7.0800" data-track-index="3" style="left:110px; top:560px; width:1400px; height:34px;"><div id="scene06-line-sans-in">is liye woh apiserver cert ke <b>SANs</b> mein hona chahiye</div></div>
+    <div id="scene06-pill-sans" class="clip pill orange" data-start="148.6067" data-duration="3.8400" data-track-index="3" style="left:110px; top:620px; width:200px; height:54px; font-size:28px;"><div id="scene06-pill-sans-in">SANs</div></div>
+    <div id="scene06-line-aage" class="clip line" data-start="150.7467" data-duration="1.7000" data-track-index="3" style="left:340px; top:632px; width:600px; height:34px;"><div id="scene06-line-aage-in">Aage dekhte hain</div></div>
+    <div id="scene06-panel-start" class="clip panel" data-start="152.4467" data-duration="16.4533" data-track-index="2" style="left:80px; top:150px; width:1760px; height:420px;"></div>
+    <div id="scene06-title-start" class="clip stitle" data-start="152.4467" data-duration="16.4533" data-track-index="3" style="left:110px; top:172px; width:900px; height:44px;"><div id="scene06-title-start-in">Service start karo</div></div>
+    <div id="scene06-term-start" class="clip term" data-start="152.4467" data-duration="16.4533" data-track-index="2" style="left:110px; top:240px; width:1700px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;"><div id="scene06-e1" class="clip tline cmd" data-start="153.6267" data-duration="15.2733" data-track-index="4"><span id="scene06-e1-t" class="tw" style="--nch:30">$ sudo systemctl daemon-reload</span><span id="scene06-e1-c" class="caret">&#9612;</span></div><div id="scene06-e2" class="clip tline cmd" data-start="159.8467" data-duration="9.0533" data-track-index="4"><span id="scene06-e2-t" class="tw" style="--nch:44">$ sudo systemctl enable --now kube-apiserver</span><span id="scene06-e2-c" class="caret">&#9612;</span></div><div id="scene06-o5" class="clip tline out" data-start="162.7800" data-duration="6.1200" data-track-index="4">Created symlink /etc/systemd/system/multi-user.target.wants/kube-apiserver.service &rarr; /etc/systemd/system/kube-apiserver.service.</div></div></div>
+    <div id="scene06-pill-active" class="clip pill green" data-start="163.2800" data-duration="5.6200" data-track-index="3" style="left:110px; top:500px; width:640px; height:56px; font-size:28px;"><div id="scene06-pill-active-in">&#9679; kube-apiserver &mdash; active (running)</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#scene06-header", "#scene06-header-in", 1.2800);
+    fadeIn("#scene06-pill-ver", "#scene06-pill-ver-in", 4.9800);
+    fadeIn("#scene06-line-jq", "#scene06-line-jq-in", 5.9800);
+    fadeIn("#scene06-line-json", "#scene06-line-json-in", 15.9467);
+    fadeIn("#scene06-line-fresh", "#scene06-line-fresh-in", 18.9667);
+    fadeIn("#scene06-pill-bin", "#scene06-pill-bin-in", 42.1333);
+    fadeIn("#scene06-term-jq", "#scene06-term-jq-in", 5.9800);
+    fadeIn("#scene06-term-aptA", "#scene06-term-aptA-in", 10.7467);
+    fadeIn("#scene06-term-aptB", "#scene06-term-aptB-in", 13.7467);
+    fadeIn("#scene06-term-aptC", "#scene06-term-aptC-in", 16.7467);
+    fadeIn("#scene06-term-dl", "#scene06-term-dl-in", 21.1867);
+    fadeIn("#scene06-panel-unit", null, 45.6133);
+    fadeIn("#scene06-pathbar", "#scene06-pathbar-in", 45.6133);
+    fadeIn("#scene06-sub-suno", "#scene06-sub-suno-in", 48.8533);
+    fadeIn("#scene06-note-content", "#scene06-note-content-in", 48.8533);
+    fadeIn("#scene06-codeblock", null, 45.6133);
+    fadeIn("#scene06-uf-unit", "#scene06-uf-unit-in", 45.6133);
+    fadeIn("#scene06-uf-desc", "#scene06-uf-desc-in", 45.6133);
+    fadeIn("#scene06-uf-doc", "#scene06-uf-doc-in", 45.6133);
+    fadeIn("#scene06-uf-after", "#scene06-uf-after-in", 52.0933);
+    fadeIn("#scene06-hl-after", null, 52.0933);
+    fadeIn("#scene06-uf-requires", "#scene06-uf-requires-in", 54.5733);
+    fadeIn("#scene06-hl-requires", null, 54.5733);
+    fadeIn("#scene06-uf-service", "#scene06-uf-service-in", 61.5333);
+    fadeIn("#scene06-uf-type", "#scene06-uf-type-in", 61.5333);
+    fadeIn("#scene06-uf-exec", "#scene06-uf-exec-in", 61.5333);
+    fadeIn("#scene06-hl-exec", null, 61.5333);
+    fadeIn("#scene06-uf-range", "#scene06-uf-range-in", 64.7733);
+    fadeIn("#scene06-hl-range", null, 64.7733);
+    fadeIn("#scene06-uf-issuer", "#scene06-uf-issuer-in", 64.7733);
+    fadeIn("#scene06-uf-keyfile", "#scene06-uf-keyfile-in", 73.1933);
+    fadeIn("#scene06-hl-keyfile", null, 73.1933);
+    fadeIn("#scene06-uf-signkey", "#scene06-uf-signkey-in", 74.6733);
+    fadeIn("#scene06-hl-signkey", null, 74.6733);
+    fadeIn("#scene06-uf-cafile", "#scene06-uf-cafile-in", 80.6133);
+    fadeIn("#scene06-hl-cafile", null, 80.6133);
+    fadeIn("#scene06-uf-certfile", "#scene06-uf-certfile-in", 81.9733);
+    fadeIn("#scene06-hl-certfile", null, 81.9733);
+    fadeIn("#scene06-uf-keyfile2", "#scene06-uf-keyfile2-in", 83.4133);
+    fadeIn("#scene06-hl-keyfile2", null, 83.4133);
+    fadeIn("#scene06-uf-servers", "#scene06-uf-servers-in", 83.4133);
+    fadeIn("#scene06-hl-servers", null, 83.4133);
+    fadeIn("#scene06-uf-envfile", "#scene06-uf-envfile-in", 85.0933);
+    fadeIn("#scene06-uf-restart", "#scene06-uf-restart-in", 85.0933);
+    fadeIn("#scene06-uf-restartsec", "#scene06-uf-restartsec-in", 85.0933);
+    fadeIn("#scene06-uf-install", "#scene06-uf-install-in", 85.0933);
+    fadeIn("#scene06-uf-wantedby", "#scene06-uf-wantedby-in", 85.0933);
+    fadeIn("#scene06-note-dep", "#scene06-note-dep-in", 56.2133);
+    fadeIn("#scene06-pill-dep", "#scene06-pill-dep-in", 59.8733);
+    fadeIn("#scene06-pill-range", "#scene06-pill-range-in", 68.6133);
+    fadeIn("#scene06-line-sa", "#scene06-line-sa-in", 71.6933);
+    fadeIn("#scene06-line-token", "#scene06-line-token-in", 76.6733);
+    fadeIn("#scene06-line-etcd", "#scene06-line-etcd-in", 78.1933);
+    fadeIn("#scene06-line-wahi", "#scene06-line-wahi-in", 85.0933);
+    fadeIn("#scene06-strip-tee", null, 87.6933);
+    fadeIn("#scene06-prompt-tee", null, 92.5600);
+    fadeIn("#scene06-line-poori", "#scene06-line-poori-in", 95.3300);
+    fadeIn("#scene06-panel-sa", null, 98.2100);
+    fadeIn("#scene06-title-sa", "#scene06-title-sa-in", 98.2100);
+    fadeIn("#scene06-term-sa", "#scene06-term-sa-in", 98.2100);
+    fadeIn("#scene06-chip-sakey", "#scene06-chip-sakey-in", 111.9433);
+    fadeIn("#scene06-chip-sapub", "#scene06-chip-sapub-in", 119.4967);
+    fadeIn("#scene06-line-wapas", "#scene06-line-wapas-in", 127.3633);
+    fadeIn("#scene06-panel-range", null, 133.2867);
+    fadeIn("#scene06-pill-iprange", "#scene06-pill-iprange-in", 133.2867);
+    fadeIn("#scene06-line-range1", "#scene06-line-range1-in", 136.3867);
+    fadeIn("#scene06-line-range2", "#scene06-line-range2-in", 137.8467);
+    fadeIn("#scene06-label-pehla", "#scene06-label-pehla-in", 140.8067);
+    fadeIn("#scene06-pill-firstip", "#scene06-pill-firstip-in", 142.0667);
+    fadeIn("#scene06-line-k8ssvc", "#scene06-line-k8ssvc-in", 144.0267);
+    fadeIn("#scene06-line-sans", "#scene06-line-sans-in", 145.3667);
+    fadeIn("#scene06-pill-sans", "#scene06-pill-sans-in", 148.6067);
+    fadeIn("#scene06-line-aage", "#scene06-line-aage-in", 150.7467);
+    fadeIn("#scene06-panel-start", null, 152.4467);
+    fadeIn("#scene06-title-start", "#scene06-title-start-in", 152.4467);
+    fadeIn("#scene06-term-start", "#scene06-term-start-in", 152.4467);
+    fadeIn("#scene06-pill-active", "#scene06-pill-active-in", 163.2800);
+    lineFade("#scene06-l1", 7.8800);
+    lineFade("#scene06-l3", 21.1867);
+    lineFade("#scene06-l4", 25.7133);
+    lineFade("#scene06-l6", 38.7333);
+    lineFade("#scene06-l5", 28.4533);
+    lineFade("#scene06-cmd-tee", 87.6933);
+    lineFade("#scene06-c1", 100.8300);
+    lineFade("#scene06-c2", 108.3633);
+    lineFade("#scene06-c3", 111.9433);
+    lineFade("#scene06-c4", 119.4967);
+    lineFade("#scene06-c5", 127.3633);
+    lineFade("#scene06-o1", 122.7633);
+    lineFade("#scene06-c6", 129.3500);
+    lineFade("#scene06-o2", 131.2167);
+    lineFade("#scene06-o3", 131.2167);
+    lineFade("#scene06-o4", 131.2167);
+    lineFade("#scene06-e1", 153.6267);
+    lineFade("#scene06-e2", 159.8467);
+    lineFade("#scene06-o5", 162.7800);
+    typeLine("#scene06-l1-t", "#scene06-l1-c", 43, 7.8800);
+    typeLine("#scene06-l3-t", "#scene06-l3-c", 22, 21.1867);
+    typeLine("#scene06-l4-t", "#scene06-l4-c", 6, 25.7133);
+    typeLine("#scene06-l6-t", "#scene06-l6-c", 51, 38.7333);
+    typeLine("#scene06-cmd-tee-t", "#scene06-cmd-tee-c", 73, 87.6933);
+    typeLine("#scene06-c1-t", "#scene06-c1-c", 35, 100.8300);
+    typeLine("#scene06-c2-t", "#scene06-c2-c", 24, 108.3633);
+    typeLine("#scene06-c3-t", "#scene06-c3-c", 38, 111.9433);
+    typeLine("#scene06-c4-t", "#scene06-c4-c", 49, 119.4967);
+    typeLine("#scene06-c5-t", "#scene06-c5-c", 4, 127.3633);
+    typeLine("#scene06-c6-t", "#scene06-c6-c", 28, 129.3500);
+    typeLine("#scene06-e1-t", "#scene06-e1-c", 30, 153.6267);
+    typeLine("#scene06-e2-t", "#scene06-e2-c", 44, 159.8467);
+    tl.fromTo("#scene06-l5a", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.1333, ease: "steps(32)" }, 28.4533);
+    tl.fromTo("#scene06-l5b", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.0667, ease: "steps(46)" }, 30.5866);
+    tl.to("#scene06-l5-c", { opacity: 0, duration: 0.01 }, 33.6533);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene06-v2"] = tl;
+  </script>
+</template>
