@@ -1,0 +1,20 @@
+# sudo systemctl status kube-scheduler
+○ kube-scheduler.service - Kubernetes Scheduler
+     Loaded: loaded (/etc/systemd/system/kube-scheduler.service; enabled; vendor preset: enabled)
+     Active: inactive (dead) since Tue 2026-12-08 06:15:54 UTC; 2s ago
+       Docs: https://kubernetes.io
+    Process: 15647 ExecStart=/usr/local/bin/kube-scheduler --kubeconfig=/etc/kubernetes/scheduler.conf (code=exited, status=0/SUCCESS)
+   Main PID: 15647 (code=exited, status=0/SUCCESS)
+        CPU: 1min 7.736s
+
+Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: Stopping Kubernetes Scheduler...
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: E1208 06:15:54.367407   15647 event.go:464] "Unable to record event (will not retry!)" err="broadcaster already stopped"
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.369532   15647 secure_serving.go:259] Stopped listening on [::]:10259
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.369642   15647 tlsconfig.go:258] "Shutting down DynamicServingCertificateController"
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.369574   15647 server.go:263] "[graceful-termination] secure server has stopped listening"
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.370497   15647 server.go:265] "[graceful-termination] secure server is exiting"
+Dec 08 06:15:54 ip-172-31-39-12 kube-scheduler[15647]: I1208 06:15:54.370507   15647 server.go:315] "Requested to terminate, exiting"
+Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Deactivated successfully.
+Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: Stopped Kubernetes Scheduler.
+Dec 08 06:15:54 ip-172-31-39-12 systemd[1]: kube-scheduler.service: Consumed 1min 7.736s CPU time.
+# exit code: 3
