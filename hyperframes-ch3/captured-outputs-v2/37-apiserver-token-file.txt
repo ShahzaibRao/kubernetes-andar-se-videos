@@ -1,0 +1,5 @@
+# echo "iximiuz,admin,admin,system:masters" | sudo tee /etc/kubernetes/tokens.csv
+cat /etc/kubernetes/tokens.csv
+iximiuz,admin,admin,system:masters
+iximiuz,admin,admin,system:masters
+# exit code: 0
