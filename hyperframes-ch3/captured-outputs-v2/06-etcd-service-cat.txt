@@ -1,0 +1,26 @@
+# cat /etc/systemd/system/etcd.service
+[Unit]
+Description=etcd - Highly-available key value store
+Documentation=https://etcd.io
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+
+User=etcd
+WorkingDirectory=/var/lib/etcd
+
+ExecStart=/usr/local/bin/etcd
+
+Environment=ETCD_DATA_DIR=/var/lib/etcd
+EnvironmentFile=-/etc/default/%p
+
+Restart=on-failure
+RestartSec=5
+
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
+# exit code: 0
