@@ -1,0 +1,14 @@
+# sudo tee /etc/kubernetes/manifests/podinfo.yaml > /dev/null <<'EOF'
+# apiVersion: v1
+# kind: Pod
+# metadata:
+#   name: podinfo
+# spec:
+#   hostNetwork: true
+#   containers:
+#     - name: podinfo
+#       image: ghcr.io/stefanprodan/podinfo:latest
+#       ports:
+#         - containerPort: 9898
+# EOF
+# exit code: 0
