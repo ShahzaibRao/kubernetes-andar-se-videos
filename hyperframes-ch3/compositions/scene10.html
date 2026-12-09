@@ -1,0 +1,304 @@
+<template>
+  <style>
+    /* Scene 10 — Chapter 3 Segment 10: "Data kahan gaya: /registry aur
+       protobuf" (141.8333s = 4255 frames @30fps; voice 141.312s).
+       Word-sync: EN recovery (faster-whisper small, language=en, first
+       40s) for 0-37s; BASE for 33.70-82.46 + 118.86-140.28; SMALL for
+       83.70-91.66 (base gap 82.46-118.86); ESTIMATED energy onsets for
+       92.50-116.00 (install + auger version — neither model transcribed
+       91.66-118.86). No buzz (master has no buzz cue). Flat palette
+       (locked): bg #0b0e13, panels #1c2530, borders #33414f, orange
+       #f59e0b, green #22c55e (healthy/Running only), muted #8b98a5,
+       red #ef4444 (error line only). Entrances: 0.5s ease-in-out fade +
+       8px rise (Ch1/Ch2 pattern). Every reveal gets a ding (50 total).
+       Phases replace each other via finite clip durations. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    /* top-level clips only: nested terminal lines stay in flow inside .term-body */
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel .ptitle {
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.err { color: #ef4444; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .blobbar {
+      height: 16px;
+      background: #2a3441;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .jsonline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .jsonline .jk { color: #f59e0b; font-weight: 800; }
+  </style>
+  <div id="root" data-composition-id="scene10" data-width="1920" data-height="1080">
+    <div id="scene10-header" class="clip header" data-start="0.0" data-duration="141.8333" data-track-index="2"><div id="scene10-header-in"><div class="kicker">CHAPTER 3 &bull; CONTROL PLANE</div><div class="title">Data kahan gaya: /registry aur protobuf</div></div></div>
+    <div id="scene10-q" class="clip line" data-start="3.52" data-duration="31.96" data-track-index="2" style="left:80px; top:165px; width:1760px; height:34px;"><div id="scene10-q-in">Ye namespace <b>abhi banaya hai</b> — woh etcd mein kahan gaya?</div></div>
+    <div id="scene10-pill-ns" class="clip pill orange" data-start="4.54" data-duration="30.94" data-track-index="2" style="left:1250px; top:158px; width:320px; height:50px;"><div id="scene10-pill-ns-in">namespace</div></div>
+    <div id="scene10-term1" class="clip term" data-start="7.94" data-duration="27.54" data-track-index="2" style="left:80px; top:225px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">    <div id="scene10-cmd1" class="clip tline cmd" data-start="7.94" data-duration="27.54" data-track-index="2"><span id="scene10-cmd1-t" class="tw" style="--nch:44">$ etcdctl get --prefix /registry --keys-only</span><span id="scene10-cmd1-c" class="caret">&#9612;</span></div>    <div id="scene10-cmd2" class="clip tline cmd" data-start="16.04" data-duration="19.44" data-track-index="2"><span id="scene10-cmd2-t" class="tw" style="--nch:55">$ etcdctl get --prefix /registry/namespaces --keys-only</span><span id="scene10-cmd2-c" class="caret">&#9612;</span></div>    <div id="scene10-cmd3" class="clip tline cmd" data-start="22.34" data-duration="13.14" data-track-index="2"><span id="scene10-cmd3-t" class="tw" style="--nch:61">$ etcdctl get /registry/namespaces/default --print-value-only</span><span id="scene10-cmd3-c" class="caret">&#9612;</span></div></div></div>
+    <div id="scene10-dekho1" class="clip line" data-start="12.87" data-duration="22.61" data-track-index="2" style="left:1200px; top:240px; width:640px; height:34px;"><div id="scene10-dekho1-in">Dekho — saare objects ke <b>keys</b> dikh rahe hain</div></div>
+    <div id="scene10-blob" class="clip panel" data-start="29.04" data-duration="6.44" data-track-index="2" style="left:1200px; top:300px; width:640px; height:170px;"><div style="padding:18px 24px;"><div class="ptitle" style="font-size:28px;">value — protobuf blob</div><div style="margin-top:14px;"><div class="blobbar" style="width:92%"></div><div class="blobbar" style="width:64%"></div><div class="blobbar" style="width:81%"></div></div></div></div>
+    <div id="scene10-value" class="clip line" data-start="31.38" data-duration="4.1" data-track-index="2" style="left:1200px; top:490px; width:640px; height:34px;"><div id="scene10-value-in">Dekho, <b>value</b> dikh rahi hai</div></div>
+    <div id="scene10-mushkil" class="clip line muted" data-start="33.7" data-duration="1.78" data-track-index="2" style="left:1200px; top:535px; width:640px; height:34px;"><div id="scene10-mushkil-in">lekin parhna mushkil hai</div></div>
+    <div id="scene10-trap" class="clip pill orange" data-start="35.48" data-duration="25.74" data-track-index="2" style="left:80px; top:165px; width:560px; height:56px;"><div id="scene10-trap-in">! TRAP — YAAD RAKHO</div></div>
+    <div id="scene10-term2" class="clip term" data-start="37.02" data-duration="24.2" data-track-index="2" style="left:80px; top:240px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">    <div id="scene10-err" class="clip tline err" data-start="37.02" data-duration="24.2" data-track-index="2">error reading server preface: EOF</div></div></div>
+    <div id="scene10-matlab" class="clip line" data-start="39.84" data-duration="21.38" data-track-index="2" style="left:80px; top:395px; width:1760px; height:34px;"><div id="scene10-matlab-in">to is ka matlab hai:</div></div>
+    <div id="scene10-tls" class="clip line" data-start="40.96" data-duration="20.26" data-track-index="2" style="left:80px; top:440px; width:1760px; height:34px;"><div id="scene10-tls-in">etcdctl <b>TLS ke baghair</b> ja raha hai</div></div>
+    <div id="scene10-cert" class="clip line" data-start="43.82" data-duration="17.4" data-track-index="2" style="left:80px; top:485px; width:1760px; height:34px;"><div id="scene10-cert-in">ya <b>client cert</b> nahi de raha</div></div>
+    <div id="scene10-term3" class="clip term" data-start="46.82" data-duration="14.4" data-track-index="2" style="left:80px; top:545px; width:1080px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">    <div id="scene10-env" class="clip tline cmd" data-start="46.82" data-duration="14.4" data-track-index="2"><span id="scene10-env-t" class="tw" style="--nch:20">$ env | grep ETCDCTL</span><span id="scene10-env-c" class="caret">&#9612;</span></div>    <div id="scene10-src" class="clip tline cmd" data-start="54.76" data-duration="6.46" data-track-index="2"><span id="scene10-src-t" class="tw" style="--nch:18">$ source ~/.bashrc</span><span id="scene10-src-c" class="caret">&#9612;</span></div></div></div>
+    <div id="scene10-vars" class="clip line" data-start="51.16" data-duration="10.06" data-track-index="2" style="left:1200px; top:560px; width:640px; height:34px;"><div id="scene10-vars-in">Agar <b>khaali</b> aaye to vars load karo</div></div>
+    <div id="scene10-shell" class="clip line" data-start="57.82" data-duration="3.4" data-track-index="2" style="left:1200px; top:615px; width:640px; height:34px;"><div id="scene10-shell-in">ya <b>nayi shell</b> kholo</div></div>
+    <div id="scene10-dobara" class="clip line" data-start="58.9" data-duration="2.32" data-track-index="2" style="left:1200px; top:670px; width:640px; height:34px;"><div id="scene10-dobara-in">Phir <b>dobara</b> chalao</div></div>
+    <div id="scene10-baat" class="clip ylabel" data-start="61.22" data-duration="22.48" data-track-index="2" style="left:80px; top:165px; width:600px; height:34px;"><div id="scene10-baat-in">AUR EK BAAT</div></div>
+    <div id="scene10-bashrc" class="clip line" data-start="63.62" data-duration="20.08" data-track-index="2" style="left:80px; top:215px; width:1760px; height:34px;"><div id="scene10-bashrc-in"><b>source ~/.bashrc</b> interactive shell mein chalta hai</div></div>
+    <div id="scene10-terminal" class="clip line" data-start="66.0" data-duration="17.7" data-track-index="2" style="left:80px; top:265px; width:1760px; height:34px;"><div id="scene10-terminal-in">Terminal mein khuli shell <b>interactive</b> hoti hai</div></div>
+    <div id="scene10-wahan" class="clip line" data-start="68.78" data-duration="14.92" data-track-index="2" style="left:80px; top:315px; width:1760px; height:34px;"><div id="scene10-wahan-in">wahan source se <b>vars lag jate hain</b></div></div>
+    <div id="scene10-box-int" class="clip panel" data-start="68.78" data-duration="14.92" data-track-index="2" style="left:80px; top:660px; width:860px; height:100px;"><div style="display:flex; align-items:center; justify-content:center; height:100%;"><div class="stitle" style="font-size:30px;">interactive shell &rarr; <b style="color:#f59e0b;">.bashrc</b></div></div></div>
+    <div id="scene10-agar" class="clip line" data-start="71.54" data-duration="12.16" data-track-index="2" style="left:80px; top:365px; width:1760px; height:34px;"><div id="scene10-agar-in">Agar tum commands kisi <b>script</b> ya <b>one-liner ssh</b> se chala rahe ho,</div></div>
+    <div id="scene10-chip-ssh" class="clip pill" data-start="73.92" data-duration="9.78" data-track-index="2" style="left:1200px; top:360px; width:560px; height:50px;"><div id="scene10-chip-ssh-in" class="mono" style="font-size:24px;">ssh — one-liner</div></div>
+    <div id="scene10-term4" class="clip term" data-start="76.04" data-duration="7.66" data-track-index="2" style="left:80px; top:430px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">    <div id="scene10-bashlogin" class="clip tline cmd" data-start="76.04" data-duration="7.66" data-track-index="2"><span id="scene10-bashlogin-t" class="tw" style="--nch:43">$ bash --login -c &quot;etcdctl endpoint health&quot;</span><span id="scene10-bashlogin-c" class="caret">&#9612;</span></div></div></div>
+    <div id="scene10-login" class="clip line" data-start="79.42" data-duration="4.28" data-track-index="2" style="left:80px; top:590px; width:1760px; height:34px;"><div id="scene10-login-in"><b>Login shell</b> .profile se vars parhta hai</div></div>
+    <div id="scene10-box-login" class="clip panel" data-start="79.42" data-duration="4.28" data-track-index="2" style="left:980px; top:660px; width:860px; height:100px;"><div style="display:flex; align-items:center; justify-content:center; height:100%;"><div class="stitle" style="font-size:30px;">login shell &rarr; <b style="color:#f59e0b;">.profile</b></div></div></div>
+    <div id="scene10-chip-vars" class="clip pill green" data-start="81.22" data-duration="2.48" data-track-index="2" style="left:980px; top:790px; width:320px; height:50px;"><div id="scene10-chip-vars-in">&#10003; vars loaded</div></div>
+    <div id="scene10-panel-pb" class="clip panel" data-start="83.7" data-duration="35.16" data-track-index="2" style="left:80px; top:160px; width:1760px; height:100px;"><div style="display:flex; align-items:center; height:100%; padding:0 30px;"><div class="ptitle" style="font-size:36px;">Objects <b style="color:#f59e0b;">protobuf</b> mein store hote hain</div></div></div>
+    <div id="scene10-pill-json" class="clip pill orange" data-start="85.88" data-duration="32.98" data-track-index="2" style="left:80px; top:280px; width:420px; height:56px;"><div id="scene10-pill-json-in">plain JSON nahi</div></div>
+    <div id="scene10-seedha" class="clip line" data-start="87.52" data-duration="31.34" data-track-index="2" style="left:80px; top:360px; width:1760px; height:34px;"><div id="scene10-seedha-in">Is liye <b>seedha parhna</b> mushkil hai</div></div>
+    <div id="scene10-auger-head" class="clip panel" data-start="90.52" data-duration="28.34" data-track-index="2" style="left:80px; top:430px; width:1760px; height:80px;"><div style="display:flex; align-items:center; height:100%; padding:0 30px;"><div class="ptitle" style="font-size:32px;">auger se decode karo</div></div></div>
+    <div id="scene10-pill-v103" class="clip pill orange" data-start="92.5" data-duration="26.36" data-track-index="2" style="left:1300px; top:445px; width:460px; height:56px;"><div id="scene10-pill-v103-in">version 1.0.3</div></div>
+    <div id="scene10-term5" class="clip term" data-start="96.5" data-duration="22.36" data-track-index="2" style="left:80px; top:540px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">    <div id="scene10-cd" class="clip tline cmd" data-start="96.5" data-duration="22.36" data-track-index="2"><span id="scene10-cd-t" class="tw" style="--nch:6">$ cd ~</span><span id="scene10-cd-c" class="caret">&#9612;</span></div>    <div id="scene10-curl" class="clip tline cmd" data-start="98.5" data-duration="20.36" data-track-index="2"><span id="scene10-curl-ta" class="tw" style="--nch:65">$ curl -fsSLO https://github.com/etcd-io/auger/releases/download/</span><span id="scene10-curl-tb" class="tw" style="--nch:37">v1.0.3/auger_1.0.3_linux_amd64.tar.gz</span><span id="scene10-curl-c" class="caret">&#9612;</span></div>    <div id="scene10-tar" class="clip tline cmd" data-start="102.0" data-duration="16.86" data-track-index="2"><span id="scene10-tar-t" class="tw" style="--nch:42">$ tar xzvof auger_1.0.3_linux_amd64.tar.gz</span><span id="scene10-tar-c" class="caret">&#9612;</span></div>    <div id="scene10-sudoinst" class="clip tline cmd" data-start="104.25" data-duration="14.61" data-track-index="2"><span id="scene10-sudoinst-t" class="tw" style="--nch:42">$ sudo install -m 755 auger /usr/local/bin</span><span id="scene10-sudoinst-c" class="caret">&#9612;</span></div>    <div id="scene10-augerver" class="clip tline cmd" data-start="108.25" data-duration="10.61" data-track-index="2"><span id="scene10-augerver-t" class="tw" style="--nch:15">$ auger version</span><span id="scene10-augerver-c" class="caret">&#9612;</span></div></div></div>
+    <div id="scene10-pill-aver" class="clip pill" data-start="111.5" data-duration="7.36" data-track-index="2" style="left:80px; top:830px; width:420px; height:56px;"><div id="scene10-pill-aver-in">auger — v1.0.3 &#10003;</div></div>
+    <div id="scene10-installed" class="clip line green" data-start="113.0" data-duration="5.86" data-track-index="2" style="left:540px; top:842px; width:900px; height:34px;"><div id="scene10-installed-in">&#10003; install complete — auger ready</div></div>
+    <div id="scene10-chip-next" class="clip pill orange" data-start="116.0" data-duration="2.86" data-track-index="2" style="left:80px; top:910px; width:520px; height:56px;"><div id="scene10-chip-next-in">ab decode karte hain &rarr;</div></div>
+    <div id="scene10-term6" class="clip term" data-start="118.86" data-duration="22.9733" data-track-index="2" style="left:80px; top:160px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">    <div id="scene10-dec1" class="clip tline cmd" data-start="118.86" data-duration="22.9733" data-track-index="2"><span id="scene10-dec1-t" class="tw" style="--nch:57">$ etcdctl get /registry/namespaces/default | auger decode</span><span id="scene10-dec1-c" class="caret">&#9612;</span></div>    <div id="scene10-dec2" class="clip tline cmd" data-start="120.98" data-duration="20.8533" data-track-index="2"><span id="scene10-dec2-t" class="tw" style="--nch:70">$ etcdctl get /registry/namespaces/default | auger decode -o json | jq</span><span id="scene10-dec2-c" class="caret">&#9612;</span></div></div></div>
+    <div id="scene10-dekho" class="clip line" data-start="126.82" data-duration="15.0133" data-track-index="2" style="left:80px; top:410px; width:1760px; height:34px;"><div id="scene10-dekho-in">Dekho, <b>ab parha ja raha hai</b></div></div>
+    <div id="scene10-strip-blob" class="clip panel" data-start="126.82" data-duration="15.0133" data-track-index="2" style="left:80px; top:460px; width:520px; height:200px;"><div style="padding:18px 24px;"><div class="ptitle" style="font-size:28px;">protobuf blob</div><div style="margin-top:14px;"><div class="blobbar" style="width:92%"></div><div class="blobbar" style="width:64%"></div><div class="blobbar" style="width:81%"></div></div><div class="line muted" style="margin-top:12px; font-size:22px;">parhna mushkil</div></div></div>
+    <div id="scene10-strip-arrow" class="clip line" data-start="126.82" data-duration="15.0133" data-track-index="2" style="left:620px; top:545px; width:240px; height:40px; text-align:center;"><div id="scene10-strip-arrow-in" style="color:#f59e0b; font-size:26px; font-weight:800;">auger decode &rarr;</div></div>
+    <div id="scene10-strip-json" class="clip panel" data-start="126.82" data-duration="15.0133" data-track-index="2" style="left:880px; top:460px; width:960px; height:200px;"><div style="padding:18px 24px;"><div class="ptitle" style="font-size:28px;">JSON — ab parha ja raha hai</div><div style="margin-top:12px;" class="mono"><div class="jsonline"><span class="jk">kind:</span> Namespace</div><div class="jsonline"><span class="jk">metadata:</span></div><div class="jsonline">&nbsp;&nbsp;<span class="jk">name:</span> default</div></div></div></div>
+    <div id="scene10-box-kubectl" class="clip panel" data-start="129.08" data-duration="12.7533" data-track-index="2" style="left:80px; top:700px; width:860px; height:110px;"><div style="padding:16px 30px;"><div class="ptitle" style="font-size:28px;">kubectl kehta hai</div><div class="line green" style="margin-top:8px; font-size:26px;">namespace ban gaya hai &#10003;</div></div></div>
+    <div id="scene10-box-etcd" class="clip panel" data-start="132.18" data-duration="9.6533" data-track-index="2" style="left:980px; top:700px; width:860px; height:110px;"><div style="padding:16px 30px;"><div class="ptitle" style="font-size:28px;">etcd kehta hai</div></div></div>
+    <div id="scene10-path-chip" class="clip chip mono" data-start="133.56" data-duration="8.2733" data-track-index="2" style="left:980px; top:830px; width:860px; height:50px;"><div id="scene10-path-chip-in">/registry/namespaces/test-curl</div></div>
+    <div id="scene10-blob-pill" class="clip pill" data-start="135.84" data-duration="5.9933" data-track-index="2" style="left:980px; top:895px; width:400px; height:50px;"><div id="scene10-blob-pill-in">protobuf blob</div></div>
+    <div id="scene10-closing" class="clip pill orange" data-start="137.68" data-duration="4.1533" data-track-index="2" style="left:460px; top:970px; width:1000px; height:64px; font-size:28px;"><div id="scene10-closing-in">Dono ek hi sach hain — do zubaanon mein</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at, rate) {
+      rate = rate || 15;
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / rate, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / rate);
+    }
+    fadeIn("#scene10-header", "#scene10-header-in", 0.0);
+    fadeIn("#scene10-q", "#scene10-q-in", 3.52);
+    fadeIn("#scene10-pill-ns", "#scene10-pill-ns-in", 4.54);
+    fadeIn("#scene10-term1", null, 7.94);
+    fadeIn("#scene10-dekho1", "#scene10-dekho1-in", 12.87);
+    fadeIn("#scene10-blob", null, 29.04);
+    fadeIn("#scene10-value", "#scene10-value-in", 31.38);
+    fadeIn("#scene10-mushkil", "#scene10-mushkil-in", 33.7);
+    fadeIn("#scene10-trap", "#scene10-trap-in", 35.48);
+    fadeIn("#scene10-term2", null, 37.02);
+    fadeIn("#scene10-matlab", "#scene10-matlab-in", 39.84);
+    fadeIn("#scene10-tls", "#scene10-tls-in", 40.96);
+    fadeIn("#scene10-cert", "#scene10-cert-in", 43.82);
+    fadeIn("#scene10-term3", null, 46.82);
+    fadeIn("#scene10-vars", "#scene10-vars-in", 51.16);
+    fadeIn("#scene10-shell", "#scene10-shell-in", 57.82);
+    fadeIn("#scene10-dobara", "#scene10-dobara-in", 58.9);
+    fadeIn("#scene10-baat", "#scene10-baat-in", 61.22);
+    fadeIn("#scene10-bashrc", "#scene10-bashrc-in", 63.62);
+    fadeIn("#scene10-terminal", "#scene10-terminal-in", 66.0);
+    fadeIn("#scene10-wahan", "#scene10-wahan-in", 68.78);
+    fadeIn("#scene10-box-int", null, 68.78);
+    fadeIn("#scene10-agar", "#scene10-agar-in", 71.54);
+    fadeIn("#scene10-chip-ssh", "#scene10-chip-ssh-in", 73.92);
+    fadeIn("#scene10-term4", null, 76.04);
+    fadeIn("#scene10-login", "#scene10-login-in", 79.42);
+    fadeIn("#scene10-box-login", null, 79.42);
+    fadeIn("#scene10-chip-vars", "#scene10-chip-vars-in", 81.22);
+    fadeIn("#scene10-panel-pb", null, 83.7);
+    fadeIn("#scene10-pill-json", "#scene10-pill-json-in", 85.88);
+    fadeIn("#scene10-seedha", "#scene10-seedha-in", 87.52);
+    fadeIn("#scene10-auger-head", null, 90.52);
+    fadeIn("#scene10-pill-v103", "#scene10-pill-v103-in", 92.5);
+    fadeIn("#scene10-term5", null, 96.5);
+    fadeIn("#scene10-pill-aver", "#scene10-pill-aver-in", 111.5);
+    fadeIn("#scene10-installed", "#scene10-installed-in", 113.0);
+    fadeIn("#scene10-chip-next", "#scene10-chip-next-in", 116.0);
+    fadeIn("#scene10-term6", null, 118.86);
+    fadeIn("#scene10-dekho", "#scene10-dekho-in", 126.82);
+    fadeIn("#scene10-strip-blob", null, 126.82);
+    fadeIn("#scene10-strip-arrow", "#scene10-strip-arrow-in", 126.82);
+    fadeIn("#scene10-strip-json", null, 126.82);
+    fadeIn("#scene10-box-kubectl", null, 129.08);
+    fadeIn("#scene10-box-etcd", null, 132.18);
+    fadeIn("#scene10-path-chip", "#scene10-path-chip-in", 133.56);
+    fadeIn("#scene10-blob-pill", "#scene10-blob-pill-in", 135.84);
+    fadeIn("#scene10-closing", "#scene10-closing-in", 137.68);
+    lineFade("#scene10-cmd1", 7.94);
+    lineFade("#scene10-cmd2", 16.04);
+    lineFade("#scene10-cmd3", 22.34);
+    lineFade("#scene10-err", 37.02);
+    lineFade("#scene10-env", 46.82);
+    lineFade("#scene10-src", 54.76);
+    lineFade("#scene10-bashlogin", 76.04);
+    lineFade("#scene10-cd", 96.5);
+    lineFade("#scene10-curl", 98.5);
+    lineFade("#scene10-tar", 102.0);
+    lineFade("#scene10-sudoinst", 104.25);
+    lineFade("#scene10-augerver", 108.25);
+    lineFade("#scene10-dec1", 118.86);
+    lineFade("#scene10-dec2", 120.98);
+    typeLine("#scene10-cmd1-t", "#scene10-cmd1-c", 44, 7.94, 15);
+    typeLine("#scene10-cmd2-t", "#scene10-cmd2-c", 55, 16.04, 15);
+    typeLine("#scene10-cmd3-t", "#scene10-cmd3-c", 61, 22.34, 15);
+    typeLine("#scene10-env-t", "#scene10-env-c", 20, 46.82, 15);
+    typeLine("#scene10-src-t", "#scene10-src-c", 18, 54.76, 15);
+    typeLine("#scene10-bashlogin-t", "#scene10-bashlogin-c", 43, 76.04, 15);
+    typeLine("#scene10-cd-t", "#scene10-cd-c", 6, 96.5, 15);
+    typeLine("#scene10-curl-ta", "#scene10-curl-c", 65, 98.5, 30);
+    typeLine("#scene10-curl-tb", "#scene10-curl-c", 37, 100.6667, 30);
+    typeLine("#scene10-tar-t", "#scene10-tar-c", 42, 102.0, 15);
+    typeLine("#scene10-sudoinst-t", "#scene10-sudoinst-c", 42, 104.8, 15);
+    typeLine("#scene10-augerver-t", "#scene10-augerver-c", 15, 108.25, 15);
+    typeLine("#scene10-dec1-t", "#scene10-dec1-c", 57, 118.86, 15);
+    typeLine("#scene10-dec2-t", "#scene10-dec2-c", 70, 122.66, 15);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene10"] = tl;
+  </script>
+</template>
