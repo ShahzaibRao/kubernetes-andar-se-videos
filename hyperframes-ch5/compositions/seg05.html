@@ -1,0 +1,278 @@
+<template>
+  <style>
+    /* Chapter 5 Segment 05 — "Request ka safar — 7 steps" (72.9000s = 2187 frames @30fps; voice 72.384s).
+       Word-sync: word-times/seg05.json primary. Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running/ADDED only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px rise.
+       NO artificial audio cuts (PAUSE RULE 2026-12-07): typing rides Rao's
+       natural pauses; word-times unshifted. Every reveal gets a ding (23). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel.orange { border-color: #f59e0b; }
+    .panel.green { border-color: #22c55e; }
+    .panel.red { border-color: #ef4444; }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.red { border-color: #ef4444; color: #ef4444; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .codeline.added { color: #22c55e; font-weight: 800; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.green { color: #22c55e; font-weight: 800; }
+    .tline.out.hl { color: #f59e0b; font-weight: 800; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .hl.green {
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: inset 4px 0 0 #22c55e;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .big {
+      color: #e5e5f0;
+      font-size: 60px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .big small {
+      display: block;
+      font-size: 28px;
+      font-weight: 600;
+      color: #8b98a5;
+      margin-top: 14px;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 64px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+  </style>
+  <div id="root" data-composition-id="seg05" data-width="1920" data-height="1080">
+    <div id="s05-header-1" class="clip header" data-start="1.26" data-duration="11.04" data-track-index="1" style=""><div id="s05-header-1-in"><div class="kicker">CHAPTER 5 • CLUSTER</div><div class="title">Request ka safar — 7 steps</div></div></div>
+    <div id="s05-txt-2" class="clip line" data-start="1.26" data-duration="4.9" data-track-index="3" style="left:80px; top:300px; width:1760px; font-size:30px;"><div id="s05-txt-2-in">Ab tak har hissa <b>alag alag</b> dekha — DNS alag, ClusterIP alag</div></div>
+    <div id="s05-txt-3" class="clip line" data-start="6.16" data-duration="6.14" data-track-index="3" style="left:80px; top:360px; width:1760px; font-size:30px;"><div id="s05-txt-3-in">Ab ek request ko <b>shuru se aakhir tak</b> follow karte hain — <b>saat steps</b> mein</div></div>
+    <div id="s05-panel-4" class="clip panel" data-start="12.3" data-duration="49.8" data-track-index="2" style="left:80px; top:180px; width:1760px; height:660px;"></div>
+    <div id="s05-txt-5" class="clip ylabel" data-start="12.3" data-duration="49.8" data-track-index="3" style="left:110px; top:200px; width:1700px;"><div id="s05-txt-5-in">CLIENT POD &nbsp;•&nbsp; curl http://podinfo:80</div></div>
+    <div id="s05-txt-6" class="clip pill orange" data-start="16.9" data-duration="45.2" data-track-index="3" style="left:110px; top:250px; width:80px; height:56px;"><div id="s05-txt-6-in">1</div></div>
+    <div id="s05-txt-7" class="clip line" data-start="16.9" data-duration="45.2" data-track-index="3" style="left:220px; top:258px; width:1600px; font-size:26px;"><div id="s05-txt-7-in">Resolver <b>/etc/resolv.conf</b> parhta hai, search domain lagata hai — .default.svc.cluster.local</div></div>
+    <div id="s05-txt-8" class="clip line muted" data-start="16.9" data-duration="45.2" data-track-index="3" style="left:220px; top:294px; width:1600px; font-size:22px;"><div id="s05-txt-8-in">saboot: resolv.conf — nameserver 172.31.39.12 (seg03)</div></div>
+    <div id="s05-txt-9" class="clip pill orange" data-start="25.76" data-duration="36.34" data-track-index="3" style="left:110px; top:332px; width:80px; height:56px;"><div id="s05-txt-9-in">2</div></div>
+    <div id="s05-txt-10" class="clip line" data-start="25.76" data-duration="36.34" data-track-index="3" style="left:220px; top:340px; width:1600px; font-size:26px;"><div id="s05-txt-10-in">DNS query <b>control-plane machine ke IP</b> ko jati hai — clusterDNS</div></div>
+    <div id="s05-txt-11" class="clip pill orange" data-start="31.02" data-duration="31.08" data-track-index="3" style="left:110px; top:414px; width:80px; height:56px;"><div id="s05-txt-11-in">3</div></div>
+    <div id="s05-txt-12" class="clip line" data-start="31.02" data-duration="31.08" data-track-index="3" style="left:220px; top:422px; width:1600px; font-size:26px;"><div id="s05-txt-12-in">CoreDNS API se <b>podinfo Service</b> dhoond kar us ka <b>ClusterIP</b> deta hai</div></div>
+    <div id="s05-txt-13" class="clip line muted" data-start="31.02" data-duration="31.08" data-track-index="3" style="left:220px; top:458px; width:1600px; font-size:22px;"><div id="s05-txt-13-in">saboot: ClusterIP 10.96.238.75 (seg04)</div></div>
+    <div id="s05-txt-14" class="clip pill orange" data-start="39.74" data-duration="22.36" data-track-index="3" style="left:110px; top:496px; width:80px; height:56px;"><div id="s05-txt-14-in">4</div></div>
+    <div id="s05-txt-15" class="clip line" data-start="39.74" data-duration="22.36" data-track-index="3" style="left:220px; top:504px; width:1600px; font-size:26px;"><div id="s05-txt-15-in">Client Pod <b>ClusterIP port 80</b> se connect karta hai</div></div>
+    <div id="s05-txt-16" class="clip pill orange" data-start="44.58" data-duration="17.52" data-track-index="3" style="left:110px; top:578px; width:80px; height:56px;"><div id="s05-txt-16-in">5</div></div>
+    <div id="s05-txt-17" class="clip line" data-start="44.58" data-duration="17.52" data-track-index="3" style="left:220px; top:586px; width:1600px; font-size:26px;"><div id="s05-txt-17-in">kube-proxy packet ko <b>intercept</b> karta hai — iptables DNAT — backend Pods mein se ek par bhejta hai</div></div>
+    <div id="s05-txt-18" class="clip line muted" data-start="44.58" data-duration="17.52" data-track-index="3" style="left:220px; top:622px; width:1600px; font-size:22px;"><div id="s05-txt-18-in">saboot: KUBE-SVC-3ER6RC4LEM6WDEZV (seg04)</div></div>
+    <div id="s05-txt-19" class="clip pill orange" data-start="54.5" data-duration="7.6" data-track-index="3" style="left:110px; top:660px; width:80px; height:56px;"><div id="s05-txt-19-in">6</div></div>
+    <div id="s05-txt-20" class="clip line" data-start="54.5" data-duration="7.6" data-track-index="3" style="left:220px; top:668px; width:1600px; font-size:26px;"><div id="s05-txt-20-in">Packet <b>Flannel</b> ke Pod network se backend Pod tak jata hai — cross-node ho to VXLAN tunnel se</div></div>
+    <div id="s05-txt-21" class="clip pill orange" data-start="62.1" data-duration="0" data-track-index="3" style="left:110px; top:742px; width:80px; height:56px;"><div id="s05-txt-21-in">7</div></div>
+    <div id="s05-txt-22" class="clip line" data-start="62.1" data-duration="0" data-track-index="3" style="left:220px; top:750px; width:1600px; font-size:26px;"><div id="s05-txt-22-in">Jawab <b>wahi rasta</b> wapas aata hai</div></div>
+    <div id="s05-txt-23" class="clip line green" data-start="65.26" data-duration="7.64" data-track-index="3" style="left:80px; top:940px; width:1760px; font-size:30px;"><div id="s05-txt-23-in"><b>Pehle DNS, phir data</b> — yehi woh map hai jo har debug mein kaam aata hai</div></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#s05-header-1", "#s05-header-1-in", 1.26);
+    fadeIn("#s05-txt-2", "#s05-txt-2-in", 1.26);
+    fadeIn("#s05-txt-3", "#s05-txt-3-in", 6.16);
+    fadeIn("#s05-panel-4", null, 12.3);
+    fadeIn("#s05-txt-5", "#s05-txt-5-in", 12.3);
+    fadeIn("#s05-txt-6", "#s05-txt-6-in", 16.9);
+    fadeIn("#s05-txt-7", "#s05-txt-7-in", 16.9);
+    fadeIn("#s05-txt-8", "#s05-txt-8-in", 16.9);
+    fadeIn("#s05-txt-9", "#s05-txt-9-in", 25.76);
+    fadeIn("#s05-txt-10", "#s05-txt-10-in", 25.76);
+    fadeIn("#s05-txt-11", "#s05-txt-11-in", 31.02);
+    fadeIn("#s05-txt-12", "#s05-txt-12-in", 31.02);
+    fadeIn("#s05-txt-13", "#s05-txt-13-in", 31.02);
+    fadeIn("#s05-txt-14", "#s05-txt-14-in", 39.74);
+    fadeIn("#s05-txt-15", "#s05-txt-15-in", 39.74);
+    fadeIn("#s05-txt-16", "#s05-txt-16-in", 44.58);
+    fadeIn("#s05-txt-17", "#s05-txt-17-in", 44.58);
+    fadeIn("#s05-txt-18", "#s05-txt-18-in", 44.58);
+    fadeIn("#s05-txt-19", "#s05-txt-19-in", 54.5);
+    fadeIn("#s05-txt-20", "#s05-txt-20-in", 54.5);
+    fadeIn("#s05-txt-21", "#s05-txt-21-in", 62.1);
+    fadeIn("#s05-txt-22", "#s05-txt-22-in", 62.1);
+    fadeIn("#s05-txt-23", "#s05-txt-23-in", 65.26);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg05"] = tl;
+  </script>
+</template>
