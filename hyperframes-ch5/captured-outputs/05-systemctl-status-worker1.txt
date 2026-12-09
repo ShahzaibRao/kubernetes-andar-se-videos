@@ -1,0 +1,69 @@
+# sudo systemctl status kubelet flanneld kube-proxy
+Warning: Permanently added '16.171.144.30' (ED25519) to the list of known hosts.
+● kubelet.service - Kubernetes Kubelet
+     Loaded: loaded (/etc/systemd/system/kubelet.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:44:41 UTC; 13h ago
+       Docs: https://kubernetes.io
+    Process: 24147 ExecStartPre=/bin/mkdir -p /var/lib/kubelet/config.d/ (code=exited, status=0/SUCCESS)
+   Main PID: 24148 (kubelet)
+      Tasks: 11 (limit: 1020)
+     Memory: 62.5M
+        CPU: 8min 20.272s
+     CGroup: /system.slice/kubelet.service
+             └─24148 /usr/local/bin/kubelet --config-dir=/var/lib/kubelet/config.d/ --bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --kubeconfig=/etc/kubernetes/kubelet.conf
+
+Dec 07 23:33:41 ip-172-31-39-226 kubelet[24148]: I1207 23:33:41.558540   24148 ???:1] "http: TLS handshake error from 195.96.139.115:58645: read tcp 172.31.39.226:10250->195.96.139.115:58645: read: connection reset by peer"
+Dec 07 23:34:14 ip-172-31-39-226 kubelet[24148]: I1207 23:34:14.595308   24148 ???:1] "http: TLS handshake error from 87.236.176.122:55423: tls: no cipher suite supported by both client and server"
+Dec 07 23:34:14 ip-172-31-39-226 kubelet[24148]: I1207 23:34:14.596939   24148 ???:1] "http: TLS handshake error from 195.96.139.121:49753: tls: client requested unsupported application protocols ([hq h2c spdy/3 spdy/2 spdy/1 http/1.0 http/0.9])"
+Dec 07 23:34:47 ip-172-31-39-226 kubelet[24148]: I1207 23:34:47.669908   24148 ???:1] "http: TLS handshake error from 195.96.139.138:33341: tls: client offered only unsupported versions: [302 301]"
+Dec 07 23:34:47 ip-172-31-39-226 kubelet[24148]: I1207 23:34:47.708859   24148 ???:1] "http: TLS handshake error from 87.236.176.144:60019: read tcp 172.31.39.226:10250->87.236.176.144:60019: read: connection reset by peer"
+Dec 07 23:35:20 ip-172-31-39-226 kubelet[24148]: I1207 23:35:20.782164   24148 ???:1] "http: TLS handshake error from 185.247.137.136:56845: read tcp 172.31.39.226:10250->185.247.137.136:56845: read: connection reset by peer"
+Dec 07 23:35:20 ip-172-31-39-226 kubelet[24148]: I1207 23:35:20.788413   24148 ???:1] "http: TLS handshake error from 185.247.137.111:51197: read tcp 172.31.39.226:10250->185.247.137.111:51197: read: connection reset by peer"
+Dec 07 23:35:53 ip-172-31-39-226 kubelet[24148]: I1207 23:35:53.862864   24148 ???:1] "http: TLS handshake error from 185.247.137.110:38935: read tcp 172.31.39.226:10250->185.247.137.110:38935: read: connection reset by peer"
+Dec 07 23:36:26 ip-172-31-39-226 kubelet[24148]: I1207 23:36:26.937913   24148 ???:1] "http: TLS handshake error from 185.247.137.133:59639: read tcp 172.31.39.226:10250->185.247.137.133:59639: read: connection reset by peer"
+Dec 07 23:37:00 ip-172-31-39-226 kubelet[24148]: I1207 23:37:00.019443   24148 ???:1] "http: TLS handshake error from 195.96.139.139:43091: read tcp 172.31.39.226:10250->195.96.139.139:43091: read: connection reset by peer"
+
+● flanneld.service - Flannel Network Fabric
+     Loaded: loaded (/etc/systemd/system/flanneld.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:40:36 UTC; 13h ago
+       Docs: https://github.com/flannel-io/flannel
+   Main PID: 21205 (flanneld)
+      Tasks: 9 (limit: 1020)
+     Memory: 28.4M
+        CPU: 6min 5.951s
+     CGroup: /system.slice/flanneld.service
+             └─21205 /usr/local/bin/flanneld --ip-masq --kube-subnet-mgr --kube-api-url=https://control-plane:6443 --kubeconfig-file=/etc/kubernetes/flannel.conf --net-config-path=/etc/flannel/net-conf.json
+
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.947618   21205 iptables.go:211] Changing default FORWARD chain policy to ACCEPT
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.956687   21205 main.go:463] Wrote subnet file to /run/flannel/subnet.env
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.956719   21205 main.go:467] Running backend.
+Dec 07 16:40:36 ip-172-31-39-226 systemd[1]: Started Flannel Network Fabric.
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.964106   21205 vxlan_network.go:65] watching for new subnet leases
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.964157   21205 subnet.go:150] Batch elem [0] is { lease.Event{Type:0, Lease:lease.Lease{EnableIPv4:true, EnableIPv6:false, Subnet:ip.IP4Net{IP:0xaf40100, PrefixLen:0x18}, IPv6Subnet:ip.IP6Net{IP:(*ip.IP6)(nil), PrefixLen:0x0}, Attrs:lease.LeaseAttrs{PublicIP:0xac1f221b, PublicIPv6:(*ip.IP6)(nil), BackendType:"vxlan", BackendData:json.RawMessage{0x7b, 0x22, 0x56, 0x4e, 0x49, 0x22, 0x3a, 0x31, 0x2c, 0x22, 0x56, 0x74, 0x65, 0x70, 0x4d, 0x41, 0x43, 0x22, 0x3a, 0x22, 0x66, 0x65, 0x3a, 0x39, 0x63, 0x3a, 0x31, 0x64, 0x3a, 0x66, 0x38, 0x3a, 0x64, 0x33, 0x3a, 0x63, 0x33, 0x22, 0x7d}, BackendV6Data:json.RawMessage(nil)}, Expiration:time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), Asof:0}} }
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.964967   21205 vxlan_network.go:100] Received Subnet Event with VxLan: BackendType: vxlan, PublicIP: 172.31.34.27, PublicIPv6: (nil), BackendData: {"VNI":1,"VtepMAC":"fe:9c:1d:f8:d3:c3"}, BackendV6Data: (nil)
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.966887   21205 main.go:488] Waiting for all goroutines to exit
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.983616   21205 iptables.go:357] bootstrap done
+Dec 07 16:40:36 ip-172-31-39-226 flanneld[21205]: I1207 16:40:36.994587   21205 iptables.go:357] bootstrap done
+
+● kube-proxy.service - Kubernetes service proxy
+     Loaded: loaded (/etc/systemd/system/kube-proxy.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:43:27 UTC; 13h ago
+       Docs: https://github.com/kubernetes/kubernetes
+   Main PID: 23195 (kube-proxy)
+      Tasks: 7 (limit: 1020)
+     Memory: 33.7M
+        CPU: 14.025s
+     CGroup: /system.slice/kube-proxy.service
+             └─23195 /usr/local/bin/kube-proxy --config=/etc/kubernetes/kube-proxy/config.yaml
+
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.627792   23195 config.go:106] "Starting endpoint slice config controller"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.627814   23195 shared_informer.go:349] "Waiting for caches to sync" controller="endpoint slice config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.627837   23195 config.go:403] "Starting serviceCIDR config controller"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.627843   23195 shared_informer.go:349] "Waiting for caches to sync" controller="serviceCIDR config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.629815   23195 config.go:309] "Starting node config controller"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.638627   23195 shared_informer.go:349] "Waiting for caches to sync" controller="node config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.638652   23195 shared_informer.go:356] "Caches are synced" controller="node config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.727132   23195 shared_informer.go:356] "Caches are synced" controller="service config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.728201   23195 shared_informer.go:356] "Caches are synced" controller="endpoint slice config"
+Dec 07 16:43:27 ip-172-31-39-226 kube-proxy[23195]: I1207 16:43:27.728201   23195 shared_informer.go:356] "Caches are synced" controller="serviceCIDR config"
+# exit code: 0
