@@ -1,0 +1,6 @@
+# kubectl taint nodes worker-01 node.kubernetes.io/not-ready-
+kubectl get node worker-01 -o jsonpath='{.spec.taints}'
+echo "(taints above, empty = removed)"
+node/worker-01 untainted
+(taints above, empty = removed)
+# exit code: 0
