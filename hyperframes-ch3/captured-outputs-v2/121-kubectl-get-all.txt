@@ -1,0 +1,27 @@
+# kubectl get namespaces
+kubectl get pods -A
+kubectl get deployments -A
+kubectl get replicasets -A
+NAME              STATUS   AGE
+default           Active   11m
+kube-node-lease   Active   11m
+kube-public       Active   11m
+kube-system       Active   11m
+test-curl         Active   10m
+test-kubectl      Active   10m
+NAMESPACE   NAME                     READY   STATUS        RESTARTS   AGE
+default     nginx-86b74b6649-lmd9n   0/1     Pending       0          38s
+default     nginx-86b74b6649-pjpqt   0/1     Pending       0          38s
+default     podinfo-47pc8            0/1     Terminating   0          6m11s
+default     podinfo-4drkn            0/1     Pending       0          6m11s
+default     podinfo-node-name        0/1     Pending       0          8m19s
+default     podinfo-scheduler        0/1     Pending       0          7m18s
+default     podinfo-unscheduled      0/1     Pending       0          8m39s
+default     podinfo-x49cg            0/1     Pending       0          5m46s
+default     podinfo-x8xhq            0/1     Pending       0          6m11s
+NAMESPACE   NAME    READY   UP-TO-DATE   AVAILABLE   AGE
+default     nginx   0/2     2            0           38s
+NAMESPACE   NAME               DESIRED   CURRENT   READY   AGE
+default     nginx-86b74b6649   2         2         0       38s
+default     podinfo            3         3         0       7m1s
+# exit code: 0
