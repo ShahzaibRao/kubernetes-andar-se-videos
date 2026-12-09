@@ -1,0 +1,44 @@
+[
+ {
+  "label": "sudo systemctl stop",
+  "text": "$ sudo systemctl stop --job-mode=ignore-dependencies etcd",
+  "t": 36.5,
+  "n": 57,
+  "rate": 20
+ },
+ {
+  "label": "kubectl get nodes",
+  "text": "$ kubectl get nodes",
+  "t": 58.5,
+  "n": 19,
+  "rate": 15
+ },
+ {
+  "label": "sudo journalctl -u",
+  "text": "$ sudo journalctl -u kube-apiserver -n 100 --no-pager",
+  "t": 86.0,
+  "n": 53,
+  "rate": 20
+ },
+ {
+  "label": "sudo systemctl start",
+  "text": "$ sudo systemctl start etcd",
+  "t": 122.5,
+  "n": 27,
+  "rate": 15
+ },
+ {
+  "label": "bash --login -c",
+  "text": "$ bash --login -c \"etcdctl endpoint health\"",
+  "t": 125.5,
+  "n": 43,
+  "rate": 20
+ },
+ {
+  "label": "kubectl get nodes",
+  "text": "$ kubectl get nodes",
+  "t": 131.0,
+  "n": 19,
+  "rate": 15
+ }
+]
