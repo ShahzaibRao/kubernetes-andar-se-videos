@@ -1,0 +1,272 @@
+<template>
+  <style>
+    /* Chapter 4 Segment 01 — "Kahani shuru: do machines, ek cluster" (57.6333s = 1729 frames @30fps; voice 57.120s).
+       Word-sync: word-times/seg01.json primary. Flat palette (locked): bg #0b0e13, panels #1c2530, borders #33414f,
+       orange #f59e0b, green #22c55e (Running/ADDED only), muted #8b98a5,
+       red #ef4444 (FAIL only). Entrances: 0.5s ease-in-out fade + 8px rise.
+       NO artificial audio cuts (PAUSE RULE 2026-12-07): typing rides Rao's
+       natural pauses; word-times unshifted. Every reveal gets a ding (20). */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .panel.orange { border-color: #f59e0b; }
+    .panel.green { border-color: #22c55e; }
+    .panel.red { border-color: #ef4444; }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .chip.green { border-color: #22c55e; color: #22c55e; }
+    .chip.orange { border-color: #f59e0b; color: #f59e0b; }
+    .chip.red { border-color: #ef4444; color: #ef4444; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .codeline.added { color: #22c55e; font-weight: 800; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.green { color: #22c55e; font-weight: 800; }
+    .tline.out.hl { color: #f59e0b; font-weight: 800; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .hl.green {
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: inset 4px 0 0 #22c55e;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .big {
+      color: #e5e5f0;
+      font-size: 60px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .big small {
+      display: block;
+      font-size: 28px;
+      font-weight: 600;
+      color: #8b98a5;
+      margin-top: 14px;
+    }
+    .arrow {
+      color: #f59e0b;
+      font-size: 64px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+    }
+  </style>
+  <div id="root" data-composition-id="seg01" data-width="1920" data-height="1080">
+    <div id="s01-header-1" class="clip header" data-start="1.36" data-duration="56.2733" data-track-index="1" style=""><div id="s01-header-1-in"><div class="kicker">CHAPTER 4 • CLUSTER</div><div class="title">Kahani shuru: do machines, ek cluster</div></div></div>
+    <div id="s01-panel-2" class="clip panel" data-start="3.36" data-duration="54.2733" data-track-index="2" style="left:80px; top:220px; width:800px; height:260px;"></div>
+    <div id="s01-txt-3" class="clip ylabel" data-start="3.36" data-duration="54.2733" data-track-index="3" style="left:110px; top:250px; width:740px;"><div id="s01-txt-3-in">WORKER-1</div></div>
+    <div id="s01-txt-4" class="clip stitle" data-start="3.36" data-duration="54.2733" data-track-index="3" style="left:110px; top:300px; width:740px;"><div id="s01-txt-4-in">Pod chala sakta hai</div></div>
+    <div id="s01-txt-5" class="clip line muted" data-start="3.36" data-duration="54.2733" data-track-index="3" style="left:110px; top:360px; width:740px; font-size:24px;"><div id="s01-txt-5-in">worker-1 &bull; 16.171.144.30</div></div>
+    <div id="s01-txt-6" class="clip line muted" data-start="3.36" data-duration="54.2733" data-track-index="3" style="left:110px; top:410px; width:740px; font-size:24px;"><div id="s01-txt-6-in">worker-2 &bull; 13.60.74.243</div></div>
+    <div id="s01-panel-7" class="clip panel" data-start="5.8" data-duration="51.8333" data-track-index="2" style="left:1040px; top:220px; width:800px; height:260px;"></div>
+    <div id="s01-txt-8" class="clip ylabel" data-start="5.8" data-duration="51.8333" data-track-index="3" style="left:1070px; top:250px; width:740px;"><div id="s01-txt-8-in">CONTROL PLANE</div></div>
+    <div id="s01-txt-9" class="clip stitle" data-start="5.8" data-duration="51.8333" data-track-index="3" style="left:1070px; top:300px; width:740px;"><div id="s01-txt-9-in">Decide karta hai — kya chalna chahiye</div></div>
+    <div id="s01-txt-10" class="clip line muted" data-start="5.8" data-duration="51.8333" data-track-index="3" style="left:1070px; top:360px; width:740px; font-size:24px;"><div id="s01-txt-10-in">control plane &bull; 13.51.207.252</div></div>
+    <div id="s01-txt-11" class="clip line muted" data-start="5.8" data-duration="51.8333" data-track-index="3" style="left:1070px; top:410px; width:740px; font-size:24px;"><div id="s01-txt-11-in">private IP 172.31.39.12</div></div>
+    <div id="s01-txt-12" class="clip line" data-start="9.94" data-duration="47.6933" data-track-index="3" style="left:80px; top:520px; width:1760px; font-size:30px;"><div id="s01-txt-12-in">Dono <b>alag alag</b> kaam kar rahe hain — ek doosre ko jante hi nahi</div></div>
+    <div id="s01-txt-13" class="clip line green" data-start="16.2" data-duration="41.4333" data-track-index="3" style="left:80px; top:600px; width:1760px; font-size:32px;"><div id="s01-txt-13-in">&#8595;&nbsp; aaj — in dono ko jor kar <b>cluster</b> banate hain</div></div>
+    <div id="s01-txt-14" class="clip line" data-start="18.22" data-duration="39.4133" data-track-index="3" style="left:80px; top:660px; width:1760px; font-size:28px;"><div id="s01-txt-14-in">Cluster ka matlab: alag machines <b>ek hi cluster</b> ki tarah kaam karna shuru kar dein</div></div>
+    <div id="s01-panel-15" class="clip panel" data-start="23.98" data-duration="33.6533" data-track-index="2" style="left:80px; top:740px; width:1760px; height:130px;"></div>
+    <div id="s01-txt-16" class="clip line" data-start="23.98" data-duration="33.6533" data-track-index="3" style="left:110px; top:770px; width:1700px; font-size:30px;"><div id="s01-txt-16-in">MAP &mdash; control plane <b>upar</b> &nbsp;&bull;&nbsp; worker-1 aur worker-2 <b>neeche</b></div></div>
+    <div id="s01-txt-17" class="clip line muted" data-start="29.38" data-duration="28.2533" data-track-index="3" style="left:110px; top:820px; width:1700px; font-size:26px;"><div id="s01-txt-17-in">Har step par machine label hota hai — [CONTROL PLANE] / [WORKER-1] / [WORKER-2]</div></div>
+    <div id="s01-txt-18" class="clip line" data-start="38.88" data-duration="18.7533" data-track-index="3" style="left:80px; top:920px; width:1760px; font-size:28px;"><div id="s01-txt-18-in">Aaj: worker-1 join &rarr; worker-2 join &rarr; network &rarr; Service &rarr; DNS &rarr; poora cluster</div></div>
+    <div id="s01-panel-19" class="clip panel orange" data-start="48.74" data-duration="8.8933" data-track-index="2" style="left:80px; top:980px; width:1760px; height:80px;"></div>
+    <div id="s01-txt-20" class="clip line" data-start="48.74" data-duration="8.8933" data-track-index="3" style="left:110px; top:1000px; width:1700px; font-size:28px;"><div id="s01-txt-20-in">Pehla sawal <b>trust</b> ka hai — do machines jo ek doosre ko jante hi nahi, bharosa kaise karein?</div></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    function typeLine(span, caret, n, at) {
+      tl.fromTo(span, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: n / 15, ease: "steps(" + n + ")" }, at);
+      tl.to(caret, { opacity: 0, duration: 0.01 }, at + n / 15);
+    }
+    fadeIn("#s01-header-1", "#s01-header-1-in", 1.36);
+    fadeIn("#s01-panel-2", null, 3.36);
+    fadeIn("#s01-txt-3", "#s01-txt-3-in", 3.36);
+    fadeIn("#s01-txt-4", "#s01-txt-4-in", 3.36);
+    fadeIn("#s01-txt-5", "#s01-txt-5-in", 3.36);
+    fadeIn("#s01-txt-6", "#s01-txt-6-in", 3.36);
+    fadeIn("#s01-panel-7", null, 5.8);
+    fadeIn("#s01-txt-8", "#s01-txt-8-in", 5.8);
+    fadeIn("#s01-txt-9", "#s01-txt-9-in", 5.8);
+    fadeIn("#s01-txt-10", "#s01-txt-10-in", 5.8);
+    fadeIn("#s01-txt-11", "#s01-txt-11-in", 5.8);
+    fadeIn("#s01-txt-12", "#s01-txt-12-in", 9.94);
+    fadeIn("#s01-txt-13", "#s01-txt-13-in", 16.2);
+    fadeIn("#s01-txt-14", "#s01-txt-14-in", 18.22);
+    fadeIn("#s01-panel-15", null, 23.98);
+    fadeIn("#s01-txt-16", "#s01-txt-16-in", 23.98);
+    fadeIn("#s01-txt-17", "#s01-txt-17-in", 29.38);
+    fadeIn("#s01-txt-18", "#s01-txt-18-in", 38.88);
+    fadeIn("#s01-panel-19", null, 48.74);
+    fadeIn("#s01-txt-20", "#s01-txt-20-in", 48.74);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg01"] = tl;
+  </script>
+</template>
