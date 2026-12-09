@@ -1,0 +1,6 @@
+# hostname -I
+# ip -brief addr
+172.31.39.12 
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens5             UP             172.31.39.12/20 metric 100 fe80::8ff:c7ff:fe40:dbe9/64 
+# exit code: 0
