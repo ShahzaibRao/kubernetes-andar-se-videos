@@ -1,0 +1,3 @@
+# sudo rm /etc/kubernetes/manifests/podinfo.yaml
+# ls /etc/kubernetes/manifests/
+# exit code: 0
