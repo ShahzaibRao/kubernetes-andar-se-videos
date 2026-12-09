@@ -1,0 +1,171 @@
+<template>
+  <style>
+    /* Scene 04 — Very Hard Way kyun (46.4667s = 1394 frames).
+       Port of Remotion SceneHardWay (scenes.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f);
+       header 0.5s (15f).
+       Reveal frames: card1 63, card2 257, bottom1 924, bottom2 1083,
+       note 1267. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .toprow {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 290px;
+      display: flex;
+      gap: 28px;
+    }
+    .card {
+      flex: 1;
+      height: 300px;
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue {
+      border-color: #7c8cff;
+    }
+    .card .label {
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .card .label.muted {
+      color: #8b98a5;
+    }
+    .card .label.blue {
+      color: #7c8cff;
+    }
+    .card .body {
+      color: #e5e5f0;
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-top: 18px;
+    }
+    .card .body .mono {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+    }
+    .bottomcol {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .bottomcard {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 700;
+    }
+    .bottomcard .muted {
+      color: #8b98a5;
+    }
+    .note {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      bottom: 56px;
+      text-align: center;
+      color: #e5e5f0;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  </style>
+  <div id="root" data-composition-id="scene04" data-width="1920" data-height="1080">
+    <div id="scene04-head" class="clip head" data-start="0" data-duration="46.4667" data-track-index="1">
+      <div id="scene04-head-in">
+        <div class="kicker">VERY HARD WAY KYUN</div>
+        <div class="title">Ultay chalenge — bottom-up</div>
+      </div>
+    </div>
+
+    <div class="toprow">
+      <div id="scene04-card1" class="clip card" data-start="2.1" data-duration="44.3667" data-track-index="2">
+        <div id="scene04-card1-in">
+          <div class="label muted">AAM TUTORIAL</div>
+          <div class="body">Ye Pod hai. Ye Deployment hai.<br /><span class="mono">kubectl apply</span> karo.<br />Ho gaya.</div>
+        </div>
+      </div>
+      <div id="scene04-card2" class="clip card blue" data-start="8.5667" data-duration="37.9" data-track-index="3">
+        <div id="scene04-card2-in">
+          <div class="label blue">YAHAN — BOTTOM-UP</div>
+          <div class="body">Pehle worker node → phir control plane → phir cluster.<br />Har component pehle akela: install → test → jodo.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottomcol">
+      <div id="scene04-bot1" class="clip bottomcard" data-start="30.8" data-duration="15.6667" data-track-index="4">
+        <div id="scene04-bot1-in">containerd akela container chala sakta hai — <span class="muted">Pod nahi bana sakta.</span></div>
+      </div>
+      <div id="scene04-bot2" class="clip bottomcard" data-start="36.1" data-duration="10.3667" data-track-index="5">
+        <div id="scene04-bot2-in">kubelet akela static Pod chala sakta hai — <span class="muted">API server ke baghair cluster nahi.</span></div>
+      </div>
+    </div>
+
+    <div id="scene04-note" class="clip note" data-start="42.2333" data-duration="4.2334" data-track-index="6">
+      <div id="scene04-note-in">Ye farq sirf karke samajh aata hai. Parh kar nahi.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#scene04-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#scene04-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Card 1 at frame 63 (2.1s)
+    tl.fromTo("#scene04-card1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 2.1);
+    tl.fromTo("#scene04-card1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 2.1);
+    // Card 2 at frame 257 (8.5667s)
+    tl.fromTo("#scene04-card2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 8.5667);
+    tl.fromTo("#scene04-card2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 8.5667);
+    // Bottom card 1 at frame 924 (30.8s)
+    tl.fromTo("#scene04-bot1", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 30.8);
+    tl.fromTo("#scene04-bot1-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 30.8);
+    // Bottom card 2 at frame 1083 (36.1s)
+    tl.fromTo("#scene04-bot2", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 36.1);
+    tl.fromTo("#scene04-bot2-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 36.1);
+    // Note strip at frame 1267 (42.2333s)
+    tl.fromTo("#scene04-note", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 42.2333);
+    tl.fromTo("#scene04-note-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 42.2333);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene04"] = tl;
+  </script>
+</template>
