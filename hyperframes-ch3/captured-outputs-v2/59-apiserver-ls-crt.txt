@@ -1,0 +1,4 @@
+# cd /etc/kubernetes/pki
+ls -l apiserver.crt
+-rw-r--r-- 1 root root 1330 Dec  6 10:30 apiserver.crt
+# exit code: 0
