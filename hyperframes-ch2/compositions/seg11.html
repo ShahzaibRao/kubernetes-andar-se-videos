@@ -1,0 +1,277 @@
+<template>
+  <style>
+    /* Scene 11 — API :10250 (95.9s).
+       Port of Remotion Scene11KubeletAPI (Chapter02Part2.tsx). Flat palette:
+       bg #0b0e13, panels #1c2530, borders #33414f, blue #7c8cff,
+       blueSoft #a5b4fc, muted #8b98a5, green #22c55e.
+       Entrances: 0.4s ease-in-out fade + 8px rise (Remotion FLAT_FADE=12f).
+       Terminal cmd lines type 2 frames/char via --hf-type-progress. */
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    .head {
+      position: absolute;
+      left: 96px;
+      right: 96px;
+      top: 64px;
+    }
+    .kicker {
+      color: #7c8cff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .title {
+      color: #e5e5f0;
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+    .card {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .card.blue { border-color: #7c8cff; }
+    .card.red { border-color: #ef4444; }
+    .card .ct {
+      color: #e5e5f0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .card .cs {
+      color: #8b98a5;
+      font-size: 22px;
+      font-weight: 600;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      padding: 10px 18px;
+      white-space: nowrap;
+    }
+    .chip.green { color: #86efac; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #12161d;
+      border: 2px solid #8b98a5;
+      border-radius: 999px;
+      padding: 8px 20px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8b98a5;
+      display: inline-block;
+    }
+    .pill.green { border-color: #22c55e; }
+    .pill.green .dot { background: #22c55e; }
+    .pill.red { border-color: #ef4444; }
+    .pill.red .dot { background: #ef4444; }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tline.out { color: #86efac; font-weight: 500; }
+    .tline.err { color: #fca5a5; font-weight: 500; }
+    .tline.dim { color: #8b98a5; font-weight: 500; }
+    .tline.note { color: #e5e5f0; font-weight: 500; }
+    .ttype {
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      word-break: break-word;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--hf-type-max, 100%));
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hl { color: #a5b4fc; font-weight: 700; }
+  </style>
+  <div id="root" data-composition-id="seg11" data-width="1920" data-height="1080">
+    <div id="seg11-head" class="clip head" data-start="0" data-duration="95.9" data-track-index="1">
+      <div id="seg11-head-in">
+        <div class="kicker">CHAPTER 2 · LESSON 04</div>
+        <div class="title">Kubelet ab bolta hai — lekin darwaza khula hai</div>
+      </div>
+    </div>
+
+    <div id="seg11-intro-row" class="clip" data-start="5.2" data-duration="90.7" data-track-index="2" style="position:absolute; left:96px; top:300px;">
+      <div id="seg11-intro-row-in"><div style="display:flex; gap:16px; align-items:center;"><span style="color:#e5e5f0; font-size:32px; font-weight:800;">kubelet HTTP API</span><span class="chip green">port 10250</span></div></div>
+    </div>
+
+    <div style="position:absolute; left:96px; top:380px; display:flex; gap:16px;">
+      <div id="seg11-chip-logs" class="clip" data-start="7.2" data-duration="88.7" data-track-index="2">
+        <div id="seg11-chip-logs-in"><span class="chip">Pod logs</span></div>
+      </div>
+      <div id="seg11-chip-exec" class="clip" data-start="8.8" data-duration="87.1" data-track-index="2">
+        <div id="seg11-chip-exec-in"><span class="chip">exec sessions</span></div>
+      </div>
+      <div id="seg11-chip-metrics" class="clip" data-start="9.9" data-duration="86" data-track-index="2">
+        <div id="seg11-chip-metrics-in"><span class="chip">node metrics</span></div>
+      </div>
+      <div id="seg11-chip-health" class="clip" data-start="10.9" data-duration="85" data-track-index="2">
+        <div id="seg11-chip-health-in"><span class="chip">health</span></div>
+      </div>
+    </div>
+
+    <div id="seg11-line-tls" class="clip" data-start="13.1" data-duration="18.4" data-track-index="2" style="position:absolute; left:96px; right:96px; top:460px; color:#8b98a5; font-size:26px; font-weight:600;">Aam tor par ye TLS + authentication / authorization se secure hota hai</div>
+
+    <div id="seg11-line-disable" class="clip" data-start="20.6" data-duration="10.9" data-track-index="2" style="position:absolute; left:96px; right:96px; top:510px; color:#fca5a5; font-size:26px; font-weight:700;">Is lesson mein hum seekhne ke liye usay disable kar rahe hain — production mein kabhi mat karna</div>
+
+    <div id="seg11-card-authnz" class="clip card red" data-start="28.4" data-duration="28" data-track-index="2" style="position:absolute; left:96px; top:560px; width:830px;">
+      <div class="ct">70-authnz.conf</div>
+      <div id="seg11-authnz-anon" class="clip" data-start="34.2" data-duration="22.2" data-track-index="3">
+        <div id="seg11-authnz-anon-in"><div class="mono" style="font-size:20px; color:#e5e5f0; margin-top:10px; line-height:1.6;">authentication:
+  anonymous:
+    enabled: true
+</div></div>
+      </div>
+      <div id="seg11-authnz-authz" class="clip" data-start="36.2" data-duration="20.2" data-track-index="3">
+        <div id="seg11-authnz-authz-in"><div class="mono" style="font-size:20px; color:#e5e5f0; line-height:1.6;">authorization:
+  mode: AlwaysAllow</div></div>
+      </div>
+    </div>
+
+    <div id="seg11-term-authnz" class="clip term" data-start="31.5" data-duration="24.9" data-track-index="2" style="position:absolute; right:96px; top:560px; width:830px;">
+<div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@ubuntu: ~</span></div>      <div class="term-body" style="font-size:19px;">
+      <div id="seg11-tal1" class="clip tline cmd" data-start="31.5" data-duration="24.9" data-track-index="3"><span id="seg11-tal1-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:51ch">$ sudoedit /var/lib/kubelet/config.d/70-authnz.conf</span><span id="seg11-tal1-c" class="caret">▌</span></div>
+      </div>
+    </div>
+
+    <div id="seg11-card-insecure" class="clip card red" data-start="38.8" data-duration="35.2" data-track-index="2" style="position:absolute; left:96px; right:96px; top:860px;">
+      <div style="display:flex; gap:16px; align-items:center;"><span class="pill red"><span class="dot"></span>⚠ INSECURE</span><span style="color:#e5e5f0; font-size:28px; font-weight:800;">anonymous true + authorization AlwaysAllow — ye sirf seekhne ke liye hai</span></div>
+    </div>
+
+    <div id="seg11-note-apiserver" class="clip" data-start="47.5" data-duration="8.9" data-track-index="2" style="position:absolute; left:96px; right:96px; top:990px; color:#8b98a5; font-size:24px; font-weight:600;">Abhi API server nahi hai, is liye hum dekhna chahte hain ke kubelet akela kya karta hai — Lesson 09 mein anonymous access band kar den ge</div>
+
+    <div id="seg11-term-restart" class="clip term" data-start="56.4" data-duration="39.5" data-track-index="2" style="position:absolute; left:96px; right:96px; top:560px;">
+<div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@ubuntu: ~</span></div>      <div class="term-body" style="font-size:22px;">
+      <div id="seg11-trl1" class="clip tline cmd" data-start="56.4" data-duration="39.5" data-track-index="3"><span id="seg11-trl1-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:32ch">$ sudo systemctl restart kubelet</span><span id="seg11-trl1-c" class="caret">▌</span></div>
+      <div id="seg11-trl2" class="clip tline cmd" data-start="63.2" data-duration="32.7" data-track-index="3"><span id="seg11-trl2-t" class="ttype" style="--hf-type-progress:0; --hf-type-max:41ch">$ curl -k https://localhost:10250/healthz</span><span id="seg11-trl2-c" class="caret">▌</span></div>
+      <div id="seg11-trl3" class="clip tline out" data-start="70.7" data-duration="25.2" data-track-index="3">ok</div>
+      </div>
+    </div>
+
+    <div id="seg11-pill-healthz" class="clip" data-start="70.7" data-duration="25.2" data-track-index="4" style="position:absolute; right:140px; top:760px;">
+      <div id="seg11-pill-healthz-in"><span class="pill green"><span class="dot"></span>● healthz: ok</span></div>
+    </div>
+
+    <div id="seg11-card-recap" class="clip card red" data-start="74" data-duration="21.9" data-track-index="2" style="position:absolute; left:96px; right:96px; top:840px;">
+      <div style="color:#e5e5f0; font-size:28px; font-weight:800;">Ye API abhi insecure hai — bina kisi credential ke koi bhi :10250 se Pod list dekh sakta hai</div>
+      <div style="color:#8b98a5; font-size:24px; font-weight:600; margin-top:8px;">Ye flaw hai, seekhne ke liye khula rakha hai — Lesson 09 mein x509 auth se band hoga, wahan fix dikhaya jaye ga</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut"; // Remotion Easing.inOut(Easing.cubic)
+    const FADE = 0.4; // 12 frames @30fps
+    // Header: fade + rise [0, 0.5s] (Remotion useFlatFade(0, 15))
+    tl.fromTo("#seg11-head", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE }, 0);
+    tl.fromTo("#seg11-head-in", { y: 8 }, { y: 0, duration: 0.5, ease: EASE }, 0);
+    // Intro row at 156f (5.2s) — EN intro, "10250"
+    // FadeIn 156f (5.2s)
+    tl.fromTo("#seg11-intro-row", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 5.2);
+    tl.fromTo("#seg11-intro-row-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 5.2);
+    // Pod logs chip at 216f (7.2s)
+    tl.fromTo("#seg11-chip-logs", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 7.2);
+    tl.fromTo("#seg11-chip-logs-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 7.2);
+    // exec sessions chip at 264f (8.8s)
+    tl.fromTo("#seg11-chip-exec", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 8.8);
+    tl.fromTo("#seg11-chip-exec-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 8.8);
+    // node metrics chip at 297f (9.9s)
+    tl.fromTo("#seg11-chip-metrics", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 9.9);
+    tl.fromTo("#seg11-chip-metrics-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 9.9);
+    // health chip at 327f (10.9s)
+    tl.fromTo("#seg11-chip-health", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 10.9);
+    tl.fromTo("#seg11-chip-health-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 10.9);
+    // 70-authnz.conf card 852-1692f (28.4-56.4s); anonymous 1026f, authorization 1086f
+    // FadeIn 1026f (34.2s)
+    tl.fromTo("#seg11-authnz-anon", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 34.2);
+    tl.fromTo("#seg11-authnz-anon-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 34.2);
+    // FadeIn 1086f (36.2s)
+    tl.fromTo("#seg11-authnz-authz", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 36.2);
+    tl.fromTo("#seg11-authnz-authz-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 36.2);
+    // sudoedit terminal 945-1692f (31.5-56.4s)
+    // cmd 945f (31.5s), 51 chars, types 3.4s
+    tl.fromTo("#seg11-tal1", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 31.5);
+    tl.fromTo("#seg11-tal1-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.4, ease: "steps(51)" }, 31.5);
+    tl.fromTo("#seg11-tal1-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 34.9);
+    // Restart+healthz terminal 1692-2877f (56.4-95.9s); ok at 2121f
+    // cmd 1692f (56.4s), 32 chars, types 2.1333s
+    tl.fromTo("#seg11-trl1", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 56.4);
+    tl.fromTo("#seg11-trl1-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.1333, ease: "steps(32)" }, 56.4);
+    tl.fromTo("#seg11-trl1-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 58.5333);
+    // cmd 1896f (63.2s), 41 chars, types 2.7333s
+    tl.fromTo("#seg11-trl2", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 63.2);
+    tl.fromTo("#seg11-trl2-t", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.7333, ease: "steps(41)" }, 63.2);
+    tl.fromTo("#seg11-trl2-c", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, 65.9333);
+    // out 2121f (70.7s), fade 0.267s
+    tl.fromTo("#seg11-trl3", { opacity: 0 }, { opacity: 1, duration: 0.267, ease: EASE }, 70.7);
+    // healthz pill at 2121f (70.7s)
+    // FadeIn 2121f (70.7s)
+    tl.fromTo("#seg11-pill-healthz", { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, 70.7);
+    tl.fromTo("#seg11-pill-healthz-in", { y: 8 }, { y: 0, duration: FADE, ease: EASE }, 70.7);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg11"] = tl;
+  </script>
+</template>
