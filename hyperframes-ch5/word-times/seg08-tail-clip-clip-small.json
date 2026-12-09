@@ -1,0 +1,219 @@
+{
+ "file": "seg08-tail-clip.wav",
+ "duration": 24.19,
+ "language": "ur",
+ "model": "small",
+ "text": "لیکن بچے دماغ باندھا ہے  فکس کرتے ہیں  sudo system ctl start atcd  پھر بیش iphone iphone login iphone c atcd ctl endpoint health  پھر cube ctl get node  atcd ctl endpoint health حلتی بتاتا ہے  اور cubelet دوارہ چل رہا ہے",
+ "words": [
+  {
+   "w": "لیکن",
+   "start": 0.0,
+   "end": 0.74
+  },
+  {
+   "w": "بچے",
+   "start": 0.74,
+   "end": 1.26
+  },
+  {
+   "w": "دماغ",
+   "start": 1.26,
+   "end": 1.6
+  },
+  {
+   "w": "باندھا",
+   "start": 1.6,
+   "end": 1.9
+  },
+  {
+   "w": "ہے",
+   "start": 1.9,
+   "end": 2.36
+  },
+  {
+   "w": "فکس",
+   "start": 3.0,
+   "end": 3.38
+  },
+  {
+   "w": "کرتے",
+   "start": 3.38,
+   "end": 3.64
+  },
+  {
+   "w": "ہیں",
+   "start": 3.64,
+   "end": 3.8
+  },
+  {
+   "w": "sudo",
+   "start": 3.8,
+   "end": 4.86
+  },
+  {
+   "w": "system",
+   "start": 4.86,
+   "end": 5.12
+  },
+  {
+   "w": "ctl",
+   "start": 5.12,
+   "end": 5.52
+  },
+  {
+   "w": "start",
+   "start": 5.52,
+   "end": 5.74
+  },
+  {
+   "w": "atcd",
+   "start": 5.74,
+   "end": 6.4
+  },
+  {
+   "w": "پھر",
+   "start": 7.78,
+   "end": 8.5
+  },
+  {
+   "w": "بیش",
+   "start": 8.5,
+   "end": 8.8
+  },
+  {
+   "w": "iphone",
+   "start": 8.8,
+   "end": 9.22
+  },
+  {
+   "w": "iphone",
+   "start": 9.22,
+   "end": 9.4
+  },
+  {
+   "w": "login",
+   "start": 9.4,
+   "end": 9.62
+  },
+  {
+   "w": "iphone",
+   "start": 9.62,
+   "end": 9.92
+  },
+  {
+   "w": "c",
+   "start": 9.92,
+   "end": 10.08
+  },
+  {
+   "w": "atcd",
+   "start": 10.08,
+   "end": 10.7
+  },
+  {
+   "w": "ctl",
+   "start": 10.7,
+   "end": 11.1
+  },
+  {
+   "w": "endpoint",
+   "start": 11.1,
+   "end": 11.44
+  },
+  {
+   "w": "health",
+   "start": 11.44,
+   "end": 12.1
+  },
+  {
+   "w": "پھر",
+   "start": 13.08,
+   "end": 13.8
+  },
+  {
+   "w": "cube",
+   "start": 13.8,
+   "end": 13.98
+  },
+  {
+   "w": "ctl",
+   "start": 13.98,
+   "end": 14.34
+  },
+  {
+   "w": "get",
+   "start": 14.34,
+   "end": 14.48
+  },
+  {
+   "w": "node",
+   "start": 14.48,
+   "end": 14.74
+  },
+  {
+   "w": "atcd",
+   "start": 16.9,
+   "end": 17.62
+  },
+  {
+   "w": "ctl",
+   "start": 17.62,
+   "end": 18.1
+  },
+  {
+   "w": "endpoint",
+   "start": 18.1,
+   "end": 18.4
+  },
+  {
+   "w": "health",
+   "start": 18.4,
+   "end": 18.76
+  },
+  {
+   "w": "حلتی",
+   "start": 18.76,
+   "end": 19.12
+  },
+  {
+   "w": "بتاتا",
+   "start": 19.12,
+   "end": 19.46
+  },
+  {
+   "w": "ہے",
+   "start": 19.46,
+   "end": 19.9
+  },
+  {
+   "w": "اور",
+   "start": 19.9,
+   "end": 20.56
+  },
+  {
+   "w": "cubelet",
+   "start": 20.56,
+   "end": 20.94
+  },
+  {
+   "w": "دوارہ",
+   "start": 20.94,
+   "end": 21.42
+  },
+  {
+   "w": "چل",
+   "start": 21.42,
+   "end": 21.76
+  },
+  {
+   "w": "رہا",
+   "start": 21.76,
+   "end": 21.96
+  },
+  {
+   "w": "ہے",
+   "start": 21.96,
+   "end": 22.1
+  }
+ ]
+}
