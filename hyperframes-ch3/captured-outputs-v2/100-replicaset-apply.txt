@@ -1,0 +1,22 @@
+# kubectl apply -f - <<EOF
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: podinfo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: podinfo
+  template:
+    metadata:
+      labels:
+        app: podinfo
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:latest
+EOF
+replicaset.apps/podinfo created
+# exit code: 0
