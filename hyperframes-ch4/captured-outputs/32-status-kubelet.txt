@@ -1,0 +1,24 @@
+# sudo systemctl status kubelet --no-pager
+● kubelet.service - Kubernetes Kubelet
+     Loaded: loaded (/etc/systemd/system/kubelet.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:29:42 UTC; 2s ago
+       Docs: https://kubernetes.io
+    Process: 12435 ExecStartPre=/bin/mkdir -p /var/lib/kubelet/config.d/ (code=exited, status=0/SUCCESS)
+   Main PID: 12436 (kubelet)
+      Tasks: 9 (limit: 1020)
+     Memory: 16.8M
+        CPU: 367ms
+     CGroup: /system.slice/kubelet.service
+             └─12436 /usr/local/bin/kubelet --config-dir=/var/lib/kubelet/config.d/
+
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.460806   12436 policy_none.go:49] "None policy: Start"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.460840   12436 memory_manager.go:187] "Starting memorymanager" policy="None"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.460854   12436 state_mem.go:36] "Initializing new in-memory state store" logger="Memory Manager state checkpoint"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.463849   12436 policy_none.go:47] "Start"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: E1207 16:29:42.480821   12436 manager.go:513] "Failed to read data from checkpoint" err="checkpoint is not found" checkpoint="kubelet_internal_checkpoint"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.480968   12436 eviction_manager.go:189] "Eviction manager: starting control loop"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.480988   12436 container_log_manager.go:146] "Initializing container log rotate workers" workers=1 monitorPeriod="10s"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.481118   12436 plugin_manager.go:118] "Starting Kubelet Plugin Manager"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: E1207 16:29:42.482901   12436 eviction_manager.go:267] "eviction manager: failed to check if we have separate container filesystem. Ignoring." err="no imagefs label for configured runtime"
+Dec 07 16:29:42 ip-172-31-34-27 kubelet[12436]: I1207 16:29:42.517491   12436 desired_state_of_world_populator.go:154] "Finished populating initial desired state of world"
+# exit code: 0
