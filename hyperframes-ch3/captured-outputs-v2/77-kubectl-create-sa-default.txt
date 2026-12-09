@@ -1,0 +1,6 @@
+# kubectl create serviceaccount default
+kubectl get serviceaccount
+serviceaccount/default created
+NAME      SECRETS   AGE
+default   0         0s
+# exit code: 0
