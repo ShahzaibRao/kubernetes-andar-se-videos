@@ -1,0 +1,364 @@
+<template>
+  <style>
+    /* seg09 — Chapter 5 Segment 09 (139.5s = 4184 frames @30fps; voice 138.960s).
+       Captures 53-60. Word-times seg09.json (312w, base model, full span). Deviations: script warns the stop can stick in 'deactivating' 14+s — the REAL stop was clean (rc=0, 'inactive (dead)' 5s later, capture 55); the video shows the real status and names the correction. After restart, scheduler + controller-manager stayed 'active' (capture 60) — no crash-loop / restart-limit issue this time; the script's 'agar inactive dikhen' conditional did not trigger. Buzz @44.0 on the connection-refused reveal. Status (capture 55) shown FULL verbatim at 16px. journalctl (capture 56, 102 lines): tail 3 lines verbatim + note naming the full capture. */
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b0e13;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    #root > .clip { position: absolute; }
+    .header {
+      left: 0;
+      right: 0;
+      top: 36px;
+      text-align: center;
+    }
+    .header .kicker {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+    }
+    .header .title {
+      color: #e5e5f0;
+      font-size: 44px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+    .panel {
+      background: #1c2530;
+      border: 2px solid #33414f;
+      border-radius: 16px;
+    }
+    .codeblock {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+    }
+    .term {
+      background: #10141b;
+      border: 2px solid #33414f;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #141a22;
+      border-bottom: 1px solid #33414f;
+    }
+    .term-head .d {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+    .term-head .t {
+      color: #8b98a5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+    .term-body { padding: 22px 28px; }
+    .tline {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tline.cmd { color: #a5b4fc; font-weight: 700; }
+    .tw {
+      display: inline-block;
+      vertical-align: top;
+      max-width: calc(var(--hf-type-progress, 1) * var(--nch, 100) * 1ch);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .caret {
+      font-family: "JetBrains Mono", monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .chip {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 12px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .chip.mono { font-size: 24px; }
+    .pill {
+      background: #12161d;
+      border: 2px solid #33414f;
+      border-radius: 999px;
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill.orange { border-color: #f59e0b; color: #f59e0b; }
+    .pill.green { border-color: #22c55e; color: #22c55e; }
+    .pill.red { border-color: #ef4444; color: #ef4444; }
+    .line {
+      color: #e5e5f0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .line b { color: #f59e0b; }
+    .line.muted { color: #8b98a5; }
+    .line.green { color: #22c55e; font-weight: 800; }
+    .line.red { color: #ef4444; font-weight: 800; }
+    .line.small { font-size: 22px; }
+    .utitle {
+      color: #f59e0b;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .stitle {
+      color: #e5e5f0;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .codeline {
+      color: #e5e5f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .codeline.sect { color: #f59e0b; font-weight: 800; }
+    .codeline.dim { color: #8b98a5; }
+    .ylabel {
+      color: #f59e0b;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+    .tline.out {
+      color: #c9d4de;
+      font-weight: 600;
+    }
+    .tline.out.hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .tline.out.err { color: #f87171; font-weight: 700; }
+    .hl {
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: inset 4px 0 0 #f59e0b;
+      border-radius: 6px;
+    }
+    .pathbar {
+      background: #12161d;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #f59e0b;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .tunnel {
+      background: #33414f;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+  </style>
+  <div id="root" data-composition-id="seg09" data-width="1920" data-height="1080">
+    <div id="seg09-e1" class="clip header" data-start="0.7800" data-duration="8.0000" data-track-index="1" style=""><div id="seg09-e1-in"><div class="kicker">CHAPTER 5 &bull; CLUSTER</div><div class="title">Apiserver band: darwaza hi band hai</div></div></div>
+    <div id="seg09-e2" class="clip line" data-start="0.7800" data-duration="4.5000" data-track-index="3" style="left:80px; top:200px; width:1400px; height:34px;"><div id="seg09-e2-in">Ab chautha aur aakhri test &mdash; <b>apiserver</b> khud</div></div>
+    <div id="seg09-e3" class="clip line small" data-start="5.2400" data-duration="7.0000" data-track-index="3" style="left:80px; top:250px; width:1760px; height:34px;"><div id="seg09-e3-in">Apiserver kya hai? Cluster ka <b>darwaza</b> &mdash; har request yahin se guzarti hai</div></div>
+    <div id="seg09-e4" class="clip line" data-start="8.8200" data-duration="5.3000" data-track-index="3" style="left:80px; top:300px; width:1400px; height:34px;"><div id="seg09-e4-in">Kube-apiserver band karte hain</div></div>
+    <div id="seg09-e5" class="clip line small" data-start="12.5000" data-duration="6.0000" data-track-index="3" style="left:80px; top:350px; width:1600px; height:34px;"><div id="seg09-e5-in">Predict karte hain: kubectl ki <b>har command fail</b> hoti hai</div></div>
+    <div id="seg09-e6" class="clip line small" data-start="14.1000" data-duration="10.9000" data-track-index="3" style="left:80px; top:400px; width:1760px; height:34px;"><div id="seg09-e6-in">Chalte Pods chalte rehte hain &mdash; kubelet <b>local state</b> se un ko chalata rehta hai, apiserver ke baghair bhi</div></div>
+    <div id="seg09-e7" class="clip panel" data-start="25.1000" data-duration="11.0000" data-track-index="2" style="left:80px; top:150px; width:1760px; height:300px;"><div id="seg09-e7-in"></div></div>
+    <div id="seg09-e8" class="clip stitle" data-start="25.1000" data-duration="11.0000" data-track-index="3" style="left:110px; top:172px; width:1650px; height:34px;"><div id="seg09-e8-in">Ek baat yaad rakhte hain &mdash; stop ke baad service thori der <b>deactivating</b> mein atak sakti hai</div></div>
+    <div id="seg09-e9" class="clip line" data-start="28.0000" data-duration="8.1000" data-track-index="3" style="left:110px; top:240px; width:1400px; height:34px;"><div id="seg09-e9-in">Ghabrate nahi hain, seedha <b>start</b> karte hain</div></div>
+    <div id="seg09-e10" class="clip line green small" data-start="30.5000" data-duration="5.6000" data-track-index="3" style="left:110px; top:300px; width:1650px; height:34px; font-size:22px;"><div id="seg09-e10-in">Asal mein is baar stop <b>saaf</b> hua &mdash; 5 second baad inactive (dead), deactivating mein atka nahi (capture 55, aage dekhen ge)</div></div>
+    <div id="seg09-term11" class="clip term" data-start="36.5000" data-duration="4.5000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg09-l12" class="clip tline cmd" data-start="36.5000" data-duration="4.5000" data-track-index="4"><span id="seg09-l12-t0" class="tw" style="--nch:36">$ sudo systemctl stop kube-apiserver</span><span id="seg09-l12-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg09-term13" class="clip term" data-start="41.0000" data-duration="12.9000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg09-l14" class="clip tline cmd" data-start="41.5000" data-duration="12.4000" data-track-index="4"><span id="seg09-l14-t0" class="tw" style="--nch:19">$ kubectl get nodes</span><span id="seg09-l14-c" class="caret">&#9612;</span></div>
+<div id="seg09-l15" class="clip tline out err" data-start="44.0000" data-duration="9.9000" data-track-index="4">The connection to the server 127.0.0.1:6443 was refused - did you specify the right host or port?</div>
+</div></div>
+    <div id="seg09-e16" class="clip pill red" data-start="44.0000" data-duration="9.9000" data-track-index="3" style="left:80px; top:560px; width:620px; height:56px; font-size:26px;"><div id="seg09-e16-in">&#10007; connection refused &mdash; 127.0.0.1:6443</div></div>
+    <div id="seg09-e17" class="clip line" data-start="45.0000" data-duration="6.0000" data-track-index="3" style="left:80px; top:630px; width:1600px; height:34px;"><div id="seg09-e17-in">Kubectl <b>connection refused</b> deta hai &mdash; port 6443 par koi sun hi nahi raha</div></div>
+    <div id="seg09-e18" class="clip line small" data-start="48.7400" data-duration="5.2000" data-track-index="3" style="left:80px; top:680px; width:1760px; height:34px;"><div id="seg09-e18-in">Koi error object nahi, koi event nahi, seedha connection refused, kyunki <b>darwaza hi band</b> hai</div></div>
+    <div id="seg09-term19" class="clip term" data-start="54.5000" data-duration="5.7000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:16px;">
+<div id="seg09-l20" class="clip tline cmd" data-start="54.5000" data-duration="5.7000" data-track-index="4"><span id="seg09-l20-t0" class="tw" style="--nch:38">$ sudo systemctl status kube-apiserver</span><span id="seg09-l20-c" class="caret">&#9612;</span></div>
+<div id="seg09-l21" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">○ kube-apiserver.service - Kubernetes API Server</div>
+<div id="seg09-l22" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp; Loaded: loaded (/etc/systemd/system/kube-apiserver.service; enabled; vendor preset: enabled)</div>
+<div id="seg09-l23" class="clip tline out hl" data-start="57.0000" data-duration="3.2000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp; Active: inactive (dead) since Tue 2026-12-08 06:21:39 UTC; 5s ago</div>
+<div id="seg09-l24" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Docs: https://kubernetes.io</div>
+<div id="seg09-l25" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;Process: 15637 ExecStart=/usr/local/bin/kube-apiserver --service-cluster-ip-range=10.96.0.0/12 --service-account-issuer=https://kubernetes.default.svc.cluster.local --service-account-key-file=/etc/kubernetes/pki/sa.pub --service-account-signing-key-file=/etc/kubernetes/pki/sa.key --etcd-cafile=/etc/etcd/pki/ca.crt --etcd-certfile=/etc/etcd/pki/client.crt --etcd-keyfile=/etc/etcd/pki/client.key --etcd-servers=https://127.0.0.1:2379 --anonymous-auth=false --token-auth-file=/etc/kubernetes/tokens.csv --authorization-mode=Node,RBAC --tls-cert-file=/etc/kubernetes/pki/apiserver.crt --tls-private-key-file=/etc/kubernetes/pki/apiserver.key --client-ca-file=/etc/kubernetes/pki/ca.crt --kubelet-client-certificate=/etc/kubernetes/pki/apiserver-kubelet-client.crt --kubelet-client-key=/etc/kubernetes/pki/apiserver-kubelet-client.key --enable-bootstrap-token-auth=true (code=exited, status=0/SUCCESS)</div>
+<div id="seg09-l26" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">&nbsp;&nbsp; Main PID: 15637 (code=exited, status=0/SUCCESS)</div>
+<div id="seg09-l27" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CPU: 12min 47.509s</div>
+<div id="seg09-l28" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.824496&nbsp;&nbsp; 15637 cacher.go:182] Terminating all watchers from cacher csidrivers.storage.k8s.io</div>
+<div id="seg09-l29" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.824871&nbsp;&nbsp; 15637 cacher.go:182] Terminating all watchers from cacher csistoragecapacities.storage.k8s.io</div>
+<div id="seg09-l30" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.826278&nbsp;&nbsp; 15637 cacher.go:182] Terminating all watchers from cacher replicasets.apps</div>
+<div id="seg09-l31" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.827819&nbsp;&nbsp; 15637 cacher.go:182] Terminating all watchers from cacher statefulsets.apps</div>
+<div id="seg09-l32" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830200&nbsp;&nbsp; 15637 cacher.go:182] Terminating all watchers from cacher resourceslices.resource.k8s.io</div>
+<div id="seg09-l33" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830546&nbsp;&nbsp; 15637 cacher.go:182] Terminating all watchers from cacher deviceclasses.resource.k8s.io</div>
+<div id="seg09-l34" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830879&nbsp;&nbsp; 15637 cacher.go:182] Terminating all watchers from cacher resourceclaims.resource.k8s.io</div>
+<div id="seg09-l35" class="clip tline out hl" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: kube-apiserver.service: Deactivated successfully.</div>
+<div id="seg09-l36" class="clip tline out hl" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: Stopped Kubernetes API Server.</div>
+<div id="seg09-l37" class="clip tline out" data-start="57.0000" data-duration="3.2000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: kube-apiserver.service: Consumed 12min 47.509s CPU time.</div>
+</div></div>
+    <div id="seg09-e38" class="clip line muted small" data-start="57.5000" data-duration="5.0000" data-track-index="3" style="left:80px; top:880px; width:1760px; height:34px; font-size:20px;"><div id="seg09-e38-in">5 second baad <b>inactive (dead)</b> &mdash; deactivating mein atka nahi; exit code 3 status ki wajah se hai (inactive service)</div></div>
+    <div id="seg09-term39" class="clip term" data-start="60.5000" data-duration="7.5000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:18px;">
+<div id="seg09-l40" class="clip tline cmd" data-start="61.0000" data-duration="7.0000" data-track-index="4"><span id="seg09-l40-t0" class="tw" style="--nch:53">$ sudo journalctl -u kube-apiserver -n 100 --no-pager</span><span id="seg09-l40-c" class="caret">&#9612;</span></div>
+<div id="seg09-l41" class="clip tline out" data-start="64.0000" data-duration="4.0000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 kube-apiserver[15637]: W1208 06:21:39.830879&nbsp;&nbsp; 15637 cacher.go:182] Terminating all watchers from cacher resourceclaims.resource.k8s.io</div>
+<div id="seg09-l42" class="clip tline out hl" data-start="64.0000" data-duration="4.0000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: kube-apiserver.service: Deactivated successfully.</div>
+<div id="seg09-l43" class="clip tline out hl" data-start="64.0000" data-duration="4.0000" data-track-index="4">Dec 08 06:21:39 ip-172-31-39-12 systemd[1]: Stopped Kubernetes API Server.</div>
+</div></div>
+    <div id="seg09-e44" class="clip line muted small" data-start="65.0000" data-duration="5.0000" data-track-index="3" style="left:80px; top:880px; width:1600px; height:34px; font-size:20px;"><div id="seg09-e44-in">Tail 3 lines &mdash; poora 100-line log capture 56 mein; tail wahi hai jo status mein dikha</div></div>
+    <div id="seg09-e45" class="clip line small" data-start="68.0000" data-duration="6.6000" data-track-index="3" style="left:80px; top:200px; width:1760px; height:34px;"><div id="seg09-e45-in">Kyun? Apiserver hi woh <b>darwaza</b> hai jis se cluster state tak jate hain</div></div>
+    <div id="seg09-e46" class="clip line small" data-start="74.5900" data-duration="8.0000" data-track-index="3" style="left:80px; top:250px; width:1760px; height:34px;"><div id="seg09-e46-in">Woh band ho to scheduler, controller-manager, kubelet &mdash; <b>koi bhi</b> apiserver se baat nahi kar sakta</div></div>
+    <div id="seg09-e47" class="clip line small" data-start="82.5500" data-duration="8.0000" data-track-index="3" style="left:80px; top:300px; width:1760px; height:34px;"><div id="seg09-e47-in">Lekin jo Pods pehle se chal rahe hain, woh chalte rehte hain &mdash; kubelet un ko <b>local containerd</b> se chalata hai, apiserver se pooch kar nahi</div></div>
+    <div id="seg09-e48" class="clip line" data-start="89.0700" data-duration="2.5000" data-track-index="3" style="left:80px; top:350px; width:1200px; height:34px;"><div id="seg09-e48-in">Fix karte hain</div></div>
+    <div id="seg09-term49" class="clip term" data-start="90.5000" data-duration="4.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:22px;">
+<div id="seg09-l50" class="clip tline cmd" data-start="90.5000" data-duration="4.0000" data-track-index="4"><span id="seg09-l50-t0" class="tw" style="--nch:37">$ sudo systemctl start kube-apiserver</span><span id="seg09-l50-c" class="caret">&#9612;</span></div>
+</div></div>
+    <div id="seg09-term51" class="clip term" data-start="94.5000" data-duration="13.9000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg09-l52" class="clip tline cmd" data-start="95.0000" data-duration="13.4000" data-track-index="4"><span id="seg09-l52-t0" class="tw" style="--nch:22">$ kubectl cluster-info</span><span id="seg09-l52-c" class="caret">&#9612;</span></div>
+<div id="seg09-l53" class="clip tline out hl" data-start="98.5000" data-duration="9.9000" data-track-index="4">Kubernetes control plane is running at https://127.0.0.1:6443</div>
+<div id="seg09-l54" class="clip tline out" data-start="98.5000" data-duration="9.9000" data-track-index="4">To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.</div>
+<div id="seg09-l55" class="clip tline cmd" data-start="102.0000" data-duration="6.4000" data-track-index="4"><span id="seg09-l55-t0" class="tw" style="--nch:19">$ kubectl get nodes</span><span id="seg09-l55-c" class="caret">&#9612;</span></div>
+<div id="seg09-l56" class="clip tline out" data-start="105.0000" data-duration="3.4000" data-track-index="4">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; STATUS&nbsp;&nbsp; ROLES&nbsp;&nbsp;&nbsp;&nbsp;AGE&nbsp;&nbsp; VERSION</div>
+<div id="seg09-l57" class="clip tline out" data-start="105.0000" data-duration="3.4000" data-track-index="4">ip-172-31-34-27&nbsp;&nbsp;&nbsp;&nbsp;Ready&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp; 13h&nbsp;&nbsp; v1.34.0</div>
+<div id="seg09-l58" class="clip tline out hl" data-start="105.0000" data-duration="3.4000" data-track-index="4">ip-172-31-39-226&nbsp;&nbsp; Ready&nbsp;&nbsp;&nbsp;&nbsp;&lt;none&gt;&nbsp;&nbsp; 13h&nbsp;&nbsp; v1.34.0</div>
+</div></div>
+    <div id="seg09-e59" class="clip pill green" data-start="105.0000" data-duration="6.0000" data-track-index="3" style="left:80px; top:700px; width:640px; height:56px; font-size:24px;"><div id="seg09-e59-in">&#9679; cluster-info jawab de raha hai &mdash; Nodes Ready</div></div>
+    <div id="seg09-e60" class="clip line" data-start="108.3900" data-duration="6.0000" data-track-index="3" style="left:80px; top:200px; width:1600px; height:34px;"><div id="seg09-e60-in">Start ke baad scheduler aur controller-manager ka status bhi check karte hain</div></div>
+    <div id="seg09-term61" class="clip term" data-start="111.0000" data-duration="11.0000" data-track-index="2" style="left:80px; top:150px; width:1760px;"><div class="term-head"><span class="d" style="background:#ef4444"></span><span class="d" style="background:#f59e0b"></span><span class="d" style="background:#22c55e"></span><span class="t">rao@control-plane: ~</span></div><div class="term-body" style="font-size:20px;">
+<div id="seg09-l62" class="clip tline cmd" data-start="111.5000" data-duration="10.5000" data-track-index="4"><span id="seg09-l62-t0" class="tw" style="--nch:65">$ sudo systemctl is-active kube-scheduler kube-controller-manager</span><span id="seg09-l62-c" class="caret">&#9612;</span></div>
+<div id="seg09-l63" class="clip tline out hl" data-start="115.5000" data-duration="6.5000" data-track-index="4">active</div>
+<div id="seg09-l64" class="clip tline out hl" data-start="115.5000" data-duration="6.5000" data-track-index="4">active</div>
+</div></div>
+    <div id="seg09-e65" class="clip pill green" data-start="115.5000" data-duration="6.0000" data-track-index="3" style="left:80px; top:560px; width:760px; height:56px; font-size:24px;"><div id="seg09-e65-in">&#9679; scheduler active &nbsp; &#9679; controller-manager active</div></div>
+    <div id="seg09-e66" class="clip line small" data-start="117.6100" data-duration="8.3000" data-track-index="3" style="left:80px; top:630px; width:1760px; height:34px;"><div id="seg09-e66-in">Apiserver band rehte hue woh crash-loop karke restart limit kha sakte hain &mdash; <b>is baar dono active rahe</b>, start karne ki zaroorat nahi pari</div></div>
+    <div id="seg09-e67" class="clip line green" data-start="130.2000" data-duration="8.7600" data-track-index="3" style="left:80px; top:700px; width:1760px; height:34px;"><div id="seg09-e67-in">Ye sabit hua: apiserver band ho to <b>kubectl kaam nahi karta</b>, lekin chalte Pods chalte rehte hain</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const EASE = "power2.inOut";
+    const FADE = 0.5;
+    const LINE_FADE = 0.267;
+    function fadeIn(sel, inner, at) {
+      tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: FADE, ease: EASE }, at);
+      if (inner) tl.fromTo(inner, { y: 8 }, { y: 0, duration: FADE, ease: EASE }, at);
+    }
+    function lineFade(id, at) {
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: LINE_FADE, ease: "none" }, at);
+    }
+    fadeIn("#seg09-e1", "#seg09-e1-in", 0.7800);
+    fadeIn("#seg09-e2", "#seg09-e2-in", 0.7800);
+    fadeIn("#seg09-e3", "#seg09-e3-in", 5.2400);
+    fadeIn("#seg09-e4", "#seg09-e4-in", 8.8200);
+    fadeIn("#seg09-e5", "#seg09-e5-in", 12.5000);
+    fadeIn("#seg09-e6", "#seg09-e6-in", 14.1000);
+    fadeIn("#seg09-e7", "#seg09-e7-in", 25.1000);
+    fadeIn("#seg09-e8", "#seg09-e8-in", 25.1000);
+    fadeIn("#seg09-e9", "#seg09-e9-in", 28.0000);
+    fadeIn("#seg09-e10", "#seg09-e10-in", 30.5000);
+    fadeIn("#seg09-term11", null, 36.5000);
+    tl.fromTo("#seg09-l12-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4000, ease: "steps(36)" }, 36.5000);
+    tl.to("#seg09-l12-c", { opacity: 0, duration: 0.01 }, 38.9000);
+    lineFade("#seg09-l12", 36.5000);
+    fadeIn("#seg09-term13", null, 41.0000);
+    tl.fromTo("#seg09-l14-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2667, ease: "steps(19)" }, 41.5000);
+    tl.to("#seg09-l14-c", { opacity: 0, duration: 0.01 }, 42.7667);
+    lineFade("#seg09-l14", 41.5000);
+    lineFade("#seg09-l15", 44.0000);
+    fadeIn("#seg09-e16", "#seg09-e16-in", 44.0000);
+    fadeIn("#seg09-e17", "#seg09-e17-in", 45.0000);
+    fadeIn("#seg09-e18", "#seg09-e18-in", 48.7400);
+    fadeIn("#seg09-term19", null, 54.5000);
+    tl.fromTo("#seg09-l20-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.5333, ease: "steps(38)" }, 54.5000);
+    tl.to("#seg09-l20-c", { opacity: 0, duration: 0.01 }, 57.0333);
+    lineFade("#seg09-l20", 54.5000);
+    lineFade("#seg09-l21", 57.0000);
+    lineFade("#seg09-l22", 57.0000);
+    lineFade("#seg09-l23", 57.0000);
+    lineFade("#seg09-l24", 57.0000);
+    lineFade("#seg09-l25", 57.0000);
+    lineFade("#seg09-l26", 57.0000);
+    lineFade("#seg09-l27", 57.0000);
+    lineFade("#seg09-l28", 57.0000);
+    lineFade("#seg09-l29", 57.0000);
+    lineFade("#seg09-l30", 57.0000);
+    lineFade("#seg09-l31", 57.0000);
+    lineFade("#seg09-l32", 57.0000);
+    lineFade("#seg09-l33", 57.0000);
+    lineFade("#seg09-l34", 57.0000);
+    lineFade("#seg09-l35", 57.0000);
+    lineFade("#seg09-l36", 57.0000);
+    lineFade("#seg09-l37", 57.0000);
+    fadeIn("#seg09-e38", "#seg09-e38-in", 57.5000);
+    fadeIn("#seg09-term39", null, 60.5000);
+    tl.fromTo("#seg09-l40-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.6500, ease: "steps(53)" }, 61.0000);
+    tl.to("#seg09-l40-c", { opacity: 0, duration: 0.01 }, 63.6500);
+    lineFade("#seg09-l40", 61.0000);
+    lineFade("#seg09-l41", 64.0000);
+    lineFade("#seg09-l42", 64.0000);
+    lineFade("#seg09-l43", 64.0000);
+    fadeIn("#seg09-e44", "#seg09-e44-in", 65.0000);
+    fadeIn("#seg09-e45", "#seg09-e45-in", 68.0000);
+    fadeIn("#seg09-e46", "#seg09-e46-in", 74.5900);
+    fadeIn("#seg09-e47", "#seg09-e47-in", 82.5500);
+    fadeIn("#seg09-e48", "#seg09-e48-in", 89.0700);
+    fadeIn("#seg09-term49", null, 90.5000);
+    tl.fromTo("#seg09-l50-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 2.4667, ease: "steps(37)" }, 90.5000);
+    tl.to("#seg09-l50-c", { opacity: 0, duration: 0.01 }, 92.9667);
+    lineFade("#seg09-l50", 90.5000);
+    fadeIn("#seg09-term51", null, 94.5000);
+    tl.fromTo("#seg09-l52-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.4667, ease: "steps(22)" }, 95.0000);
+    tl.to("#seg09-l52-c", { opacity: 0, duration: 0.01 }, 96.4667);
+    lineFade("#seg09-l52", 95.0000);
+    lineFade("#seg09-l53", 98.5000);
+    lineFade("#seg09-l54", 98.5000);
+    tl.fromTo("#seg09-l55-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2667, ease: "steps(19)" }, 102.0000);
+    tl.to("#seg09-l55-c", { opacity: 0, duration: 0.01 }, 103.2667);
+    lineFade("#seg09-l55", 102.0000);
+    lineFade("#seg09-l56", 105.0000);
+    lineFade("#seg09-l57", 105.0000);
+    lineFade("#seg09-l58", 105.0000);
+    fadeIn("#seg09-e59", "#seg09-e59-in", 105.0000);
+    fadeIn("#seg09-e60", "#seg09-e60-in", 108.3900);
+    fadeIn("#seg09-term61", null, 111.0000);
+    tl.fromTo("#seg09-l62-t0", { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 3.2500, ease: "steps(65)" }, 111.5000);
+    tl.to("#seg09-l62-c", { opacity: 0, duration: 0.01 }, 114.7500);
+    lineFade("#seg09-l62", 111.5000);
+    lineFade("#seg09-l63", 115.5000);
+    lineFade("#seg09-l64", 115.5000);
+    fadeIn("#seg09-e65", "#seg09-e65-in", 115.5000);
+    fadeIn("#seg09-e66", "#seg09-e66-in", 117.6100);
+    fadeIn("#seg09-e67", "#seg09-e67-in", 130.2000);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["seg09"] = tl;
+  </script>
+</template>
