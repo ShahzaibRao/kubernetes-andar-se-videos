@@ -1,0 +1,1480 @@
+{
+ "file": "seg10-v2.wav",
+ "duration": 188.25,
+ "language": "ur",
+ "model": "mixed (v1 merge: EN small 0-33.70s, base 33.70-82.46s, small 83.70-91.66s, base 118.86-140.28s), all shifted by Rule-5 gaps",
+ "estimated_region": "91.66-118.86s has no transcribed words in v1 either (energy-estimated beats only); gap shift still applies after it",
+ "text": "Now let's see where the data is in the ATCD. This is the namespace where it is in the ATCD. ATCD is on the ethyl cat prefix registry. Look at the keys of all the objects. Then ATCD is on the ethyl cat prefix registry. Then ATCD is on the ethyl cat registry. This is the namespace default hyphen hyphen print value only cloud. Look at the value. But it's پڑنا مشکلیا. پر پیادرک کو اگر ارار ریدنگ سرورت پیس ایو فائے تو اس کمص پھا ہے ایٹی سیڈی سیڈیل ایٹیل سیڈیل سکے پھا گایر جا رہا ہے یا کلین سرڈ نہیں دی رہا. پہلے چک کرو یا نمی گرپ ایٹی سیڈیل سیڈیل چلاو. اگر خلی اے تو پورٹ دیلٹ کرو. پورچ داٹ پیشارشی کرو. یا نیشہ کھولو. پھر دوارے چلاو. پوریک بات. بیشارشی ایٹریکٹک شل میں چلاو. ترمگل میں کلی شل ایٹریکٹی بوتی ہے. وان طور سے اگر لگتاتے ہیں. اگر تم کمارس کسی اسکریپییا امان لائر ایٹرسل سے چلا رہا ہے تو بیش ایپن ایپن لوگیں چلاو. لوگیں شلٹ پر فائلتے ویریبوز پڑتا ہے. اوپ جیکس ڈوٹ پر بوٹ میں سٹور ہوتے ہیں پلین جیسن میں نہیں اس لی سیدہ بڑھنا مشکل ہے اگر تی ڈیکوٹ کرو اگر دیکوڈ چلاو. پھر اگر دیکوڈ ہیفنو جیسن پائب جیکی چلاو. دیکھو اپڑا جا رہا ہے. جب سیڈیل کہتا ہے کہ اینیم پیس پنگے ہے. ایٹیسیڈی کہتا ہے کہ ارجسری نیم پیس ٹیسٹ کری کے نیچھے پروٹو بھگ نلو پڑا ہے. دونوں ایکی سچھے دوزوان میں.",
+ "words": [
+  {
+   "w": "Now",
+   "start": 0.0,
+   "end": 1.14,
+   "src": "en-small"
+  },
+  {
+   "w": "let's",
+   "start": 1.14,
+   "end": 1.4,
+   "src": "en-small"
+  },
+  {
+   "w": "see",
+   "start": 1.4,
+   "end": 1.4,
+   "src": "en-small"
+  },
+  {
+   "w": "where",
+   "start": 1.4,
+   "end": 1.72,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 1.72,
+   "end": 1.72,
+   "src": "en-small"
+  },
+  {
+   "w": "data",
+   "start": 1.72,
+   "end": 2.06,
+   "src": "en-small"
+  },
+  {
+   "w": "is",
+   "start": 2.06,
+   "end": 2.18,
+   "src": "en-small"
+  },
+  {
+   "w": "in",
+   "start": 2.18,
+   "end": 2.18,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 2.18,
+   "end": 2.26,
+   "src": "en-small"
+  },
+  {
+   "w": "ATCD.",
+   "start": 2.26,
+   "end": 2.5,
+   "src": "en-small"
+  },
+  {
+   "w": "This",
+   "start": 3.52,
+   "end": 4.28,
+   "src": "en-small"
+  },
+  {
+   "w": "is",
+   "start": 4.28,
+   "end": 4.54,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 4.54,
+   "end": 4.54,
+   "src": "en-small"
+  },
+  {
+   "w": "namespace",
+   "start": 4.54,
+   "end": 4.98,
+   "src": "en-small"
+  },
+  {
+   "w": "where",
+   "start": 4.98,
+   "end": 5.18,
+   "src": "en-small"
+  },
+  {
+   "w": "it",
+   "start": 5.18,
+   "end": 6.18,
+   "src": "en-small"
+  },
+  {
+   "w": "is",
+   "start": 6.18,
+   "end": 6.18,
+   "src": "en-small"
+  },
+  {
+   "w": "in",
+   "start": 6.18,
+   "end": 6.18,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 6.18,
+   "end": 6.18,
+   "src": "en-small"
+  },
+  {
+   "w": "ATCD.",
+   "start": 6.18,
+   "end": 6.66,
+   "src": "en-small"
+  },
+  {
+   "w": "ATCD",
+   "start": 10.87,
+   "end": 11.53,
+   "src": "en-small"
+  },
+  {
+   "w": "is",
+   "start": 11.53,
+   "end": 11.67,
+   "src": "en-small"
+  },
+  {
+   "w": "on",
+   "start": 11.67,
+   "end": 11.75,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 11.75,
+   "end": 11.75,
+   "src": "en-small"
+  },
+  {
+   "w": "ethyl",
+   "start": 11.75,
+   "end": 11.99,
+   "src": "en-small"
+  },
+  {
+   "w": "cat",
+   "start": 11.99,
+   "end": 12.23,
+   "src": "en-small"
+  },
+  {
+   "w": "prefix",
+   "start": 12.23,
+   "end": 12.85,
+   "src": "en-small"
+  },
+  {
+   "w": "registry.",
+   "start": 12.85,
+   "end": 16.83,
+   "src": "en-small"
+  },
+  {
+   "w": "Look",
+   "start": 18.8,
+   "end": 19.21,
+   "src": "en-small"
+  },
+  {
+   "w": "at",
+   "start": 19.21,
+   "end": 19.29,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 19.29,
+   "end": 19.35,
+   "src": "en-small"
+  },
+  {
+   "w": "keys",
+   "start": 19.35,
+   "end": 19.35,
+   "src": "en-small"
+  },
+  {
+   "w": "of",
+   "start": 19.35,
+   "end": 19.35,
+   "src": "en-small"
+  },
+  {
+   "w": "all",
+   "start": 19.35,
+   "end": 19.49,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 19.49,
+   "end": 19.61,
+   "src": "en-small"
+  },
+  {
+   "w": "objects.",
+   "start": 19.61,
+   "end": 19.93,
+   "src": "en-small"
+  },
+  {
+   "w": "Then",
+   "start": 25.64,
+   "end": 26.02,
+   "src": "en-small"
+  },
+  {
+   "w": "ATCD",
+   "start": 26.02,
+   "end": 26.52,
+   "src": "en-small"
+  },
+  {
+   "w": "is",
+   "start": 26.52,
+   "end": 26.78,
+   "src": "en-small"
+  },
+  {
+   "w": "on",
+   "start": 26.78,
+   "end": 26.78,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 26.78,
+   "end": 26.78,
+   "src": "en-small"
+  },
+  {
+   "w": "ethyl",
+   "start": 26.78,
+   "end": 27.14,
+   "src": "en-small"
+  },
+  {
+   "w": "cat",
+   "start": 27.14,
+   "end": 27.34,
+   "src": "en-small"
+  },
+  {
+   "w": "prefix",
+   "start": 27.34,
+   "end": 27.84,
+   "src": "en-small"
+  },
+  {
+   "w": "registry.",
+   "start": 27.84,
+   "end": 28.62,
+   "src": "en-small"
+  },
+  {
+   "w": "Then",
+   "start": 36.01,
+   "end": 36.83,
+   "src": "en-small"
+  },
+  {
+   "w": "ATCD",
+   "start": 36.83,
+   "end": 37.37,
+   "src": "en-small"
+  },
+  {
+   "w": "is",
+   "start": 37.37,
+   "end": 38.01,
+   "src": "en-small"
+  },
+  {
+   "w": "on",
+   "start": 38.01,
+   "end": 38.11,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 38.11,
+   "end": 38.11,
+   "src": "en-small"
+  },
+  {
+   "w": "ethyl",
+   "start": 38.11,
+   "end": 38.57,
+   "src": "en-small"
+  },
+  {
+   "w": "cat",
+   "start": 38.57,
+   "end": 38.75,
+   "src": "en-small"
+  },
+  {
+   "w": "registry.",
+   "start": 38.75,
+   "end": 39.23,
+   "src": "en-small"
+  },
+  {
+   "w": "This",
+   "start": 39.23,
+   "end": 39.61,
+   "src": "en-small"
+  },
+  {
+   "w": "is",
+   "start": 39.61,
+   "end": 39.61,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 39.61,
+   "end": 39.61,
+   "src": "en-small"
+  },
+  {
+   "w": "namespace",
+   "start": 39.61,
+   "end": 40.03,
+   "src": "en-small"
+  },
+  {
+   "w": "default",
+   "start": 40.03,
+   "end": 40.45,
+   "src": "en-small"
+  },
+  {
+   "w": "hyphen",
+   "start": 40.45,
+   "end": 41.29,
+   "src": "en-small"
+  },
+  {
+   "w": "hyphen",
+   "start": 41.29,
+   "end": 41.57,
+   "src": "en-small"
+  },
+  {
+   "w": "print",
+   "start": 41.57,
+   "end": 41.85,
+   "src": "en-small"
+  },
+  {
+   "w": "value",
+   "start": 41.85,
+   "end": 42.33,
+   "src": "en-small"
+  },
+  {
+   "w": "only",
+   "start": 42.33,
+   "end": 42.71,
+   "src": "en-small"
+  },
+  {
+   "w": "cloud.",
+   "start": 42.71,
+   "end": 42.97,
+   "src": "en-small"
+  },
+  {
+   "w": "Look",
+   "start": 45.05,
+   "end": 45.45,
+   "src": "en-small"
+  },
+  {
+   "w": "at",
+   "start": 45.45,
+   "end": 45.59,
+   "src": "en-small"
+  },
+  {
+   "w": "the",
+   "start": 45.59,
+   "end": 45.63,
+   "src": "en-small"
+  },
+  {
+   "w": "value.",
+   "start": 45.63,
+   "end": 45.79,
+   "src": "en-small"
+  },
+  {
+   "w": "But",
+   "start": 46.55,
+   "end": 47.15,
+   "src": "en-small"
+  },
+  {
+   "w": "it's",
+   "start": 47.15,
+   "end": 47.77,
+   "src": "en-small"
+  },
+  {
+   "w": "پڑنا",
+   "start": 47.37,
+   "end": 47.51,
+   "src": "base"
+  },
+  {
+   "w": "مشکلیا.",
+   "start": 47.51,
+   "end": 48.21,
+   "src": "base"
+  },
+  {
+   "w": "پر",
+   "start": 49.45,
+   "end": 49.73,
+   "src": "base"
+  },
+  {
+   "w": "پیادرک",
+   "start": 49.73,
+   "end": 50.23,
+   "src": "base"
+  },
+  {
+   "w": "کو",
+   "start": 50.23,
+   "end": 50.33,
+   "src": "base"
+  },
+  {
+   "w": "اگر",
+   "start": 50.33,
+   "end": 50.77,
+   "src": "base"
+  },
+  {
+   "w": "ارار",
+   "start": 50.77,
+   "end": 51.23,
+   "src": "base"
+  },
+  {
+   "w": "ریدنگ",
+   "start": 51.23,
+   "end": 51.67,
+   "src": "base"
+  },
+  {
+   "w": "سرورت",
+   "start": 51.67,
+   "end": 52.09,
+   "src": "base"
+  },
+  {
+   "w": "پیس",
+   "start": 52.09,
+   "end": 52.67,
+   "src": "base"
+  },
+  {
+   "w": "ایو",
+   "start": 52.67,
+   "end": 52.97,
+   "src": "base"
+  },
+  {
+   "w": "فائے",
+   "start": 52.97,
+   "end": 53.51,
+   "src": "base"
+  },
+  {
+   "w": "تو",
+   "start": 53.51,
+   "end": 53.95,
+   "src": "base"
+  },
+  {
+   "w": "اس",
+   "start": 53.95,
+   "end": 54.13,
+   "src": "base"
+  },
+  {
+   "w": "کمص",
+   "start": 54.13,
+   "end": 54.39,
+   "src": "base"
+  },
+  {
+   "w": "پھا",
+   "start": 54.39,
+   "end": 54.51,
+   "src": "base"
+  },
+  {
+   "w": "ہے",
+   "start": 54.51,
+   "end": 54.63,
+   "src": "base"
+  },
+  {
+   "w": "ایٹی",
+   "start": 54.63,
+   "end": 55.01,
+   "src": "base"
+  },
+  {
+   "w": "سیڈی",
+   "start": 55.01,
+   "end": 55.27,
+   "src": "base"
+  },
+  {
+   "w": "سیڈیل",
+   "start": 55.27,
+   "end": 55.95,
+   "src": "base"
+  },
+  {
+   "w": "ایٹیل",
+   "start": 55.95,
+   "end": 56.11,
+   "src": "base"
+  },
+  {
+   "w": "سیڈیل",
+   "start": 56.11,
+   "end": 56.29,
+   "src": "base"
+  },
+  {
+   "w": "سکے",
+   "start": 56.29,
+   "end": 56.57,
+   "src": "base"
+  },
+  {
+   "w": "پھا",
+   "start": 56.57,
+   "end": 56.75,
+   "src": "base"
+  },
+  {
+   "w": "گایر",
+   "start": 56.75,
+   "end": 56.93,
+   "src": "base"
+  },
+  {
+   "w": "جا",
+   "start": 56.93,
+   "end": 57.09,
+   "src": "base"
+  },
+  {
+   "w": "رہا",
+   "start": 57.09,
+   "end": 57.25,
+   "src": "base"
+  },
+  {
+   "w": "ہے",
+   "start": 57.25,
+   "end": 57.49,
+   "src": "base"
+  },
+  {
+   "w": "یا",
+   "start": 57.49,
+   "end": 58.53,
+   "src": "base"
+  },
+  {
+   "w": "کلین",
+   "start": 58.53,
+   "end": 58.85,
+   "src": "base"
+  },
+  {
+   "w": "سرڈ",
+   "start": 58.85,
+   "end": 59.13,
+   "src": "base"
+  },
+  {
+   "w": "نہیں",
+   "start": 59.13,
+   "end": 59.23,
+   "src": "base"
+  },
+  {
+   "w": "دی",
+   "start": 59.23,
+   "end": 59.39,
+   "src": "base"
+  },
+  {
+   "w": "رہا.",
+   "start": 59.39,
+   "end": 59.77,
+   "src": "base"
+  },
+  {
+   "w": "پہلے",
+   "start": 61.82,
+   "end": 62.06,
+   "src": "base"
+  },
+  {
+   "w": "چک",
+   "start": 62.06,
+   "end": 62.22,
+   "src": "base"
+  },
+  {
+   "w": "کرو",
+   "start": 62.22,
+   "end": 62.48,
+   "src": "base"
+  },
+  {
+   "w": "یا",
+   "start": 62.48,
+   "end": 63.36,
+   "src": "base"
+  },
+  {
+   "w": "نمی",
+   "start": 63.36,
+   "end": 63.66,
+   "src": "base"
+  },
+  {
+   "w": "گرپ",
+   "start": 63.66,
+   "end": 64.12,
+   "src": "base"
+  },
+  {
+   "w": "ایٹی",
+   "start": 64.12,
+   "end": 64.42,
+   "src": "base"
+  },
+  {
+   "w": "سیڈیل",
+   "start": 64.42,
+   "end": 64.74,
+   "src": "base"
+  },
+  {
+   "w": "سیڈیل",
+   "start": 64.74,
+   "end": 65.18,
+   "src": "base"
+  },
+  {
+   "w": "چلاو.",
+   "start": 65.18,
+   "end": 65.56,
+   "src": "base"
+  },
+  {
+   "w": "اگر",
+   "start": 66.16,
+   "end": 66.5,
+   "src": "base"
+  },
+  {
+   "w": "خلی",
+   "start": 66.5,
+   "end": 66.82,
+   "src": "base"
+  },
+  {
+   "w": "اے",
+   "start": 66.82,
+   "end": 66.94,
+   "src": "base"
+  },
+  {
+   "w": "تو",
+   "start": 66.94,
+   "end": 67.1,
+   "src": "base"
+  },
+  {
+   "w": "پورٹ",
+   "start": 67.1,
+   "end": 68.0,
+   "src": "base"
+  },
+  {
+   "w": "دیلٹ",
+   "start": 68.0,
+   "end": 68.24,
+   "src": "base"
+  },
+  {
+   "w": "کرو.",
+   "start": 68.24,
+   "end": 68.5,
+   "src": "base"
+  },
+  {
+   "w": "پورچ",
+   "start": 70.96,
+   "end": 71.58,
+   "src": "base"
+  },
+  {
+   "w": "داٹ",
+   "start": 71.58,
+   "end": 72.58,
+   "src": "base"
+  },
+  {
+   "w": "پیشارشی",
+   "start": 72.58,
+   "end": 73.24,
+   "src": "base"
+  },
+  {
+   "w": "کرو.",
+   "start": 73.24,
+   "end": 73.42,
+   "src": "base"
+  },
+  {
+   "w": "یا",
+   "start": 74.02,
+   "end": 74.26,
+   "src": "base"
+  },
+  {
+   "w": "نیشہ",
+   "start": 74.26,
+   "end": 74.64,
+   "src": "base"
+  },
+  {
+   "w": "کھولو.",
+   "start": 74.64,
+   "end": 74.64,
+   "src": "base"
+  },
+  {
+   "w": "پھر",
+   "start": 75.1,
+   "end": 75.6,
+   "src": "base"
+  },
+  {
+   "w": "دوارے",
+   "start": 75.6,
+   "end": 75.86,
+   "src": "base"
+  },
+  {
+   "w": "چلاو.",
+   "start": 75.86,
+   "end": 76.1,
+   "src": "base"
+  },
+  {
+   "w": "پوریک",
+   "start": 77.42,
+   "end": 78.06,
+   "src": "base"
+  },
+  {
+   "w": "بات.",
+   "start": 78.06,
+   "end": 78.3,
+   "src": "base"
+  },
+  {
+   "w": "بیشارشی",
+   "start": 79.82,
+   "end": 80.46,
+   "src": "base"
+  },
+  {
+   "w": "ایٹریکٹک",
+   "start": 80.46,
+   "end": 81.24,
+   "src": "base"
+  },
+  {
+   "w": "شل",
+   "start": 81.24,
+   "end": 81.46,
+   "src": "base"
+  },
+  {
+   "w": "میں",
+   "start": 81.46,
+   "end": 81.6,
+   "src": "base"
+  },
+  {
+   "w": "چلاو.",
+   "start": 81.6,
+   "end": 81.86,
+   "src": "base"
+  },
+  {
+   "w": "ترمگل",
+   "start": 82.2,
+   "end": 82.74,
+   "src": "base"
+  },
+  {
+   "w": "میں",
+   "start": 82.74,
+   "end": 82.88,
+   "src": "base"
+  },
+  {
+   "w": "کلی",
+   "start": 82.88,
+   "end": 83.22,
+   "src": "base"
+  },
+  {
+   "w": "شل",
+   "start": 83.22,
+   "end": 83.42,
+   "src": "base"
+  },
+  {
+   "w": "ایٹریکٹی",
+   "start": 83.42,
+   "end": 84.0,
+   "src": "base"
+  },
+  {
+   "w": "بوتی",
+   "start": 84.0,
+   "end": 84.28,
+   "src": "base"
+  },
+  {
+   "w": "ہے.",
+   "start": 84.28,
+   "end": 84.42,
+   "src": "base"
+  },
+  {
+   "w": "وان",
+   "start": 84.98,
+   "end": 85.22,
+   "src": "base"
+  },
+  {
+   "w": "طور",
+   "start": 85.22,
+   "end": 85.56,
+   "src": "base"
+  },
+  {
+   "w": "سے",
+   "start": 85.56,
+   "end": 85.82,
+   "src": "base"
+  },
+  {
+   "w": "اگر",
+   "start": 85.82,
+   "end": 86.2,
+   "src": "base"
+  },
+  {
+   "w": "لگتاتے",
+   "start": 86.2,
+   "end": 87.1,
+   "src": "base"
+  },
+  {
+   "w": "ہیں.",
+   "start": 87.1,
+   "end": 87.24,
+   "src": "base"
+  },
+  {
+   "w": "اگر",
+   "start": 87.74,
+   "end": 87.9,
+   "src": "base"
+  },
+  {
+   "w": "تم",
+   "start": 87.9,
+   "end": 88.06,
+   "src": "base"
+  },
+  {
+   "w": "کمارس",
+   "start": 88.06,
+   "end": 88.46,
+   "src": "base"
+  },
+  {
+   "w": "کسی",
+   "start": 88.46,
+   "end": 88.74,
+   "src": "base"
+  },
+  {
+   "w": "اسکریپییا",
+   "start": 88.74,
+   "end": 89.6,
+   "src": "base"
+  },
+  {
+   "w": "امان",
+   "start": 89.6,
+   "end": 90.12,
+   "src": "base"
+  },
+  {
+   "w": "لائر",
+   "start": 90.12,
+   "end": 90.32,
+   "src": "base"
+  },
+  {
+   "w": "ایٹرسل",
+   "start": 90.32,
+   "end": 90.84,
+   "src": "base"
+  },
+  {
+   "w": "سے",
+   "start": 90.84,
+   "end": 91.0,
+   "src": "base"
+  },
+  {
+   "w": "چلا",
+   "start": 91.0,
+   "end": 91.22,
+   "src": "base"
+  },
+  {
+   "w": "رہا",
+   "start": 91.22,
+   "end": 91.4,
+   "src": "base"
+  },
+  {
+   "w": "ہے",
+   "start": 91.4,
+   "end": 91.6,
+   "src": "base"
+  },
+  {
+   "w": "تو",
+   "start": 91.6,
+   "end": 95.11,
+   "src": "base"
+  },
+  {
+   "w": "بیش",
+   "start": 95.11,
+   "end": 95.51,
+   "src": "base"
+  },
+  {
+   "w": "ایپن",
+   "start": 95.51,
+   "end": 95.81,
+   "src": "base"
+  },
+  {
+   "w": "ایپن",
+   "start": 95.81,
+   "end": 96.03,
+   "src": "base"
+  },
+  {
+   "w": "لوگیں",
+   "start": 96.03,
+   "end": 96.31,
+   "src": "base"
+  },
+  {
+   "w": "چلاو.",
+   "start": 96.31,
+   "end": 96.57,
+   "src": "base"
+  },
+  {
+   "w": "لوگیں",
+   "start": 98.49,
+   "end": 99.09,
+   "src": "base"
+  },
+  {
+   "w": "شلٹ",
+   "start": 99.09,
+   "end": 99.65,
+   "src": "base"
+  },
+  {
+   "w": "پر",
+   "start": 99.65,
+   "end": 99.85,
+   "src": "base"
+  },
+  {
+   "w": "فائلتے",
+   "start": 99.85,
+   "end": 100.29,
+   "src": "base"
+  },
+  {
+   "w": "ویریبوز",
+   "start": 100.29,
+   "end": 101.09,
+   "src": "base"
+  },
+  {
+   "w": "پڑتا",
+   "start": 101.09,
+   "end": 101.53,
+   "src": "base"
+  },
+  {
+   "w": "ہے.",
+   "start": 101.53,
+   "end": 101.63,
+   "src": "base"
+  },
+  {
+   "w": "اوپ",
+   "start": 102.77,
+   "end": 103.41,
+   "src": "small"
+  },
+  {
+   "w": "جیکس",
+   "start": 103.41,
+   "end": 103.71,
+   "src": "small"
+  },
+  {
+   "w": "ڈوٹ",
+   "start": 103.71,
+   "end": 103.89,
+   "src": "small"
+  },
+  {
+   "w": "پر",
+   "start": 103.89,
+   "end": 104.09,
+   "src": "small"
+  },
+  {
+   "w": "بوٹ",
+   "start": 104.09,
+   "end": 104.17,
+   "src": "small"
+  },
+  {
+   "w": "میں",
+   "start": 104.17,
+   "end": 104.29,
+   "src": "small"
+  },
+  {
+   "w": "سٹور",
+   "start": 104.29,
+   "end": 104.55,
+   "src": "small"
+  },
+  {
+   "w": "ہوتے",
+   "start": 104.55,
+   "end": 104.81,
+   "src": "small"
+  },
+  {
+   "w": "ہیں",
+   "start": 104.81,
+   "end": 104.95,
+   "src": "small"
+  },
+  {
+   "w": "پلین",
+   "start": 104.95,
+   "end": 105.33,
+   "src": "small"
+  },
+  {
+   "w": "جیسن",
+   "start": 105.33,
+   "end": 105.65,
+   "src": "small"
+  },
+  {
+   "w": "میں",
+   "start": 105.65,
+   "end": 105.75,
+   "src": "small"
+  },
+  {
+   "w": "نہیں",
+   "start": 105.75,
+   "end": 105.91,
+   "src": "small"
+  },
+  {
+   "w": "اس",
+   "start": 105.91,
+   "end": 106.59,
+   "src": "small"
+  },
+  {
+   "w": "لی",
+   "start": 106.59,
+   "end": 106.71,
+   "src": "small"
+  },
+  {
+   "w": "سیدہ",
+   "start": 106.71,
+   "end": 107.03,
+   "src": "small"
+  },
+  {
+   "w": "بڑھنا",
+   "start": 107.03,
+   "end": 107.21,
+   "src": "small"
+  },
+  {
+   "w": "مشکل",
+   "start": 107.21,
+   "end": 107.51,
+   "src": "small"
+  },
+  {
+   "w": "ہے",
+   "start": 107.51,
+   "end": 107.97,
+   "src": "small"
+  },
+  {
+   "w": "اگر",
+   "start": 109.59,
+   "end": 110.23,
+   "src": "small"
+  },
+  {
+   "w": "تی",
+   "start": 110.23,
+   "end": 110.41,
+   "src": "small"
+  },
+  {
+   "w": "ڈیکوٹ",
+   "start": 110.41,
+   "end": 110.73,
+   "src": "small"
+  },
+  {
+   "w": "کرو",
+   "start": 110.73,
+   "end": 111.31,
+   "src": "small"
+  },
+  {
+   "w": "اگر",
+   "start": 152.13,
+   "end": 152.85,
+   "src": "base"
+  },
+  {
+   "w": "دیکوڈ",
+   "start": 152.85,
+   "end": 153.21,
+   "src": "base"
+  },
+  {
+   "w": "چلاو.",
+   "start": 153.21,
+   "end": 153.51,
+   "src": "base"
+  },
+  {
+   "w": "پھر",
+   "start": 154.25,
+   "end": 154.97,
+   "src": "base"
+  },
+  {
+   "w": "اگر",
+   "start": 154.97,
+   "end": 155.37,
+   "src": "base"
+  },
+  {
+   "w": "دیکوڈ",
+   "start": 155.37,
+   "end": 164.75,
+   "src": "base"
+  },
+  {
+   "w": "ہیفنو",
+   "start": 164.75,
+   "end": 165.57,
+   "src": "base"
+  },
+  {
+   "w": "جیسن",
+   "start": 165.57,
+   "end": 165.99,
+   "src": "base"
+  },
+  {
+   "w": "پائب",
+   "start": 165.99,
+   "end": 166.63,
+   "src": "base"
+  },
+  {
+   "w": "جیکی",
+   "start": 166.63,
+   "end": 166.87,
+   "src": "base"
+  },
+  {
+   "w": "چلاو.",
+   "start": 166.87,
+   "end": 167.23,
+   "src": "base"
+  },
+  {
+   "w": "دیکھو",
+   "start": 168.75,
+   "end": 169.25,
+   "src": "base"
+  },
+  {
+   "w": "اپڑا",
+   "start": 169.25,
+   "end": 174.55,
+   "src": "base"
+  },
+  {
+   "w": "جا",
+   "start": 174.55,
+   "end": 174.73,
+   "src": "base"
+  },
+  {
+   "w": "رہا",
+   "start": 174.73,
+   "end": 174.87,
+   "src": "base"
+  },
+  {
+   "w": "ہے.",
+   "start": 174.87,
+   "end": 175.05,
+   "src": "base"
+  },
+  {
+   "w": "جب",
+   "start": 176.01,
+   "end": 176.17,
+   "src": "base"
+  },
+  {
+   "w": "سیڈیل",
+   "start": 176.17,
+   "end": 176.47,
+   "src": "base"
+  },
+  {
+   "w": "کہتا",
+   "start": 176.47,
+   "end": 176.85,
+   "src": "base"
+  },
+  {
+   "w": "ہے",
+   "start": 176.85,
+   "end": 176.97,
+   "src": "base"
+  },
+  {
+   "w": "کہ",
+   "start": 176.97,
+   "end": 177.13,
+   "src": "base"
+  },
+  {
+   "w": "اینیم",
+   "start": 177.13,
+   "end": 177.59,
+   "src": "base"
+  },
+  {
+   "w": "پیس",
+   "start": 177.59,
+   "end": 177.79,
+   "src": "base"
+  },
+  {
+   "w": "پنگے",
+   "start": 177.79,
+   "end": 178.17,
+   "src": "base"
+  },
+  {
+   "w": "ہے.",
+   "start": 178.17,
+   "end": 178.35,
+   "src": "base"
+  },
+  {
+   "w": "ایٹیسیڈی",
+   "start": 179.11,
+   "end": 179.73,
+   "src": "base"
+  },
+  {
+   "w": "کہتا",
+   "start": 179.73,
+   "end": 180.19,
+   "src": "base"
+  },
+  {
+   "w": "ہے",
+   "start": 180.19,
+   "end": 180.33,
+   "src": "base"
+  },
+  {
+   "w": "کہ",
+   "start": 180.33,
+   "end": 180.49,
+   "src": "base"
+  },
+  {
+   "w": "ارجسری",
+   "start": 180.49,
+   "end": 181.13,
+   "src": "base"
+  },
+  {
+   "w": "نیم",
+   "start": 181.13,
+   "end": 181.39,
+   "src": "base"
+  },
+  {
+   "w": "پیس",
+   "start": 181.39,
+   "end": 181.63,
+   "src": "base"
+  },
+  {
+   "w": "ٹیسٹ",
+   "start": 181.63,
+   "end": 182.03,
+   "src": "base"
+  },
+  {
+   "w": "کری",
+   "start": 182.03,
+   "end": 182.25,
+   "src": "base"
+  },
+  {
+   "w": "کے",
+   "start": 182.25,
+   "end": 182.39,
+   "src": "base"
+  },
+  {
+   "w": "نیچھے",
+   "start": 182.39,
+   "end": 182.77,
+   "src": "base"
+  },
+  {
+   "w": "پروٹو",
+   "start": 182.77,
+   "end": 183.13,
+   "src": "base"
+  },
+  {
+   "w": "بھگ",
+   "start": 183.13,
+   "end": 183.39,
+   "src": "base"
+  },
+  {
+   "w": "نلو",
+   "start": 183.39,
+   "end": 183.97,
+   "src": "base"
+  },
+  {
+   "w": "پڑا",
+   "start": 183.97,
+   "end": 184.47,
+   "src": "base"
+  },
+  {
+   "w": "ہے.",
+   "start": 184.47,
+   "end": 184.61,
+   "src": "base"
+  },
+  {
+   "w": "دونوں",
+   "start": 184.61,
+   "end": 185.75,
+   "src": "base"
+  },
+  {
+   "w": "ایکی",
+   "start": 185.75,
+   "end": 186.13,
+   "src": "base"
+  },
+  {
+   "w": "سچھے",
+   "start": 186.13,
+   "end": 186.51,
+   "src": "base"
+  },
+  {
+   "w": "دوزوان",
+   "start": 186.51,
+   "end": 187.07,
+   "src": "base"
+  },
+  {
+   "w": "میں.",
+   "start": 187.07,
+   "end": 187.21,
+   "src": "base"
+  }
+ ]
+}
